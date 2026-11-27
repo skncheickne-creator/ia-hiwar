@@ -125,7 +125,7 @@ textarea.field{font-family:var(--ar);font-size:18px;line-height:1.9;min-height:1
       <button class="side" id="openHistory" hidden aria-expanded="false" aria-controls="history">Mes discussions</button>
       <button class="side" id="openSettings" hidden aria-expanded="false" aria-controls="settings">Voix</button>
       <button class="side" id="openTeacher" hidden aria-expanded="false" aria-controls="teacher">Espace professeur</button>
-      <button class="side" id="logout" hidden>Changer de code</button>
+      <button class="side" id="logout" hidden>Avoir mon espace</button>
     </div>
   </header>
 
@@ -346,6 +346,7 @@ async function loadTexts(){
   $("openSettings").hidden=false;
   // Un élève dans son espace ne voit ni l'encadré WhatsApp ni « Changer de code ».
   $("logout").hidden = role==="student";
+  $("logout").textContent = role==="teacher" ? "Changer de code" : "Avoir mon espace";
   $("promo").hidden = role!=="guest";
   $("openHistory").hidden = !saving;
   $("openTeacher").hidden = role!=="teacher";
