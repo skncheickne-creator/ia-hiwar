@@ -19,6 +19,7 @@ const ROUTES = [
   ["GET", "/api/conversations", conv.list],
   ["GET", "/api/conversations/:id", conv.get],
   ["DELETE", "/api/conversations/:id", conv.remove],
+  ["PATCH", "/api/conversations/:id", conv.rename],
   ["POST", "/api/audio", audio.save],
   ["GET", "/api/audio/:id", audio.get],
   ["GET", "/api/teacher/students", teacher.students],

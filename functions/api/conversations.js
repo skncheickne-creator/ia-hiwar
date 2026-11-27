@@ -41,6 +41,22 @@ export async function get({ request, env, params }) {
   });
 }
 
+// Renommer une de ses discussions : { title }.
+export async function rename({ request, env, params }) {
+  const who = await identify(request, env);
+  if (who instanceof Response) return who;
+  const d = await safeDb(env);
+  if (!d) return noDb();
+  const body = await request.json().catch(() => ({}));
+  const title = String(body.title || "").replace(/\s+/g, " ").trim().slice(0, 80);
+  if (!title) return json({ error: "Donne un nom à la discussion." }, 400);
+  const owner = who.role === "teacher" ? "teacher" : who.id;
+  const conv = await d.prepare("SELECT student_id FROM conversations WHERE id = ?").bind(params.id).first();
+  if (!conv || (who.role !== "teacher" && conv.student_id !== owner)) return json({ error: "Discussion introuvable." }, 404);
+  await d.prepare("UPDATE conversations SET title = ? WHERE id = ?").bind(title, params.id).run();
+  return json({ ok: true, title });
+}
+
 // Supprimer une de ses discussions.
 export async function remove({ request, env, params }) {
   const who = await identify(request, env);

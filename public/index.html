@@ -622,13 +622,29 @@ async function handleFile(file, target){
 
 /* --- mes discussions --- */
 const when = (iso)=>{ try{ return new Date(iso).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}); }catch{ return ""; } };
-function convItem(c, onOpen, onDelete){
+function convItem(c, onOpen, onDelete, onRename){
   const li=el("li"); const main=el("button","main"); main.type="button";
   const t=el("span","t",c.title||"Discussion"); t.dir="auto"; main.append(t, el("span","s",`${when(c.updated_at)} · ${Math.ceil((c.count||0)/2)} échange${(c.count||0)>2?"s":""}`));
   main.onclick=()=>onOpen(c.id); li.append(main);
+  const a=el("div","acts");
+  if(onRename){ const rn=el("button","mini","Renommer"); rn.type="button";
+    rn.onclick=()=>{
+      // Le titre devient une case à modifier, avec Enregistrer / Annuler.
+      const f=el("form","inline"); f.style.width="100%";
+      const inp=el("input","field"); inp.value=c.title||""; inp.maxLength=80; inp.dir="auto"; inp.setAttribute("aria-label","Nouveau nom de la discussion"); inp.style.flexBasis="100%";
+      const ok=el("button","primary","Enregistrer"); ok.type="submit";
+      const no=el("button","side","Annuler"); no.type="button";
+      const back=()=>{ f.replaceWith(main); a.hidden=false; };
+      no.onclick=back;
+      f.onsubmit=async(e)=>{ e.preventDefault(); const v=inp.value.trim(); if(!v) return; ok.disabled=true;
+        try{ await onRename(c.id, v); c.title=v; t.textContent=v; back(); }catch(err){ ok.disabled=false; if(err.message!=="401") ok.textContent="Réessayer"; } };
+      f.append(inp,ok,no); main.replaceWith(f); a.hidden=true; inp.focus(); inp.select();
+    };
+    a.append(rn); }
   if(onDelete){ const del=el("button","mini danger","Supprimer"); del.type="button";
     del.onclick=async()=>{ if(del.dataset.armed!=="1"){ del.dataset.armed="1"; del.textContent="Confirmer la suppression"; return; } await onDelete(c.id); };
-    const a=el("div","acts"); a.append(del); li.append(a); }
+    a.append(del); }
+  if(a.children.length) li.append(a);
   return li;
 }
 async function loadHistory(){
@@ -636,7 +652,9 @@ async function loadHistory(){
   try{
     const d = await apiJson("/api/conversations");
     $("historyMsg").textContent = d.conversations.length ? "" : "Aucune discussion enregistrée pour l'instant.";
-    for(const c of d.conversations) $("historyList").append(convItem(c, openConversation, async(id)=>{ await apiJson("/api/conversations/"+id,{method:"DELETE"}); if(id===conversationId) resetChat(); loadHistory(); }));
+    for(const c of d.conversations) $("historyList").append(convItem(c, openConversation,
+      async(id)=>{ await apiJson("/api/conversations/"+id,{method:"DELETE"}); if(id===conversationId) resetChat(); loadHistory(); },
+      async(id,title)=>{ await apiJson("/api/conversations/"+id,{method:"PATCH",headers:{"content-type":"application/json"},body:JSON.stringify({title})}); }));
   }catch(err){ if(err.message!=="401") $("historyMsg").textContent=err.message; }
 }
 // viewer = le professeur lit la discussion d'un élève.
