@@ -107,7 +107,9 @@ textarea.field{font-family:var(--ar);font-size:18px;line-height:1.9;min-height:1
 .attached details summary{cursor:pointer;font-size:14px;color:var(--muted)}
 .attached .txt{font-family:var(--ar);font-size:19px;line-height:2;white-space:pre-wrap;unicode-bidi:plaintext;text-align:start;max-height:40vh;overflow:auto;margin-top:6px}
 .notice{font-size:13px;color:var(--muted);margin:0}
-.greet{margin:0;font-size:26px;line-height:1.25;font-weight:600;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+.greet{margin:0;font-size:26px;line-height:1.25;font-weight:600;text-wrap:balance;overflow-wrap:anywhere;
+  background:#16211F;color:#FFFFFF;border-radius:14px;padding:16px 18px}
+.greet .name{color:#4FB3A2}
 .promo{background:var(--accent-soft);border:1px solid var(--accent);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;text-align:left}
 .promo p{margin:0}
 .promo .num{font-weight:600;font-variant-numeric:tabular-nums;user-select:all}
@@ -351,7 +353,8 @@ async function loadTexts(){
   $("logout").textContent = role==="teacher" ? "Changer de code" : "Avoir mon espace";
   $("promo").hidden = role!=="guest";
   // Accueil de l'élève dans son espace, en grand.
-  $("greet").textContent = role==="student" && d.name ? "Salam wa aleykum " + d.name : "";
+  $("greet").replaceChildren();
+  if(role==="student" && d.name) $("greet").append("Salam wa aleykum ", el("span","name",d.name));
   $("greet").hidden = !(role==="student" && d.name);
   $("openHistory").hidden = !saving;
   $("openTeacher").hidden = role!=="teacher";
