@@ -14,13 +14,14 @@ async function knowledge(env) {
 
 // Enregistre l'échange dans la discussion de l'élève (la crée si besoin). Renvoie l'identifiant de la discussion.
 async function save(env, who, body, question, answer) {
-  if (who.role !== "student") return null;
+  if (who.role !== "student" && who.role !== "teacher") return null;
+  const owner = who.role === "teacher" ? "teacher" : who.id;
   const d = await safeDb(env);
   if (!d) return null;
   const t = now();
   let id = typeof body.conversationId === "string" ? body.conversationId : null;
   if (id) {
-    const own = await d.prepare("SELECT id FROM conversations WHERE id = ? AND student_id = ?").bind(id, who.id).first();
+    const own = await d.prepare("SELECT id FROM conversations WHERE id = ? AND student_id = ?").bind(id, owner).first();
     if (!own) id = null;
   }
   const att = body.attached && typeof body.attached.body === "string" ? body.attached : null;
@@ -29,7 +30,7 @@ async function save(env, who, body, question, answer) {
     const title = (att && att.title) || question.replace(/\s+/g, " ").slice(0, 70);
     await d.prepare(
       "INSERT INTO conversations (id, student_id, title, mode, attached_title, attached_body, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-    ).bind(id, who.id, title, body.mode || null, att ? String(att.title || "").slice(0, 120) : null, att ? att.body.slice(0, 20000) : null, t, t).run();
+    ).bind(id, owner, title, body.mode || null, att ? String(att.title || "").slice(0, 120) : null, att ? att.body.slice(0, 20000) : null, t, t).run();
   } else if (att) {
     await d.prepare("UPDATE conversations SET attached_title = ?, attached_body = ? WHERE id = ?")
       .bind(String(att.title || "").slice(0, 120), att.body.slice(0, 20000), id).run();

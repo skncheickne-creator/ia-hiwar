@@ -8,13 +8,14 @@ const noDb = () => json({ error: "La base de données n'est pas encore reliée :
 export async function list({ request, env }) {
   const who = await identify(request, env);
   if (who instanceof Response) return who;
-  if (who.role !== "student") return json({ conversations: [] });
+  if (who.role !== "student" && who.role !== "teacher") return json({ conversations: [] });
+  const owner = who.role === "teacher" ? "teacher" : who.id;
   const d = await safeDb(env);
   if (!d) return noDb();
   const { results } = await d.prepare(
     `SELECT c.id, c.title, c.updated_at, (SELECT COUNT(*) FROM messages m WHERE m.conversation_id = c.id) AS count
      FROM conversations c WHERE c.student_id = ? ORDER BY c.updated_at DESC LIMIT 100`,
-  ).bind(who.id).all();
+  ).bind(owner).all();
   return json({ conversations: results || [] });
 }
 

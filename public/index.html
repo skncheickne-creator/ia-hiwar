@@ -351,7 +351,7 @@ async function loadTexts(){
   $("openTeacher").hidden = role!=="teacher";
   $("notice").textContent =
     role==="student" ? (saving ? `${d.name ? "Bonjour " + d.name + ". " : ""}Tes discussions sont enregistrées, et ton professeur peut les lire.` : "Tes discussions ne peuvent pas être enregistrées pour le moment.")
-    : role==="teacher" ? "Mode professeur : tes essais de discussion ne sont pas enregistrés."
+    : role==="teacher" ? (saving ? "Mode professeur : tes discussions sont enregistrées dans « Mes discussions »." : "Mode professeur : la base de données n'est pas encore reliée, tes discussions ne sont pas enregistrées.")
     : "Mode invité : cette discussion n'est pas enregistrée.";
 }
 
