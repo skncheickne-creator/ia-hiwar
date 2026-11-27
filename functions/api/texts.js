@@ -1,9 +1,18 @@
-// Liste des titres des textes connus du professeur (sans leur contenu).
-import { checkCode, json } from "../../lib/auth.js";
-import { TEXTS } from "../../lib/texts.js";
+// Qui est connecté, et quels textes le professeur connaît (titres seulement).
+import { identify, json } from "../../lib/auth.js";
+import { allTexts } from "../../lib/knowledge.js";
+import { safeDb } from "../../lib/db.js";
 
 export async function onRequestGet({ request, env }) {
-  const denied = checkCode(request, env);
-  if (denied) return denied;
-  return json({ titles: TEXTS.map((t) => t.title) });
+  const who = await identify(request, env);
+  if (who instanceof Response) return who;
+  const texts = await allTexts(env);
+  const d = await safeDb(env);
+  return json({
+    titles: texts.map((t) => t.title),
+    role: who.role,
+    name: who.name || "",
+    saving: who.role === "student" && !!d,
+    database: !!d,
+  });
 }

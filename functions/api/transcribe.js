@@ -1,5 +1,5 @@
 // Les oreilles : transforme l'enregistrement de l'élève en texte arabe (OpenAI).
-import { checkCode, json } from "../../lib/auth.js";
+import { identify, json } from "../../lib/auth.js";
 import { VOCAB } from "../../lib/texts.js";
 
 const BASE_PROMPT =
@@ -32,8 +32,8 @@ function callOpenAI(env, audio, model, lng, context) {
 const MAX_BYTES = 8 * 1024 * 1024; // environ 2 minutes de parole
 
 export async function onRequestPost({ request, env }) {
-  const denied = checkCode(request, env);
-  if (denied) return denied;
+  const who = await identify(request, env);
+  if (who instanceof Response) return who;
   if (!env.OPENAI_API_KEY) return json({ error: "La clé OPENAI_API_KEY n'est pas configurée dans Cloudflare." }, 500);
 
   let form;

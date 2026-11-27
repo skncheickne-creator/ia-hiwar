@@ -8,6 +8,8 @@
   "build": { "command": "node scripts/build-texts.mjs" },
   // La page de l'élève (dossier public).
   "assets": { "directory": "./public", "binding": "ASSETS" },
+  // Base de données (élèves, discussions, textes ajoutés dans l'app) : créée automatiquement à la première mise en ligne.
+  "d1_databases": [{ "binding": "DB", "database_name": "ia-hiwar-db" }],
   // Garde les variables réglées dans le tableau de bord Cloudflare.
   "keep_vars": true,
   "observability": { "enabled": true }

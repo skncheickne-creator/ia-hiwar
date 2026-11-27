@@ -54,7 +54,8 @@ button:disabled{opacity:.5;cursor:default}
   padding:10px 0 calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
 .quick{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .chip{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px}
-.microw{display:flex;align-items:center;gap:14px}
+.microw{display:flex;align-items:center;gap:12px}
+#hf{white-space:nowrap}
 .mic{width:76px;height:76px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 .mic svg{width:32px;height:32px}
 .mic.rec{background:var(--rec)}
@@ -80,7 +81,34 @@ button:disabled{opacity:.5;cursor:default}
 .speeds{display:flex;gap:6px;flex-wrap:wrap}
 .speeds button{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px}
 .speeds button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
-.hdr-btns{display:flex;gap:8px}
+.hdr-btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.panel h3{margin:0;font-size:17px;font-weight:600}
+.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.list li:first-child{border-top:0}
+.list .main{flex:1;min-width:0;text-align:left;background:none;border:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.list .t{font-weight:500;overflow-wrap:anywhere}
+.list .t[dir="rtl"],.list .t:lang(ar){font-family:var(--ar)}
+.list .s{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.danger{color:var(--danger)}
+.tabs{display:flex;gap:6px}
+.tabs button{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:5px 14px;font-size:14px}
+.tabs button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.inline{display:flex;gap:8px;flex-wrap:wrap}
+.inline input,.field{flex:1;min-width:0;font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+textarea.field{font-family:var(--ar);font-size:18px;line-height:1.9;min-height:180px;resize:vertical;width:100%}
+.codebox{background:var(--accent-soft);border:1px solid var(--accent);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:4px}
+.codebox .code{font-size:26px;font-weight:600;letter-spacing:.15em;font-variant-numeric:tabular-nums;user-select:all}
+.attached{background:var(--surface);border:1px solid var(--accent);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.attached .t{font-weight:600;overflow-wrap:anywhere}
+.attached details summary{cursor:pointer;font-size:14px;color:var(--muted)}
+.attached .txt{font-family:var(--ar);font-size:19px;line-height:2;white-space:pre-wrap;unicode-bidi:plaintext;text-align:start;max-height:40vh;overflow:auto;margin-top:6px}
+.notice{font-size:13px;color:var(--muted);margin:0}
+.pick{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.conv{display:flex;flex-direction:column;gap:10px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -89,10 +117,62 @@ button:disabled{opacity:.5;cursor:default}
   <header>
     <div class="brand"><h1>Ḥiwār</h1><span class="ar" lang="ar">حِوَار</span></div>
     <div class="hdr-btns">
-      <button class="side" id="reset" hidden>Nouvelle conversation</button>
+      <button class="side" id="reset" hidden>Nouvelle discussion</button>
+      <button class="side" id="openHistory" hidden aria-expanded="false" aria-controls="history">Mes discussions</button>
       <button class="side" id="openSettings" hidden aria-expanded="false" aria-controls="settings">Voix</button>
+      <button class="side" id="openTeacher" hidden aria-expanded="false" aria-controls="teacher">Espace professeur</button>
+      <button class="side" id="logout" hidden>Changer de code</button>
     </div>
   </header>
+
+  <section class="panel" id="history" hidden aria-label="Mes discussions">
+    <div class="panel-head"><h2>Mes discussions</h2><button class="side" type="button" data-close="history">Fermer</button></div>
+    <ul class="list" id="historyList"></ul>
+    <p class="notice" id="historyMsg"></p>
+  </section>
+
+  <section class="panel" id="teacher" hidden aria-label="Espace professeur">
+    <div class="panel-head"><h2>Espace professeur</h2><button class="side" type="button" data-close="teacher">Fermer</button></div>
+    <div class="tabs" role="group" aria-label="Rubrique">
+      <button type="button" id="tabStudents" aria-pressed="true">Élèves</button>
+      <button type="button" id="tabTexts" aria-pressed="false">Textes</button>
+    </div>
+
+    <div id="tStudents">
+      <form class="inline" id="addStudent">
+        <input id="newName" maxlength="60" placeholder="Prénom de l'élève" aria-label="Prénom de l'élève" autocomplete="off">
+        <button class="primary" type="submit">Créer son code</button>
+      </form>
+      <div class="codebox" id="codeBox" hidden></div>
+      <ul class="list" id="studentList"></ul>
+    </div>
+
+    <div id="tStudent" hidden>
+      <div class="panel-head"><h3 id="tStudentName"></h3><button class="side" type="button" id="backStudents">← Élèves</button></div>
+      <ul class="list" id="studentConvs"></ul>
+    </div>
+
+    <div id="tConv" hidden>
+      <div class="panel-head"><h3 id="tConvTitle"></h3><button class="side" type="button" id="backStudent">← Discussions</button></div>
+      <div class="conv" id="tConvMsgs"></div>
+    </div>
+
+    <div id="tTexts" hidden>
+      <p class="notice">Les textes ajoutés ici sont connus du professeur pour tous les élèves, en plus de ceux de GitHub.</p>
+      <div class="pick">
+        <button class="primary" type="button" data-pick="photo" data-target="teacher">Prendre une photo</button>
+        <button class="side" type="button" data-pick="file" data-target="teacher">Choisir un fichier</button>
+      </div>
+      <form id="textForm" hidden style="display:flex;flex-direction:column;gap:8px">
+        <input class="field" id="tTitle" maxlength="120" placeholder="Titre du texte" aria-label="Titre du texte">
+        <textarea class="field" id="tBody" dir="auto" lang="ar" aria-label="Texte"></textarea>
+        <p class="notice">Relis et corrige le texte si besoin avant de l'enregistrer.</p>
+        <div class="inline"><button class="primary" type="submit">Enregistrer pour tous les élèves</button><button class="side" type="button" id="cancelText">Annuler</button></div>
+      </form>
+      <ul class="list" id="textList"></ul>
+    </div>
+    <p class="err" id="tErr" hidden></p>
+  </section>
 
   <section class="settings" id="settings" hidden aria-label="Réglages de la voix">
     <div><h2>Voix du professeur</h2></div>
@@ -108,7 +188,7 @@ button:disabled{opacity:.5;cursor:default}
 
   <form class="gate" id="gate" hidden>
     <h2>Accès</h2>
-    <p>Entre le code d'accès donné par ton professeur.</p>
+    <p>Entre ton code personnel, donné par ton professeur.</p>
     <input id="code" autocomplete="off" required aria-label="Code d'accès">
     <button class="primary" type="submit">Entrer</button>
     <p class="err" id="gateErr" hidden></p>
@@ -116,6 +196,17 @@ button:disabled{opacity:.5;cursor:default}
 
   <main id="app" hidden style="display:flex;flex-direction:column;gap:16px;flex:1">
     <p class="known" id="known">Chargement des textes…</p>
+    <p class="notice" id="notice"></p>
+    <div class="attached" id="attached" hidden>
+      <div class="panel-head"><span class="t" id="attTitle"></span><button class="side" type="button" id="attRemove">Retirer</button></div>
+      <details><summary>Voir le texte</summary><div class="txt" id="attBody" dir="auto"></div></details>
+      <div class="quick" style="justify-content:flex-start">
+        <button type="button" class="chip" data-say="اِقْرَأْ لِي هَذَا ٱلنَّصَّ مِنْ فَضْلِكَ.">Lis-le-moi</button>
+        <button type="button" class="chip" data-say="اِسْأَلْنِي أَسْئِلَةً عَنْ هَذَا ٱلنَّصِّ.">Pose-moi des questions</button>
+        <button type="button" class="chip" data-say="اِشْرَحْ لِي كَلِمَاتِ هَذَا ٱلنَّصِّ.">Explique les mots</button>
+        <button type="button" class="chip" data-say="تَرْجِمْ لِي هَذَا ٱلنَّصَّ إِلَى ٱلْفَرَنْسِيَّةِ.">Traduis-le</button>
+      </div>
+    </div>
     <div id="intro">
       <h2 style="margin-bottom:8px">Pour commencer, touche une phrase ou parle</h2>
       <div class="starters">
@@ -142,10 +233,15 @@ button:disabled{opacity:.5;cursor:default}
         <button class="mic" id="mic" aria-label="Parler">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
         </button>
-        <div style="display:flex;flex-direction:column;gap:6px">
-          <button class="side" id="hf" type="button" aria-pressed="true">Mains libres : oui</button>
-          <button class="side" id="kbd" type="button">Écrire</button>
-        </div>
+        <button class="side" id="hf" type="button" aria-pressed="true">Mains libres : oui</button>
+      </div>
+      <div class="pick">
+        <button class="side" id="kbd" type="button">Écrire</button>
+        <button class="side" id="attach" type="button" aria-expanded="false" aria-controls="attachMenu">Ajouter un texte</button>
+      </div>
+      <div class="pick" id="attachMenu" hidden>
+        <button class="primary" type="button" data-pick="photo" data-target="student">Prendre une photo</button>
+        <button class="side" type="button" data-pick="file" data-target="student">Choisir un fichier</button>
       </div>
       <form class="typer" id="typer" hidden>
         <textarea id="box" rows="1" dir="auto" lang="ar" placeholder="اُكْتُبْ هُنَا…" aria-label="Écrire un message"></textarea>
@@ -154,6 +250,8 @@ button:disabled{opacity:.5;cursor:default}
     </div>
   </main>
 </div>
+<input type="file" id="pickPhoto" accept="image/*" capture="environment" hidden>
+<input type="file" id="pickFile" accept="image/*,application/pdf,.pdf,.txt,.md,.markdown,.docx" hidden>
 
 <script>
 const $ = (id) => document.getElementById(id);
@@ -181,9 +279,13 @@ function renderSettings(){
   for(const x of SPEEDS){ const b=el("button",null,x.l); b.type="button"; b.setAttribute("aria-pressed",String(x.v===speed));
     b.onclick=()=>{ speed=x.v; store.set("hiwar-speed",String(speed)); player.playbackRate=speed; renderSettings(); }; sb.append(b); }
 }
-function toggleSettings(open){ $("settings").hidden=!open; $("openSettings").setAttribute("aria-expanded",String(open)); }
+// Un seul panneau ouvert à la fois (voix, discussions, espace professeur).
+const PANELS={settings:"openSettings",history:"openHistory",teacher:"openTeacher"};
+function openPanel(id){ for(const [p,b] of Object.entries(PANELS)){ const on=p===id; $(p).hidden=!on; $(b).setAttribute("aria-expanded",String(on)); } if(id) window.scrollTo({top:0,behavior:"smooth"}); }
+function toggleSettings(open){ openPanel(open?"settings":null); }
 
 let turns = [], mode = null, busy = false, lang = "ar";
+let role = "", saving = false, conversationId = null, attached = null;
 let recorder = null, chunks = [], recTimer = null, vadTimer = null, sendAfter = true, actx = null;
 let handsFree = store.get("hiwar-hf") !== "0";
 const player = new Audio();
@@ -194,17 +296,25 @@ function showError(t){ const e=el("p","err",t); $("msgs").append(e); e.scrollInt
 
 async function api(path, opts={}){
   const res = await fetch(path, { ...opts, headers: { ...(opts.headers||{}), "x-hiwar-code": code } });
-  if (res.status === 401) { store.del("hiwar-code"); code=""; showGate("Le code d'accès a changé. Entre le nouveau code."); throw new Error("401"); }
+  if (res.status === 401) { store.del("hiwar-code"); code=""; showGate("Ce code n'est plus valable. Demande ton code à ton professeur."); throw new Error("401"); }
   return res;
 }
 async function apiJson(path, opts){ const r = await api(path, opts); const d = await r.json().catch(()=>({})); if(!r.ok) throw new Error(d.error || "Erreur réseau. Réessaie."); return d; }
 
 /* --- accès --- */
-function showGate(msg){ $("openSettings").hidden=true; toggleSettings(false); $("app").hidden=true; $("gate").hidden=false; $("reset").hidden=true; $("gateErr").hidden=!msg; $("gateErr").textContent=msg||""; }
-$("gate").addEventListener("submit", async (e)=>{ e.preventDefault(); code=$("code").value.trim(); try{ await loadTexts(); store.set("hiwar-code",code); $("gate").hidden=true; $("app").hidden=false; $("openSettings").hidden=false; }catch(err){ if(err.message!=="401") showGate(err.message); } });
+function showGate(msg){ for(const b of ["openSettings","openHistory","openTeacher","logout"]) $(b).hidden=true; openPanel(null); $("app").hidden=true; $("gate").hidden=false; $("reset").hidden=true; $("gateErr").hidden=!msg; $("gateErr").textContent=msg||""; }
+$("gate").addEventListener("submit", async (e)=>{ e.preventDefault(); code=$("code").value.trim(); try{ await loadTexts(); store.set("hiwar-code",code); $("code").value=""; $("gate").hidden=true; $("app").hidden=false; }catch(err){ if(err.message!=="401") showGate(err.message); } });
 async function loadTexts(){
   const d = await apiJson("/api/texts");
+  role = d.role; saving = !!d.saving;
   $("known").textContent = d.titles.length ? "Le professeur connaît : " + d.titles.join(" · ") : "Aucun texte n'a encore été ajouté.";
+  $("openSettings").hidden=false; $("logout").hidden=false;
+  $("openHistory").hidden = !saving;
+  $("openTeacher").hidden = role!=="teacher";
+  $("notice").textContent =
+    role==="student" ? (saving ? `${d.name ? "Bonjour " + d.name + ". " : ""}Tes discussions sont enregistrées, et ton professeur peut les lire.` : "Tes discussions ne peuvent pas être enregistrées pour le moment.")
+    : role==="teacher" ? "Mode professeur : tes essais de discussion ne sont pas enregistrés."
+    : "Mode invité : cette discussion n'est pas enregistrée.";
 }
 
 /* --- audio : déverrouillage pour iPhone (un son silencieux joué pendant le geste) --- */
@@ -221,17 +331,17 @@ function play(url, slow){
 }
 
 /* --- conversation --- */
-function addMsg(role, text){
+function addMsg(role, text, container){
   const m=el("div","msg "+(role==="assistant"?"ai":"me"));
   m.append(el("span","who", role==="assistant"?"Professeur":"Toi"));
   const isFr=(l)=>(l.match(/[A-Za-zÀ-ÿœŒ]/g)||[]).length > (l.match(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/g)||[]).length;
   const lines=text.split(/\n+/), ar=lines.filter(l=>!isFr(l)).join("\n"), fr=lines.filter(isFr).join("\n");
   if(role!=="assistant" || !ar || !fr){ const b=el("div","body",text); b.dir="auto"; m.append(b); }
   else { const b=el("div","body",ar); b.dir="auto"; const f=el("div","fr",fr); f.lang="fr"; m.append(b,f); }
-  $("msgs").append(m); m.scrollIntoView({block:"end",behavior:"smooth"}); return m;
+  (container||$("msgs")).append(m); if(!container) m.scrollIntoView({block:"end",behavior:"smooth"}); return m;
 }
 function started(on){ $("intro").hidden=on; $("quick").hidden=!on; $("reset").hidden=!on; }
-function lock(on){ busy=on; $("mic").disabled=on; document.querySelectorAll("[data-say]").forEach(b=>b.disabled=on); }
+function lock(on){ busy=on; $("mic").disabled=on; $("attach").disabled=on; document.querySelectorAll("[data-say]").forEach(b=>b.disabled=on); }
 
 function idleStatus(){ setStatus(handsFree ? "Touche le micro et parle : j'envoie dès que tu te tais." : "À toi : touche le micro pour répondre."); }
 function ensureCtx(){ try{ actx = actx || new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume(); }catch{ actx=null; } }
@@ -242,7 +352,8 @@ async function send(text){
   lock(true); setStatus("Le professeur réfléchit…");
   let listenNext=false;
   try{
-    const d = await apiJson("/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:turns.slice(-30),mode,teacher:teacherGender()})});
+    const d = await apiJson("/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:turns.slice(-30),mode,teacher:teacherGender(),conversationId,attached})});
+    if(d.conversationId) conversationId=d.conversationId;
     if(!d.text) throw new Error("Le professeur n'a pas su répondre cette fois. Renvoie ton message.");
     turns.push({role:"assistant",content:d.text});
     const m = addMsg("assistant", d.text);
@@ -354,12 +465,201 @@ setHF(handsFree);
 
 /* --- autres commandes --- */
 document.querySelectorAll("[data-say]").forEach(b=>b.addEventListener("click",()=>{ unlockAudio(); ensureCtx(); stopRec(false); if(b.classList.contains("starter")) mode=b.dataset.mode||null; send(b.dataset.say); }));
-$("reset").onclick=()=>{ stopRec(false); player.pause(); turns=[]; mode=null; $("msgs").replaceChildren(); started(false); idleStatus(); };
+function resetChat(){ stopRec(false); player.pause(); turns=[]; mode=null; conversationId=null; setAttached(null); $("msgs").replaceChildren(); started(false); idleStatus(); }
+$("reset").onclick=resetChat;
 $("kbd").onclick=()=>{ const t=$("typer"); t.hidden=!t.hidden; if(!t.hidden) $("box").focus(); };
 $("typer").addEventListener("submit",(e)=>{ e.preventDefault(); unlockAudio(); ensureCtx(); stopRec(false); const v=$("box").value; $("box").value=""; send(v); });
 $("box").addEventListener("keydown",(e)=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); $("typer").requestSubmit(); } });
 function setLang(l){ lang=l; $("langAr").setAttribute("aria-pressed",String(l==="ar")); $("langFr").setAttribute("aria-pressed",String(l==="fr")); }
 $("langAr").onclick=()=>setLang("ar"); $("langFr").onclick=()=>setLang("fr");
+
+
+/* --- texte apporté par l'élève (photo ou fichier) --- */
+function setAttached(a){
+  attached = a;
+  $("attached").hidden = !a;
+  if(a){ $("attTitle").textContent = "Texte : " + (a.title||"sans titre"); $("attBody").textContent = a.body; $("reset").hidden=false; }
+}
+$("attRemove").onclick=()=>setAttached(null);
+$("attach").onclick=()=>{ const m=$("attachMenu"); m.hidden=!m.hidden; $("attach").setAttribute("aria-expanded",String(!m.hidden)); };
+
+let pickTarget = "student";
+document.querySelectorAll("[data-pick]").forEach(b=>b.addEventListener("click",()=>{
+  pickTarget = b.dataset.target; const input = $(b.dataset.pick==="photo" ? "pickPhoto" : "pickFile");
+  input.value=""; input.click();
+}));
+for(const id of ["pickPhoto","pickFile"]) $(id).addEventListener("change", (e)=>{ const f=e.target.files && e.target.files[0]; if(f) handleFile(f, pickTarget); });
+
+function blobToBase64(blob){ return new Promise((ok,ko)=>{ const r=new FileReader(); r.onload=()=>ok(String(r.result).split(",")[1]||""); r.onerror=()=>ko(new Error("Lecture du fichier impossible.")); r.readAsDataURL(blob); }); }
+
+// Réduit la photo (2000 px au plus) et la convertit en JPEG : plus rapide et moins cher à lire.
+async function imageToJpeg(file){
+  let img;
+  try{ img = await createImageBitmap(file, {imageOrientation:"from-image"}); }
+  catch{ img = await new Promise((ok,ko)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=()=>ko(new Error("Cette image ne peut pas être ouverte. Essaie une photo JPEG ou PNG.")); i.src=URL.createObjectURL(file); }); }
+  const w = img.width, h = img.height, k = Math.min(1, 2000/Math.max(w,h));
+  const c = document.createElement("canvas"); c.width=Math.round(w*k); c.height=Math.round(h*k);
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  const blob = await new Promise(ok=>c.toBlob(ok,"image/jpeg",0.85));
+  return blobToBase64(blob);
+}
+
+let mammothLoading=null;
+function loadMammoth(){
+  if(window.mammoth) return Promise.resolve();
+  return mammothLoading = mammothLoading || new Promise((ok,ko)=>{ const sc=document.createElement("script"); sc.src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"; sc.onload=ok; sc.onerror=()=>{ mammothLoading=null; ko(new Error("Lecture des fichiers Word indisponible pour le moment.")); }; document.head.append(sc); });
+}
+
+async function readWithClaude(base64, type){
+  const d = await apiJson("/api/read",{method:"POST",headers:{"x-media-type":type,"content-type":"text/plain"},body:base64});
+  return { title:d.title, body:d.body, truncated:d.truncated };
+}
+
+// Transforme une photo ou un fichier en { title, body }.
+async function fileToText(file){
+  const name = file.name || "", ext = (name.split(".").pop()||"").toLowerCase(), base = name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").trim();
+  if(["txt","md","markdown"].includes(ext)){
+    const body = (await file.text()).replace(/\r/g,"").trim(); const h = body.match(/^#\s+(.+)$/m);
+    return { title:(h?h[1]:base).replace(/[*_`#]/g,"").trim(), body };
+  }
+  if(ext==="docx"){
+    await loadMammoth(); const r = await mammoth.extractRawText({arrayBuffer: await file.arrayBuffer()});
+    return { title:base, body:r.value.replace(/\n{3,}/g,"\n\n").trim() };
+  }
+  if(ext==="pdf" || file.type==="application/pdf"){
+    if(file.size > 10*1024*1024) throw new Error("Ce PDF est trop lourd (10 Mo maximum).");
+    return readWithClaude(await blobToBase64(file), "application/pdf");
+  }
+  if(file.type.startsWith("image/") || ["jpg","jpeg","png","webp","gif","heic","heif"].includes(ext)){
+    return readWithClaude(await imageToJpeg(file), "image/jpeg");
+  }
+  throw new Error("Format non pris en charge. Utilise une photo, un PDF, un fichier Word, .txt ou .md.");
+}
+
+async function handleFile(file, target){
+  const msg = target==="teacher" ? (t)=>{ $("tErr").hidden=!t; $("tErr").textContent=t||""; } : null;
+  if(target==="student"){ $("attachMenu").hidden=true; $("attach").setAttribute("aria-expanded","false"); setStatus("Je lis ton texte…"); lock(true); }
+  else { msg(""); $("tErr").hidden=false; $("tErr").textContent="Lecture du texte…"; }
+  try{
+    const t = await fileToText(file);
+    if(!t.body) throw new Error("Ce fichier ne contient pas de texte lisible.");
+    if(target==="student"){
+      setAttached({title:t.title, body:t.body.slice(0,15000)});
+      setStatus(t.truncated ? "Le texte est long : seul le début a été lu. Choisis ce que tu veux faire avec." : "Texte prêt : choisis ce que tu veux faire avec, ou parle.");
+    }else{
+      msg(t.truncated ? "Le texte est long : seul le début a été lu. Vérifie la fin." : "");
+      $("tTitle").value = t.title || ""; $("tBody").value = t.body; $("textForm").hidden=false; $("tBody").focus();
+    }
+  }catch(err){
+    if(err.message==="401") return;
+    if(target==="student"){ showError(err.message); idleStatus(); } else msg(err.message);
+  }finally{ if(target==="student") lock(false); }
+}
+
+/* --- mes discussions --- */
+const when = (iso)=>{ try{ return new Date(iso).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}); }catch{ return ""; } };
+function convItem(c, onOpen, onDelete){
+  const li=el("li"); const main=el("button","main"); main.type="button";
+  const t=el("span","t",c.title||"Discussion"); t.dir="auto"; main.append(t, el("span","s",`${when(c.updated_at)} · ${Math.ceil((c.count||0)/2)} échange${(c.count||0)>2?"s":""}`));
+  main.onclick=()=>onOpen(c.id); li.append(main);
+  if(onDelete){ const del=el("button","mini danger","Supprimer"); del.type="button";
+    del.onclick=async()=>{ if(del.dataset.armed!=="1"){ del.dataset.armed="1"; del.textContent="Confirmer la suppression"; return; } await onDelete(c.id); };
+    const a=el("div","acts"); a.append(del); li.append(a); }
+  return li;
+}
+async function loadHistory(){
+  $("historyMsg").textContent="Chargement…"; $("historyList").replaceChildren();
+  try{
+    const d = await apiJson("/api/conversations");
+    $("historyMsg").textContent = d.conversations.length ? "" : "Aucune discussion enregistrée pour l'instant.";
+    for(const c of d.conversations) $("historyList").append(convItem(c, openConversation, async(id)=>{ await apiJson("/api/conversations/"+id,{method:"DELETE"}); if(id===conversationId) resetChat(); loadHistory(); }));
+  }catch(err){ if(err.message!=="401") $("historyMsg").textContent=err.message; }
+}
+function renderMessages(container, messages, listen){
+  for(const m of messages){
+    const node = addMsg(m.role, m.content, container);
+    if(listen && m.role==="assistant"){ const tools=el("div","tools"); const b=el("button","mini","Écouter"); b.type="button";
+      b.onclick=async()=>{ unlockAudio(); stopRec(false); b.disabled=true; try{ const r=await api("/api/speak",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({text:m.content,voice})}); if(r.status===200) await play(URL.createObjectURL(await r.blob()),false); }catch{} finally{ b.disabled=false; } };
+      tools.append(b); node.append(tools); }
+  }
+}
+async function openConversation(id){
+  try{
+    const d = await apiJson("/api/conversations/"+id);
+    stopRec(false); player.pause();
+    turns = d.messages.map(m=>({role:m.role, content:m.content}));
+    conversationId = d.conversation.id; mode = d.conversation.mode || null;
+    $("msgs").replaceChildren(); setAttached(d.conversation.attached);
+    renderMessages($("msgs"), d.messages, true);
+    started(true); openPanel(null); idleStatus();
+    setStatus("Discussion reprise : continue quand tu veux.");
+  }catch(err){ if(err.message!=="401") $("historyMsg").textContent=err.message; }
+}
+$("openHistory").onclick=()=>{ if($("history").hidden){ openPanel("history"); loadHistory(); } else openPanel(null); };
+
+/* --- espace professeur --- */
+function tShow(view){ for(const v of ["tStudents","tStudent","tConv","tTexts"]) $(v).hidden = v!==view; $("tabStudents").setAttribute("aria-pressed",String(view!=="tTexts")); $("tabTexts").setAttribute("aria-pressed",String(view==="tTexts")); }
+function tError(e){ if(e && e.message==="401") return; $("tErr").hidden=!e; $("tErr").textContent=e?e.message:""; }
+function showCode(d, verb){
+  const b=$("codeBox"); b.hidden=false; b.replaceChildren(
+    el("span",null,`Code ${verb} de ${d.name} :`), el("span","code",d.code),
+    el("span","notice","Note-le et donne-le à l'élève : il ne sera plus affiché. Tu pourras en créer un nouveau si besoin."));
+}
+let currentStudent=null;
+async function loadStudents(){
+  tShow("tStudents"); tError(null);
+  try{
+    const d = await apiJson("/api/teacher/students"); const ul=$("studentList"); ul.replaceChildren();
+    if(!d.students.length) ul.append(el("li","notice","Aucun élève. Crée le premier code ci-dessus."));
+    for(const st of d.students){
+      const li=el("li"); const main=el("button","main"); main.type="button";
+      main.append(el("span","t",st.name+(st.active?"":" (désactivé)")), el("span","s",`${st.conversations} discussion${st.conversations>1?"s":""}${st.last_activity?" · dernière le "+when(st.last_activity):""}`));
+      main.onclick=()=>openStudent(st);
+      const acts=el("div","acts");
+      const nc=el("button","mini","Nouveau code"); nc.type="button";
+      nc.onclick=async()=>{ if(nc.dataset.armed!=="1"){ nc.dataset.armed="1"; nc.textContent="L'ancien code ne marchera plus : confirmer"; return; } try{ showCode(await apiJson(`/api/teacher/students/${st.id}/code`,{method:"POST"}),"nouveau"); loadStudents(); }catch(e){ tError(e); } };
+      const ac=el("button","mini"+(st.active?" danger":""), st.active?"Désactiver":"Réactiver"); ac.type="button";
+      ac.onclick=async()=>{ try{ await apiJson(`/api/teacher/students/${st.id}/active`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({active:!st.active})}); loadStudents(); }catch(e){ tError(e); } };
+      acts.append(nc,ac); li.append(main,acts); ul.append(li);
+    }
+  }catch(e){ tError(e); }
+}
+async function openStudent(st){
+  currentStudent=st; tShow("tStudent"); $("tStudentName").textContent="Discussions de "+st.name; const ul=$("studentConvs"); ul.replaceChildren(el("li","notice","Chargement…"));
+  try{ const d=await apiJson(`/api/teacher/students/${st.id}/conversations`); ul.replaceChildren();
+    if(!d.conversations.length) ul.append(el("li","notice","Pas encore de discussion."));
+    for(const c of d.conversations) ul.append(convItem(c, openTeacherConv, null));
+  }catch(e){ tError(e); }
+}
+async function openTeacherConv(id){
+  try{ const d=await apiJson("/api/conversations/"+id); tShow("tConv"); $("tConvTitle").textContent=d.conversation.title||"Discussion";
+    const box=$("tConvMsgs"); box.replaceChildren();
+    if(d.conversation.attached){ const det=el("details"); det.append(el("summary",null,"Texte apporté : "+(d.conversation.attached.title||""))); const tx=el("div","txt",d.conversation.attached.body); tx.dir="auto"; tx.style.cssText="font-family:var(--ar);font-size:18px;line-height:2;white-space:pre-wrap"; det.append(tx); box.append(det); }
+    renderMessages(box, d.messages, false);
+  }catch(e){ tError(e); }
+}
+async function loadTeacherTexts(){
+  tShow("tTexts"); tError(null);
+  try{ const d=await apiJson("/api/teacher/texts"); const ul=$("textList"); ul.replaceChildren();
+    for(const t of d.texts){ const li=el("li"); const main=el("div","main"); const tt=el("span","t",t.title); tt.dir="auto";
+      main.append(tt, el("span","s", t.source==="github" ? "Depuis GitHub (dossier « textes »)" : "Ajouté dans l'app")); li.append(main);
+      if(t.source==="app"){ const del=el("button","mini danger","Supprimer"); del.type="button";
+        del.onclick=async()=>{ if(del.dataset.armed!=="1"){ del.dataset.armed="1"; del.textContent="Confirmer la suppression"; return; } try{ await apiJson("/api/teacher/texts/"+t.id,{method:"DELETE"}); loadTeacherTexts(); loadTexts(); }catch(e){ tError(e); } };
+        const a=el("div","acts"); a.append(del); li.append(a); }
+      ul.append(li); }
+  }catch(e){ tError(e); }
+}
+$("openTeacher").onclick=()=>{ if($("teacher").hidden){ openPanel("teacher"); loadStudents(); } else openPanel(null); };
+$("tabStudents").onclick=loadStudents; $("tabTexts").onclick=loadTeacherTexts;
+$("backStudents").onclick=loadStudents; $("backStudent").onclick=()=>currentStudent?openStudent(currentStudent):loadStudents();
+$("addStudent").addEventListener("submit",async(e)=>{ e.preventDefault(); const name=$("newName").value.trim(); if(!name) return;
+  try{ showCode(await apiJson("/api/teacher/students",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name})}),"personnel"); $("newName").value=""; loadStudents(); }catch(err){ tError(err); } });
+$("textForm").addEventListener("submit",async(e)=>{ e.preventDefault();
+  try{ await apiJson("/api/teacher/texts",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({title:$("tTitle").value,body:$("tBody").value})});
+    $("textForm").hidden=true; $("tBody").value=""; $("tTitle").value=""; loadTeacherTexts(); loadTexts(); }catch(err){ tError(err); } });
+$("cancelText").onclick=()=>{ $("textForm").hidden=true; tError(null); };
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>openPanel(null));
+$("logout").onclick=()=>{ resetChat(); store.del("hiwar-code"); code=""; role=""; showGate(); };
 
 /* --- démarrage --- */
 renderSettings();
@@ -375,7 +675,7 @@ $("sample").onclick=async()=>{
   }catch(err){ if(err.message!=="401") $("sampleMsg").textContent=err.message; }
   finally{ btn.disabled=false; }
 };
-if(!code) showGate(); else { $("app").hidden=false; $("openSettings").hidden=false; loadTexts().catch(err=>{ if(err.message!=="401") $("known").textContent=err.message; }); }
+if(!code) showGate(); else { $("app").hidden=false; loadTexts().catch(err=>{ if(err.message!=="401") $("known").textContent=err.message; }); }
 </script>
 </body>
 </html>

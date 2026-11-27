@@ -1,5 +1,5 @@
 // La bouche : lit la réponse du professeur à voix haute (OpenAI).
-import { checkCode, json } from "../../lib/auth.js";
+import { identify, json } from "../../lib/auth.js";
 
 // Voix proposées dans l'app (le reste est refusé).
 const VOICES = ["cedar", "marin", "ash", "onyx", "verse", "coral", "sage", "shimmer"];
@@ -35,8 +35,8 @@ export function arabicOnly(t) {
 }
 
 export async function onRequestPost({ request, env }) {
-  const denied = checkCode(request, env);
-  if (denied) return denied;
+  const who = await identify(request, env);
+  if (who instanceof Response) return who;
   if (!env.OPENAI_API_KEY) return json({ error: "La clé OPENAI_API_KEY n'est pas configurée dans Cloudflare." }, 500);
 
   let body;

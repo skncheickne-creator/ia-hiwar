@@ -1,0 +1,56 @@
+// Les discussions enregistrées : l'élève voit les siennes, le professeur voit toutes celles d'un élève.
+import { identify, json } from "../../lib/auth.js";
+import { safeDb } from "../../lib/db.js";
+
+const noDb = () => json({ error: "La base de données n'est pas encore reliée : les discussions ne sont pas enregistrées." }, 503);
+
+// Liste des discussions de l'élève connecté.
+export async function list({ request, env }) {
+  const who = await identify(request, env);
+  if (who instanceof Response) return who;
+  if (who.role !== "student") return json({ conversations: [] });
+  const d = await safeDb(env);
+  if (!d) return noDb();
+  const { results } = await d.prepare(
+    `SELECT c.id, c.title, c.updated_at, (SELECT COUNT(*) FROM messages m WHERE m.conversation_id = c.id) AS count
+     FROM conversations c WHERE c.student_id = ? ORDER BY c.updated_at DESC LIMIT 100`,
+  ).bind(who.id).all();
+  return json({ conversations: results || [] });
+}
+
+// Une discussion complète (l'élève propriétaire ou le professeur).
+export async function get({ request, env, params }) {
+  const who = await identify(request, env);
+  if (who instanceof Response) return who;
+  const d = await safeDb(env);
+  if (!d) return noDb();
+  const conv = await d.prepare("SELECT * FROM conversations WHERE id = ?").bind(params.id).first();
+  if (!conv || (who.role !== "teacher" && !(who.role === "student" && conv.student_id === who.id))) {
+    return json({ error: "Discussion introuvable." }, 404);
+  }
+  const { results } = await d.prepare(
+    "SELECT role, content, created_at FROM messages WHERE conversation_id = ? ORDER BY id",
+  ).bind(params.id).all();
+  return json({
+    conversation: {
+      id: conv.id, title: conv.title, mode: conv.mode, updated_at: conv.updated_at,
+      attached: conv.attached_body ? { title: conv.attached_title || "", body: conv.attached_body } : null,
+    },
+    messages: results || [],
+  });
+}
+
+// Supprimer une de ses discussions.
+export async function remove({ request, env, params }) {
+  const who = await identify(request, env);
+  if (who instanceof Response) return who;
+  const d = await safeDb(env);
+  if (!d) return noDb();
+  const conv = await d.prepare("SELECT student_id FROM conversations WHERE id = ?").bind(params.id).first();
+  if (!conv || (who.role !== "teacher" && conv.student_id !== who.id)) return json({ error: "Discussion introuvable." }, 404);
+  await d.batch([
+    d.prepare("DELETE FROM messages WHERE conversation_id = ?").bind(params.id),
+    d.prepare("DELETE FROM conversations WHERE id = ?").bind(params.id),
+  ]);
+  return json({ ok: true });
+}
