@@ -107,6 +107,10 @@ textarea.field{font-family:var(--ar);font-size:18px;line-height:1.9;min-height:1
 .attached details summary{cursor:pointer;font-size:14px;color:var(--muted)}
 .attached .txt{font-family:var(--ar);font-size:19px;line-height:2;white-space:pre-wrap;unicode-bidi:plaintext;text-align:start;max-height:40vh;overflow:auto;margin-top:6px}
 .notice{font-size:13px;color:var(--muted);margin:0}
+.promo{background:var(--accent-soft);border:1px solid var(--accent);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;text-align:left}
+.promo p{margin:0}
+.promo .num{font-weight:600;font-variant-numeric:tabular-nums;user-select:all}
+.promo a{align-self:flex-start;text-decoration:none}
 .pick{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .conv{display:flex;flex-direction:column;gap:10px}
 [hidden]{display:none!important}
@@ -192,11 +196,19 @@ textarea.field{font-family:var(--ar);font-size:18px;line-height:1.9;min-height:1
     <input id="code" autocomplete="off" required aria-label="Code d'accès">
     <button class="primary" type="submit">Entrer</button>
     <p class="err" id="gateErr" hidden></p>
+    <div class="promo" id="promoGate">
+      <p>Tu veux que toutes tes discussions soient enregistrées ? Envoie un message WhatsApp au <span class="num">+221 78 593 66 47</span> avec ton prénom pour avoir ton propre espace sur l'appli.</p>
+      <a class="primary" href="https://wa.me/221785936647?text=Bonjour%2C%20je%20voudrais%20mon%20espace%20sur%20l%27appli%20%E1%B8%A4iw%C4%81r.%20Mon%20pr%C3%A9nom%20%3A%20" target="_blank" rel="noopener">Écrire sur WhatsApp</a>
+    </div>
   </form>
 
   <main id="app" hidden style="display:flex;flex-direction:column;gap:16px;flex:1">
     <p class="known" id="known">Chargement des textes…</p>
     <p class="notice" id="notice"></p>
+    <div class="promo" id="promo" hidden>
+      <p>Tu veux que toutes tes discussions soient enregistrées ? Envoie un message WhatsApp au <span class="num">+221 78 593 66 47</span> avec ton prénom pour avoir ton propre espace sur l'appli.</p>
+      <a class="primary" href="https://wa.me/221785936647?text=Bonjour%2C%20je%20voudrais%20mon%20espace%20sur%20l%27appli%20%E1%B8%A4iw%C4%81r.%20Mon%20pr%C3%A9nom%20%3A%20" target="_blank" rel="noopener">Écrire sur WhatsApp</a>
+    </div>
     <div class="attached" id="attached" hidden>
       <div class="panel-head"><span class="t" id="attTitle"></span><button class="side" type="button" id="attRemove">Retirer</button></div>
       <details><summary>Voir le texte</summary><div class="txt" id="attBody" dir="auto"></div></details>
@@ -308,7 +320,10 @@ async function loadTexts(){
   const d = await apiJson("/api/texts");
   role = d.role; saving = !!d.saving;
   $("known").textContent = d.titles.length ? "Le professeur connaît : " + d.titles.join(" · ") : "Aucun texte n'a encore été ajouté.";
-  $("openSettings").hidden=false; $("logout").hidden=false;
+  $("openSettings").hidden=false;
+  // Un élève dans son espace ne voit ni l'encadré WhatsApp ni « Changer de code ».
+  $("logout").hidden = role==="student";
+  $("promo").hidden = role!=="guest";
   $("openHistory").hidden = !saving;
   $("openTeacher").hidden = role!=="teacher";
   $("notice").textContent =
