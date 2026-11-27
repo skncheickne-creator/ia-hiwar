@@ -195,6 +195,7 @@ textarea.field{font-family:var(--ar);font-size:18px;line-height:1.9;min-height:1
     <p>Entre ton code personnel, donné par ton professeur.</p>
     <input id="code" autocomplete="off" required aria-label="Code d'accès">
     <button class="primary" type="submit">Entrer</button>
+    <button class="side" type="button" id="gateBack" hidden>← Retour</button>
     <p class="err" id="gateErr" hidden></p>
     <div class="promo" id="promoGate">
       <p>Tu veux que toutes tes discussions soient enregistrées ? Envoie un message WhatsApp au <span class="num">+221 78 593 66 47</span> avec ton prénom pour avoir ton propre espace sur l'appli.</p>
@@ -308,14 +309,36 @@ function showError(t){ const e=el("p","err",t); $("msgs").append(e); e.scrollInt
 
 async function api(path, opts={}){
   const res = await fetch(path, { ...opts, headers: { ...(opts.headers||{}), "x-hiwar-code": code } });
-  if (res.status === 401) { store.del("hiwar-code"); code=""; showGate("Ce code n'est plus valable. Demande ton code à ton professeur."); throw new Error("401"); }
+  if (res.status === 401) {
+    // Pendant la saisie d'un nouveau code, on garde l'ancien : l'utilisateur peut revenir en arrière.
+    if (!$("gate").hidden) throw new Error("Code incorrect. Vérifie-le et réessaie.");
+    store.del("hiwar-code"); code=""; prevCode=""; $("gateBack").hidden=true;
+    showGate("Ce code n'est plus valable. Demande ton code à ton professeur."); throw new Error("401");
+  }
   return res;
 }
 async function apiJson(path, opts){ const r = await api(path, opts); const d = await r.json().catch(()=>({})); if(!r.ok) throw new Error(d.error || "Erreur réseau. Réessaie."); return d; }
 
 /* --- accès --- */
 function showGate(msg){ for(const b of ["openSettings","openHistory","openTeacher","logout"]) $(b).hidden=true; openPanel(null); $("app").hidden=true; $("gate").hidden=false; $("reset").hidden=true; $("gateErr").hidden=!msg; $("gateErr").textContent=msg||""; }
-$("gate").addEventListener("submit", async (e)=>{ e.preventDefault(); code=$("code").value.trim(); try{ await loadTexts(); store.set("hiwar-code",code); $("code").value=""; $("gate").hidden=true; $("app").hidden=false; }catch(err){ if(err.message!=="401") showGate(err.message); } });
+let prevCode = "";
+$("gate").addEventListener("submit", async (e)=>{ e.preventDefault();
+  const entered=$("code").value.trim(); if(!entered) return; code=entered;
+  try{
+    await loadTexts(); store.set("hiwar-code",code);
+    if(prevCode && prevCode!==code) resetChat(); // nouvelle personne : on repart d'une discussion vide
+    prevCode=""; $("gateBack").hidden=true; $("code").value=""; $("gate").hidden=true; $("app").hidden=false;
+    try{ if(history.state && history.state.gate) history.replaceState(null,""); }catch{}
+  }catch(err){ if(err.message!=="401") showGate(err.message); }
+});
+// Retour : on revient à l'écran d'avant, avec l'ancien code.
+function cancelGate(){
+  if(!prevCode) return;
+  code=prevCode; prevCode=""; $("gateBack").hidden=true; $("code").value=""; $("gateErr").hidden=true;
+  $("gate").hidden=true; $("app").hidden=false; loadTexts().catch(()=>{});
+}
+$("gateBack").onclick=()=>{ try{ if(history.state && history.state.gate){ history.back(); return; } }catch{} cancelGate(); };
+window.addEventListener("popstate",()=>{ if(!$("gate").hidden && prevCode) cancelGate(); });
 async function loadTexts(){
   const d = await apiJson("/api/texts");
   role = d.role; saving = !!d.saving;
@@ -674,7 +697,10 @@ $("textForm").addEventListener("submit",async(e)=>{ e.preventDefault();
     $("textForm").hidden=true; $("tBody").value=""; $("tTitle").value=""; loadTeacherTexts(); loadTexts(); }catch(err){ tError(err); } });
 $("cancelText").onclick=()=>{ $("textForm").hidden=true; tError(null); };
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>openPanel(null));
-$("logout").onclick=()=>{ resetChat(); store.del("hiwar-code"); code=""; role=""; showGate(); };
+$("logout").onclick=()=>{
+  stopRec(false); player.pause(); prevCode=code; showGate(); $("gateBack").hidden=false; $("code").focus();
+  try{ history.pushState({gate:1},""); }catch{} // le bouton « précédent » du téléphone ramène aussi en arrière
+};
 
 /* --- démarrage --- */
 renderSettings();
