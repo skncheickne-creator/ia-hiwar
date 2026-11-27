@@ -203,7 +203,7 @@ textarea.field{font-family:var(--ar);font-size:18px;line-height:1.9;min-height:1
   </form>
 
   <main id="app" hidden style="display:flex;flex-direction:column;gap:16px;flex:1">
-    <p class="known" id="known">Chargement des textes…</p>
+    <p class="known" id="known" hidden></p>
     <p class="notice" id="notice"></p>
     <div class="promo" id="promo" hidden>
       <p>Tu veux que toutes tes discussions soient enregistrées ? Envoie un message WhatsApp au <span class="num">+221 78 593 66 47</span> avec ton prénom pour avoir ton propre espace sur l'appli.</p>
@@ -319,7 +319,7 @@ $("gate").addEventListener("submit", async (e)=>{ e.preventDefault(); code=$("co
 async function loadTexts(){
   const d = await apiJson("/api/texts");
   role = d.role; saving = !!d.saving;
-  $("known").textContent = d.titles.length ? "Le professeur connaît : " + d.titles.join(" · ") : "Aucun texte n'a encore été ajouté.";
+  $("known").hidden = true; // la liste des textes n'est plus affichée
   $("openSettings").hidden=false;
   // Un élève dans son espace ne voit ni l'encadré WhatsApp ni « Changer de code ».
   $("logout").hidden = role==="student";
@@ -690,7 +690,7 @@ $("sample").onclick=async()=>{
   }catch(err){ if(err.message!=="401") $("sampleMsg").textContent=err.message; }
   finally{ btn.disabled=false; }
 };
-if(!code) showGate(); else { $("app").hidden=false; loadTexts().catch(err=>{ if(err.message!=="401") $("known").textContent=err.message; }); }
+if(!code) showGate(); else { $("app").hidden=false; loadTexts().catch(err=>{ if(err.message!=="401"){ $("known").textContent=err.message; $("known").hidden=false; } }); }
 </script>
 </body>
 </html>
