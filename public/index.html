@@ -110,6 +110,7 @@ textarea.field{font-family:var(--ar);font-size:18px;line-height:1.9;min-height:1
 .greet{margin:0;font-size:26px;line-height:1.25;font-weight:600;text-wrap:balance;overflow-wrap:anywhere;
   background:#16211F;color:#FFFFFF;border-radius:14px;padding:16px 18px}
 .greet .name{color:#4FB3A2}
+.linkbtn{background:none;border:0;padding:0;font:inherit;font-size:13px;color:var(--accent);text-decoration:underline;text-underline-offset:3px;cursor:pointer;align-self:flex-start}
 .promo{background:var(--accent-soft);border:1px solid var(--accent);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;text-align:left}
 .promo p{margin:0}
 .promo .num{font-weight:600;font-variant-numeric:tabular-nums;user-select:all}
@@ -210,6 +211,7 @@ textarea.field{font-family:var(--ar);font-size:18px;line-height:1.9;min-height:1
     <p class="known" id="known" hidden></p>
     <p class="greet" id="greet" hidden></p>
     <p class="notice" id="notice"></p>
+    <button class="linkbtn" type="button" id="profLink" hidden>Tu es professeur ? Clique ici</button>
     <div class="promo" id="promo" hidden>
       <p>Tu veux que toutes tes discussions soient enregistrées ? Envoie un message WhatsApp au <span class="num">+221 78 593 66 47</span> avec ton prénom pour avoir ton propre espace sur l'appli.</p>
       <a class="primary" href="https://wa.me/221785936647?text=Bonjour%2C%20je%20voudrais%20mon%20espace%20sur%20l%27appli%20%E1%B8%A4iw%C4%81r.%20Mon%20pr%C3%A9nom%20%3A%20" target="_blank" rel="noopener">Écrire sur WhatsApp</a>
@@ -324,7 +326,7 @@ async function api(path, opts={}){
 async function apiJson(path, opts){ const r = await api(path, opts); const d = await r.json().catch(()=>({})); if(!r.ok) throw new Error(d.error || "Erreur réseau. Réessaie."); return d; }
 
 /* --- accès --- */
-function showGate(msg){ for(const b of ["openSettings","openHistory","openTeacher","logout"]) $(b).hidden=true; openPanel(null); $("app").hidden=true; $("gate").hidden=false; $("reset").hidden=true; $("gateErr").hidden=!msg; $("gateErr").textContent=msg||""; }
+function showGate(msg){ for(const b of ["openSettings","openHistory","openTeacher","logout","profLink"]) $(b).hidden=true; openPanel(null); $("app").hidden=true; $("gate").hidden=false; $("reset").hidden=true; $("gateErr").hidden=!msg; $("gateErr").textContent=msg||""; }
 let prevCode = "";
 $("gate").addEventListener("submit", async (e)=>{ e.preventDefault();
   const entered=$("code").value.trim(); if(!entered) return; code=entered;
@@ -350,6 +352,8 @@ async function loadTexts(){
   $("openSettings").hidden=false;
   // Un élève dans son espace ne voit ni l'encadré WhatsApp ni « Changer de code ».
   $("logout").hidden = role==="student";
+  // L'élève n'a pas « Changer de code », mais le professeur doit pouvoir revenir à son espace.
+  $("profLink").hidden = role!=="student";
   $("logout").textContent = role==="teacher" ? "Changer de code" : "Avoir mon espace";
   $("promo").hidden = role!=="guest";
   // Accueil de l'élève dans son espace, en grand.
@@ -761,6 +765,7 @@ $("textForm").addEventListener("submit",async(e)=>{ e.preventDefault();
     $("textForm").hidden=true; $("tBody").value=""; $("tTitle").value=""; loadTeacherTexts(); loadTexts(); }catch(err){ tError(err); } });
 $("cancelText").onclick=()=>{ $("textForm").hidden=true; tError(null); };
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>openPanel(null));
+$("profLink").onclick=()=>$("logout").onclick();
 $("logout").onclick=()=>{
   stopRec(false); player.pause(); prevCode=code; showGate(); $("gateBack").hidden=false; $("code").focus();
   try{ history.pushState({gate:1},""); }catch{} // le bouton « précédent » du téléphone ramène aussi en arrière
