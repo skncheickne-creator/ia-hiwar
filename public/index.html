@@ -107,6 +107,7 @@ textarea.field{font-family:var(--ar);font-size:18px;line-height:1.9;min-height:1
 .attached details summary{cursor:pointer;font-size:14px;color:var(--muted)}
 .attached .txt{font-family:var(--ar);font-size:19px;line-height:2;white-space:pre-wrap;unicode-bidi:plaintext;text-align:start;max-height:40vh;overflow:auto;margin-top:6px}
 .notice{font-size:13px;color:var(--muted);margin:0}
+.greet{margin:0;font-size:26px;line-height:1.25;font-weight:600;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
 .promo{background:var(--accent-soft);border:1px solid var(--accent);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;text-align:left}
 .promo p{margin:0}
 .promo .num{font-weight:600;font-variant-numeric:tabular-nums;user-select:all}
@@ -205,6 +206,7 @@ textarea.field{font-family:var(--ar);font-size:18px;line-height:1.9;min-height:1
 
   <main id="app" hidden style="display:flex;flex-direction:column;gap:16px;flex:1">
     <p class="known" id="known" hidden></p>
+    <p class="greet" id="greet" hidden></p>
     <p class="notice" id="notice"></p>
     <div class="promo" id="promo" hidden>
       <p>Tu veux que toutes tes discussions soient enregistrées ? Envoie un message WhatsApp au <span class="num">+221 78 593 66 47</span> avec ton prénom pour avoir ton propre espace sur l'appli.</p>
@@ -348,10 +350,13 @@ async function loadTexts(){
   $("logout").hidden = role==="student";
   $("logout").textContent = role==="teacher" ? "Changer de code" : "Avoir mon espace";
   $("promo").hidden = role!=="guest";
+  // Accueil de l'élève dans son espace, en grand.
+  $("greet").textContent = role==="student" && d.name ? "Salam wa aleykum " + d.name : "";
+  $("greet").hidden = !(role==="student" && d.name);
   $("openHistory").hidden = !saving;
   $("openTeacher").hidden = role!=="teacher";
   $("notice").textContent =
-    role==="student" ? (saving ? `${d.name ? "Bonjour " + d.name + ". " : ""}Tes discussions et ta voix sont enregistrées : ton professeur peut les lire et les écouter.` : "Tes discussions ne peuvent pas être enregistrées pour le moment.")
+    role==="student" ? (saving ? `Tes discussions et ta voix sont enregistrées : ton professeur peut les lire et les écouter.` : "Tes discussions ne peuvent pas être enregistrées pour le moment.")
     : role==="teacher" ? (saving ? "Mode professeur : tes discussions sont enregistrées dans « Mes discussions »." : "Mode professeur : la base de données n'est pas encore reliée, tes discussions ne sont pas enregistrées.")
     : "Mode invité : cette discussion n'est pas enregistrée.";
 }
