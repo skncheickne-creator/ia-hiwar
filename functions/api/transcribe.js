@@ -22,7 +22,7 @@ function callOpenAI(env, audio, model, lng, context) {
     out.append("language", lng);
     out.append("prompt", (prompt + (words.length ? " Mots possibles : " + words.slice(0, 60).join("، ") : "")).slice(0, 1200));
   }
-  return fetch("https://api.openai.com/v1/audio/transcriptions", {
+  return fetch((env.OPENAI_BASE || "https://api.openai.com") + "/v1/audio/transcriptions", {
     method: "POST",
     headers: { authorization: `Bearer ${env.OPENAI_API_KEY}` },
     body: out,

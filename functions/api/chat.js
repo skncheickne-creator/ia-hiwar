@@ -14,10 +14,10 @@ async function knowledge(env) {
 
 // Enregistre l'échange dans la discussion de l'élève (la crée si besoin). Renvoie l'identifiant de la discussion.
 async function save(env, who, body, question, answer) {
-  if (who.role !== "student" && who.role !== "teacher") return null;
+  if (who.role !== "student" && who.role !== "teacher") return {};
   const owner = who.role === "teacher" ? "teacher" : who.id;
   const d = await safeDb(env);
-  if (!d) return null;
+  if (!d) return {};
   const t = now();
   let id = typeof body.conversationId === "string" ? body.conversationId : null;
   if (id) {
@@ -35,12 +35,16 @@ async function save(env, who, body, question, answer) {
     await d.prepare("UPDATE conversations SET attached_title = ?, attached_body = ? WHERE id = ?")
       .bind(String(att.title || "").slice(0, 120), att.body.slice(0, 20000), id).run();
   }
-  await d.batch([
-    d.prepare("INSERT INTO messages (conversation_id, role, content, created_at) VALUES (?, 'user', ?, ?)").bind(id, question, t),
-    d.prepare("INSERT INTO messages (conversation_id, role, content, created_at) VALUES (?, 'assistant', ?, ?)").bind(id, answer, t),
+  const [u, a] = await d.batch([
+    d.prepare("INSERT INTO messages (conversation_id, role, content, created_at) VALUES (?, 'user', ?, ?) RETURNING id").bind(id, question, t),
+    d.prepare("INSERT INTO messages (conversation_id, role, content, created_at) VALUES (?, 'assistant', ?, ?) RETURNING id").bind(id, answer, t),
     d.prepare("UPDATE conversations SET updated_at = ? WHERE id = ?").bind(t, id),
   ]);
-  return id;
+  return {
+    conversationId: id,
+    userMessageId: u.results && u.results[0] ? u.results[0].id : null,
+    assistantMessageId: a.results && a.results[0] ? a.results[0].id : null,
+  };
 }
 
 export async function onRequestPost({ request, env }) {
@@ -103,11 +107,11 @@ export async function onRequestPost({ request, env }) {
     console.log("Réponse vide de Claude", data.stop_reason, JSON.stringify(data.usage));
     return json({ error: "Le professeur n'a pas su répondre cette fois. Renvoie ton message." }, 502);
   }
-  let conversationId = null;
+  let saved = {};
   try {
-    conversationId = await save(env, who, body, messages[messages.length - 1].content, text);
+    saved = await save(env, who, body, messages[messages.length - 1].content, text);
   } catch (err) {
     console.log("Discussion non enregistrée", err && err.message);
   }
-  return json({ text, conversationId });
+  return json({ text, ...saved });
 }

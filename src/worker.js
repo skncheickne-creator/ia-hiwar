@@ -6,6 +6,7 @@ import * as texts from "../functions/api/texts.js";
 import * as read from "../functions/api/read.js";
 import * as conv from "../functions/api/conversations.js";
 import * as teacher from "../functions/api/teacher.js";
+import * as audio from "../functions/api/audio.js";
 import { json } from "../lib/auth.js";
 
 // [méthode, adresse, service] — « :id » est une partie variable de l'adresse.
@@ -18,6 +19,8 @@ const ROUTES = [
   ["GET", "/api/conversations", conv.list],
   ["GET", "/api/conversations/:id", conv.get],
   ["DELETE", "/api/conversations/:id", conv.remove],
+  ["POST", "/api/audio", audio.save],
+  ["GET", "/api/audio/:id", audio.get],
   ["GET", "/api/teacher/students", teacher.students],
   ["POST", "/api/teacher/students", teacher.addStudent],
   ["POST", "/api/teacher/students/:id/code", teacher.resetCode],

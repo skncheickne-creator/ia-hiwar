@@ -34,6 +34,7 @@ Le projet est un Worker Cloudflare (`wrangler.jsonc`) relié à ce dépôt : cha
 
 - Connecte-toi avec ton `TEACHER_CODE`, puis ouvre **Espace professeur → Élèves** : écris le prénom de l'élève et touche **Créer son code**. Le code (6 caractères) n'est affiché qu'une fois : donne-le à l'élève.
 - L'élève se connecte avec son code : ses discussions sont enregistrées, il les retrouve dans **Mes discussions**, et tu peux les lire depuis l'espace professeur.
+- Les **voix** sont gardées aussi : celle de l'élève (bouton **Ma voix**) et celle du professeur IA (bouton **Écouter**, sans repayer la voix). Le professeur peut les écouter dans les discussions de chaque élève (**Voix de l'élève**). Elles sont rangées dans la même base de données (gratuite jusqu'à 5 Go).
 - **Nouveau code** remplace le code d'un élève (l'ancien ne marche plus). **Désactiver** bloque son accès sans effacer ses discussions.
 
 ## Base de données

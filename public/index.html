@@ -350,7 +350,7 @@ async function loadTexts(){
   $("openHistory").hidden = !saving;
   $("openTeacher").hidden = role!=="teacher";
   $("notice").textContent =
-    role==="student" ? (saving ? `${d.name ? "Bonjour " + d.name + ". " : ""}Tes discussions sont enregistrées, et ton professeur peut les lire.` : "Tes discussions ne peuvent pas être enregistrées pour le moment.")
+    role==="student" ? (saving ? `${d.name ? "Bonjour " + d.name + ". " : ""}Tes discussions et ta voix sont enregistrées : ton professeur peut les lire et les écouter.` : "Tes discussions ne peuvent pas être enregistrées pour le moment.")
     : role==="teacher" ? (saving ? "Mode professeur : tes discussions sont enregistrées dans « Mes discussions »." : "Mode professeur : la base de données n'est pas encore reliée, tes discussions ne sont pas enregistrées.")
     : "Mode invité : cette discussion n'est pas enregistrée.";
 }
@@ -384,18 +384,42 @@ function lock(on){ busy=on; $("mic").disabled=on; $("attach").disabled=on; docum
 function idleStatus(){ setStatus(handsFree ? "Touche le micro et parle : j'envoie dès que tu te tais." : "À toi : touche le micro pour répondre."); }
 function ensureCtx(){ try{ actx = actx || new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume(); }catch{ actx=null; } }
 
-async function send(text){
+/* --- audios enregistrés --- */
+const audioCache = new Map();
+// Envoie l'audio d'un message pour qu'il soit gardé (élève ou professeur connecté seulement).
+async function uploadAudio(messageId, blob){
+  if(!saving || !messageId || !blob || blob.size > 1400000) return;
+  try{ const data = await blobToBase64(blob);
+    await api("/api/audio",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messageId, mime:blob.type||"audio/webm", data})});
+  }catch{}
+}
+async function fetchAudio(id){
+  if(audioCache.has(id)) return audioCache.get(id);
+  const r = await api("/api/audio/"+id); if(!r.ok) throw new Error("Audio introuvable.");
+  const mime = r.headers.get("x-media-type") || "audio/mpeg", data = await r.text();
+  const url = URL.createObjectURL(await (await fetch(`data:${mime};base64,${data}`)).blob());
+  audioCache.set(id, url); return url;
+}
+function audioButton(node, label, getUrl){
+  let tools = node.querySelector(".tools"); if(!tools){ tools=el("div","tools"); node.append(tools); }
+  const b=el("button","mini",label); b.type="button";
+  b.onclick=async()=>{ unlockAudio(); stopRec(false); b.disabled=true; try{ await play(await getUrl(), false); }catch(err){ if(err.message!=="401") b.textContent="Audio indisponible"; } finally{ b.disabled=false; } };
+  tools.append(b); return b;
+}
+
+async function send(text, extra={}){
   text=(text||"").trim(); if(!text || busy) return;
-  started(true); turns.push({role:"user",content:text}); addMsg("user",text);
+  started(true); turns.push({role:"user",content:text}); const userNode = addMsg("user",text);
   lock(true); setStatus("Le professeur réfléchit…");
   let listenNext=false;
   try{
     const d = await apiJson("/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:turns.slice(-30),mode,teacher:teacherGender(),conversationId,attached})});
     if(d.conversationId) conversationId=d.conversationId;
+    if(extra.recording){ const local = URL.createObjectURL(extra.recording); audioButton(userNode, "Ma voix", async()=>local); uploadAudio(d.userMessageId, extra.recording); }
     if(!d.text) throw new Error("Le professeur n'a pas su répondre cette fois. Renvoie ton message.");
     turns.push({role:"assistant",content:d.text});
     const m = addMsg("assistant", d.text);
-    listenNext = await speakReply(m, d.text);
+    listenNext = await speakReply(m, d.text, d.assistantMessageId);
   }catch(err){ if(err.message!=="401"){ turns.pop(); showError(err.message); } }
   finally{
     lock(false);
@@ -413,14 +437,15 @@ function playToEnd(url){
 }
 
 // Lit la réponse (l'arabe seulement). Renvoie true si on peut rouvrir le micro ensuite.
-async function speakReply(m, text){
+async function speakReply(m, text, messageId){
   setStatus("Le professeur parle…");
   const tools=el("div","tools"); m.append(tools);
   try{
     const r = await api("/api/speak",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({text,voice})});
     if(r.status===204) return true; // pas d'arabe à lire
     if(!r.ok){ const d=await r.json().catch(()=>({})); throw new Error(d.error||"Voix indisponible."); }
-    const url = URL.createObjectURL(await r.blob());
+    const voiceBlob = await r.blob(); const url = URL.createObjectURL(voiceBlob);
+    uploadAudio(messageId, voiceBlob);
     const again=el("button","mini","Réécouter"); again.type="button"; again.onclick=()=>{unlockAudio(); stopRec(false); play(url,false)};
     const slow=el("button","mini","Plus lentement"); slow.type="button"; slow.onclick=()=>{unlockAudio(); stopRec(false); play(url,true)};
     tools.append(again,slow);
@@ -492,7 +517,7 @@ async function transcribe(blob){
     const d = await apiJson("/api/transcribe",{method:"POST",body:fd});
     lock(false);
     if(!d.text){ setStatus("Je n'ai pas compris. Réessaie en parlant plus près du téléphone."); return; }
-    await send(d.text);
+    await send(d.text, {recording: blob});
   }catch(err){ lock(false); if(err.message!=="401"){ showError(err.message); setStatus("Touche le micro pour réessayer."); } }
 }
 $("mic").addEventListener("click", ()=>{ unlockAudio(); ensureCtx(); player.pause(); if(recorder) stopRec(true); else if(!busy) startRec(false); });
@@ -613,12 +638,24 @@ async function loadHistory(){
     for(const c of d.conversations) $("historyList").append(convItem(c, openConversation, async(id)=>{ await apiJson("/api/conversations/"+id,{method:"DELETE"}); if(id===conversationId) resetChat(); loadHistory(); }));
   }catch(err){ if(err.message!=="401") $("historyMsg").textContent=err.message; }
 }
-function renderMessages(container, messages, listen){
+// viewer = le professeur lit la discussion d'un élève.
+function renderMessages(container, messages, viewer){
   for(const m of messages){
     const node = addMsg(m.role, m.content, container);
-    if(listen && m.role==="assistant"){ const tools=el("div","tools"); const b=el("button","mini","Écouter"); b.type="button";
-      b.onclick=async()=>{ unlockAudio(); stopRec(false); b.disabled=true; try{ const r=await api("/api/speak",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({text:m.content,voice})}); if(r.status===200) await play(URL.createObjectURL(await r.blob()),false); }catch{} finally{ b.disabled=false; } };
-      tools.append(b); node.append(tools); }
+    if(m.role==="user" && m.audio_id) audioButton(node, viewer ? "Voix de l'élève" : "Ma voix", ()=>fetchAudio(m.audio_id));
+    if(m.role==="assistant"){
+      const stored = m.audio_id; let local = null;
+      audioButton(node, "Écouter", async()=>{
+        if(stored) return fetchAudio(stored);
+        if(local) return local;
+        // Pas encore d'audio gardé : on refabrique la voix, et on la garde pour la prochaine fois.
+        const r=await api("/api/speak",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({text:m.content,voice})});
+        if(r.status!==200) throw new Error("Voix indisponible.");
+        const b=await r.blob(); const url=URL.createObjectURL(b);
+        if(!viewer) uploadAudio(m.id, b);
+        return local = url;
+      });
+    }
   }
 }
 async function openConversation(id){
@@ -628,7 +665,7 @@ async function openConversation(id){
     turns = d.messages.map(m=>({role:m.role, content:m.content}));
     conversationId = d.conversation.id; mode = d.conversation.mode || null;
     $("msgs").replaceChildren(); setAttached(d.conversation.attached);
-    renderMessages($("msgs"), d.messages, true);
+    renderMessages($("msgs"), d.messages, false);
     started(true); openPanel(null); idleStatus();
     setStatus("Discussion reprise : continue quand tu veux.");
   }catch(err){ if(err.message!=="401") $("historyMsg").textContent=err.message; }
@@ -673,7 +710,7 @@ async function openTeacherConv(id){
   try{ const d=await apiJson("/api/conversations/"+id); tShow("tConv"); $("tConvTitle").textContent=d.conversation.title||"Discussion";
     const box=$("tConvMsgs"); box.replaceChildren();
     if(d.conversation.attached){ const det=el("details"); det.append(el("summary",null,"Texte apporté : "+(d.conversation.attached.title||""))); const tx=el("div","txt",d.conversation.attached.body); tx.dir="auto"; tx.style.cssText="font-family:var(--ar);font-size:18px;line-height:2;white-space:pre-wrap"; det.append(tx); box.append(det); }
-    renderMessages(box, d.messages, false);
+    renderMessages(box, d.messages, true);
   }catch(e){ tError(e); }
 }
 async function loadTeacherTexts(){

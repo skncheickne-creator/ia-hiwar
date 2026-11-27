@@ -30,7 +30,7 @@ export async function get({ request, env, params }) {
     return json({ error: "Discussion introuvable." }, 404);
   }
   const { results } = await d.prepare(
-    "SELECT role, content, created_at FROM messages WHERE conversation_id = ? ORDER BY id",
+    "SELECT id, role, content, created_at, audio_id FROM messages WHERE conversation_id = ? ORDER BY id",
   ).bind(params.id).all();
   return json({
     conversation: {
@@ -50,6 +50,7 @@ export async function remove({ request, env, params }) {
   const conv = await d.prepare("SELECT student_id FROM conversations WHERE id = ?").bind(params.id).first();
   if (!conv || (who.role !== "teacher" && conv.student_id !== who.id)) return json({ error: "Discussion introuvable." }, 404);
   await d.batch([
+    d.prepare("DELETE FROM audio WHERE id IN (SELECT audio_id FROM messages WHERE conversation_id = ? AND audio_id IS NOT NULL)").bind(params.id),
     d.prepare("DELETE FROM messages WHERE conversation_id = ?").bind(params.id),
     d.prepare("DELETE FROM conversations WHERE id = ?").bind(params.id),
   ]);

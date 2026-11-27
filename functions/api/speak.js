@@ -44,7 +44,7 @@ export async function onRequestPost({ request, env }) {
   const text = typeof body.text === "string" ? arabicOnly(body.text).slice(0, 1500) : "";
   if (!text) return new Response(null, { status: 204 }); // rien en arabe : pas de son
 
-  const res = await fetch("https://api.openai.com/v1/audio/speech", {
+  const res = await fetch((env.OPENAI_BASE || "https://api.openai.com") + "/v1/audio/speech", {
     method: "POST",
     headers: { authorization: `Bearer ${env.OPENAI_API_KEY}`, "content-type": "application/json" },
     body: JSON.stringify({
