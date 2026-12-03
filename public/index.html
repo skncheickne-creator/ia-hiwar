@@ -73,6 +73,14 @@ body.chatting::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-a
 .chatbar .ttl b{font-size:16px;font-weight:600}
 .chatbar .ttl span{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #resume{align-self:stretch}
+/* Espace professeur : lire la discussion d'un élève sur sa propre page. */
+body.viewing header,body.viewing #app,body.viewing #history,body.viewing #settings,body.viewing #gate{display:none!important}
+body.viewing #teacher{background:none;border:0;padding:0;border-radius:0}
+body.viewing #teacher > .panel-head,body.viewing #teacher > .tabs,body.viewing #tErr{display:none!important}
+body.viewing .viewbar{display:flex;align-items:center;gap:10px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;
+  background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line);margin-bottom:8px}
+body.viewing::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+body.viewing #tConvMsgs{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .mini{background:none;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px}
 .err{align-self:center;color:var(--danger);font-size:14px;text-align:center;max-width:90%}
 .dock{position:sticky;bottom:0;background:var(--bg);display:flex;flex-direction:column;gap:10px;align-items:center;
@@ -186,8 +194,11 @@ textarea.field{font-family:var(--ar);font-size:18px;line-height:1.9;min-height:1
     </div>
 
     <div id="tConv" hidden>
-      <div class="panel-head"><h3 id="tConvTitle"></h3><button class="side" type="button" id="backStudent">← Discussions</button></div>
-      <div class="conv" id="tConvMsgs"></div>
+      <div class="chatbar viewbar" role="navigation" aria-label="Discussion de l'élève">
+        <button class="back" type="button" id="backStudent">← Retour</button>
+        <div class="ttl"><b id="tConvWho"></b><span id="tConvTitle"></span></div>
+      </div>
+      <div class="msgs" id="tConvMsgs"></div>
     </div>
 
     <div id="tTexts" hidden>
@@ -410,6 +421,7 @@ function cancelGate(){
 $("gateBack").onclick=()=>{ try{ if(history.state && history.state.gate){ history.back(); return; } }catch{} cancelGate(); };
 window.addEventListener("popstate",()=>{
   if(!$("gate").hidden && prevCode) cancelGate();
+  else if(document.body.classList.contains("viewing")) leaveViewing();
   else if(document.body.classList.contains("chatting")) goHome();
 });
 async function loadTexts(){
@@ -827,7 +839,7 @@ async function openConversation(id){
 $("openHistory").onclick=()=>{ if($("history").hidden){ openPanel("history"); loadHistory(); } else openPanel(null); };
 
 /* --- espace professeur --- */
-function tShow(view){ for(const v of ["tStudents","tStudent","tConv","tTexts"]) $(v).hidden = v!==view; $("tabStudents").setAttribute("aria-pressed",String(view!=="tTexts")); $("tabTexts").setAttribute("aria-pressed",String(view==="tTexts")); }
+function tShow(view){ if(view!=="tConv") document.body.classList.remove("viewing"); for(const v of ["tStudents","tStudent","tConv","tTexts"]) $(v).hidden = v!==view; $("tabStudents").setAttribute("aria-pressed",String(view!=="tTexts")); $("tabTexts").setAttribute("aria-pressed",String(view==="tTexts")); }
 function tError(e){ if(e && e.message==="401") return; $("tErr").hidden=!e; $("tErr").textContent=e?e.message:""; }
 function showCode(d, verb){
   const b=$("codeBox"); b.hidden=false; b.replaceChildren(
@@ -860,8 +872,17 @@ async function openStudent(st){
     for(const c of d.conversations) ul.append(convItem(c, openTeacherConv, null));
   }catch(e){ tError(e); }
 }
+// Ouvre / ferme la page de lecture d'une discussion d'élève.
+function setViewing(on){
+  const was=document.body.classList.contains("viewing");
+  document.body.classList.toggle("viewing", on);
+  if(on && !was){ try{ history.pushState({view:1},""); }catch{} window.scrollTo(0,0); }
+}
+function leaveViewing(){ setViewing(false); currentStudent ? openStudent(currentStudent) : loadStudents(); }
 async function openTeacherConv(id){
-  try{ const d=await apiJson("/api/conversations/"+id); tShow("tConv"); $("tConvTitle").textContent=d.conversation.title||"Discussion";
+  try{ const d=await apiJson("/api/conversations/"+id); tShow("tConv"); setViewing(true);
+    $("tConvWho").textContent = (currentStudent ? "Discussion de " + currentStudent.name : "Discussion") + (d.conversation.universe==="coran" ? " · Coran" : " · Arabe");
+    $("tConvTitle").textContent=d.conversation.title||"Discussion";
     const box=$("tConvMsgs"); box.replaceChildren();
     if(d.conversation.attached){ const det=el("details"); det.append(el("summary",null,"Texte apporté : "+(d.conversation.attached.title||""))); const tx=el("div","txt",d.conversation.attached.body); tx.dir="auto"; tx.style.cssText="font-family:var(--ar);font-size:18px;line-height:2;white-space:pre-wrap"; det.append(tx); box.append(det); }
     renderMessages(box, d.messages, true);
@@ -880,7 +901,8 @@ async function loadTeacherTexts(){
 }
 $("openTeacher").onclick=()=>{ if($("teacher").hidden){ openPanel("teacher"); loadStudents(); } else openPanel(null); };
 $("tabStudents").onclick=loadStudents; $("tabTexts").onclick=loadTeacherTexts;
-$("backStudents").onclick=loadStudents; $("backStudent").onclick=()=>currentStudent?openStudent(currentStudent):loadStudents();
+$("backStudents").onclick=loadStudents;
+$("backStudent").onclick=()=>{ try{ if(history.state && history.state.view){ history.back(); return; } }catch{} leaveViewing(); };
 $("addStudent").addEventListener("submit",async(e)=>{ e.preventDefault(); const name=$("newName").value.trim(); if(!name) return;
   try{ showCode(await apiJson("/api/teacher/students",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name})}),"personnel"); $("newName").value=""; loadStudents(); }catch(err){ tError(err); } });
 $("textForm").addEventListener("submit",async(e)=>{ e.preventDefault();
