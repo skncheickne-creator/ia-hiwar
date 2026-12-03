@@ -73,6 +73,20 @@ body.chatting::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-a
 .chatbar .ttl b{font-size:16px;font-weight:600}
 .chatbar .ttl span{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #resume{align-self:stretch}
+/* « Mes discussions » sur sa propre page. */
+body.browsing header,body.browsing #app,body.browsing #teacher,body.browsing #settings,body.browsing #gate{display:none!important}
+body.browsing #history{background:none;border:0;padding:0;border-radius:0;box-shadow:none}
+body.browsing .teachbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line)}
+body.browsing::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+/* Discussions et élèves : de vraies cartes à toucher, avec une flèche. */
+.list li.item{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:border-color .15s, background .15s}
+.list li.item:first-child{margin-top:0}
+.list li.item:hover,.list li.item:focus-within{border-color:var(--accent)}
+.list li.item:active{background:var(--accent-soft)}
+.list li.item .main{cursor:pointer;position:relative;padding-right:28px;min-height:40px;justify-content:center}
+.list li.item .main::after{content:"›";position:absolute;right:2px;top:50%;transform:translateY(-55%);font-size:28px;line-height:1;color:var(--accent);font-weight:400}
+.list li.item .t{color:var(--ink)}
+.list li.item .acts{width:100%;justify-content:flex-end;border-top:1px dashed var(--line);padding-top:8px}
 /* Espace professeur sur sa propre page. */
 body.teaching header,body.teaching #app,body.teaching #history,body.teaching #settings,body.teaching #gate{display:none!important}
 body.teaching #teacher{background:none;border:0;padding:0;border-radius:0;box-shadow:none}
@@ -174,7 +188,10 @@ textarea.field{font-family:var(--ar);font-size:18px;line-height:1.9;min-height:1
   </header>
 
   <section class="panel" id="history" hidden aria-label="Mes discussions">
-    <div class="panel-head"><h2>Mes discussions</h2><button class="side" type="button" data-close="history">Fermer</button></div>
+    <div class="panel-head teachbar">
+      <button class="back" type="button" id="historyBack">← Retour</button>
+      <h3>Mes discussions</h3>
+    </div>
     <ul class="list" id="historyList"></ul>
     <p class="notice" id="historyMsg"></p>
   </section>
@@ -411,7 +428,7 @@ async function api(path, opts={}){
 async function apiJson(path, opts){ const r = await api(path, opts); const d = await r.json().catch(()=>({})); if(!r.ok) throw new Error(d.error || "Erreur réseau. Réessaie."); return d; }
 
 /* --- accès --- */
-function showGate(msg){ document.body.classList.remove("teaching","viewing"); for(const b of ["openSettings","openHistory","openTeacher","logout","profLink"]) $(b).hidden=true; openPanel(null); $("app").hidden=true; $("gate").hidden=false; $("reset").hidden=true; $("gateErr").hidden=!msg; $("gateErr").textContent=msg||""; }
+function showGate(msg){ document.body.classList.remove("teaching","viewing","browsing"); for(const b of ["openSettings","openHistory","openTeacher","logout","profLink"]) $(b).hidden=true; openPanel(null); $("app").hidden=true; $("gate").hidden=false; $("reset").hidden=true; $("gateErr").hidden=!msg; $("gateErr").textContent=msg||""; }
 let prevCode = "";
 $("gate").addEventListener("submit", async (e)=>{ e.preventDefault();
   const entered=$("code").value.trim(); if(!entered) return; code=entered;
@@ -433,7 +450,12 @@ window.addEventListener("popstate",()=>{
   if(!$("gate").hidden && prevCode) cancelGate();
   else if(document.body.classList.contains("viewing")) leaveViewing();
   else if(document.body.classList.contains("teaching")) closeTeaching();
-  else if(document.body.classList.contains("chatting")) goHome();
+  else if(document.body.classList.contains("browsing")) closeBrowsing();
+  else if(document.body.classList.contains("chatting")){
+    goHome();
+    // Discussion ouverte depuis « Mes discussions » : on revient à la liste.
+    try{ if(history.state && history.state.hist) openBrowsing(false); }catch{}
+  }
 });
 async function loadTexts(){
   const d = await apiJson("/api/texts");
@@ -780,7 +802,7 @@ async function handleFile(file, target){
 /* --- mes discussions --- */
 const when = (iso)=>{ try{ return new Date(iso).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}); }catch{ return ""; } };
 function convItem(c, onOpen, onDelete, onRename){
-  const li=el("li"); const main=el("button","main"); main.type="button";
+  const li=el("li","item"); const main=el("button","main"); main.type="button"; main.setAttribute("aria-label","Ouvrir la discussion : "+(c.title||"Discussion"));
   const t=el("span","t",c.title||"Discussion"); t.dir="auto"; main.append(t, el("span","s",`${c.universe==="coran"?"Coran":"Arabe"} · ${when(c.updated_at)} · ${Math.ceil((c.count||0)/2)} échange${(c.count||0)>2?"s":""}`));
   main.onclick=()=>onOpen(c.id); li.append(main);
   const a=el("div","acts");
@@ -843,11 +865,14 @@ async function openConversation(id){
     conversationId = d.conversation.id; mode = d.conversation.mode || null;
     $("msgs").replaceChildren(); setAttached(d.conversation.attached);
     renderMessages($("msgs"), d.messages, false);
-    started(true); openPanel(null); idleStatus();
+    document.body.classList.remove("browsing"); started(true); openPanel(null); idleStatus();
     setStatus("Discussion reprise : continue quand tu veux.");
   }catch(err){ if(err.message!=="401") $("historyMsg").textContent=err.message; }
 }
-$("openHistory").onclick=()=>{ if($("history").hidden){ openPanel("history"); loadHistory(); } else openPanel(null); };
+function openBrowsing(push){ openPanel("history"); document.body.classList.add("browsing"); if(push){ try{ history.pushState({hist:1},""); }catch{} } window.scrollTo(0,0); loadHistory(); }
+function closeBrowsing(){ document.body.classList.remove("browsing"); openPanel(null); window.scrollTo(0,0); }
+$("openHistory").onclick=()=>openBrowsing(true);
+$("historyBack").onclick=()=>{ try{ if(history.state && history.state.hist){ history.back(); return; } }catch{} closeBrowsing(); };
 
 /* --- espace professeur --- */
 function tShow(view){ if(view!=="tConv") document.body.classList.remove("viewing"); for(const v of ["tStudents","tStudent","tConv","tTexts"]) $(v).hidden = v!==view; $("tabStudents").setAttribute("aria-pressed",String(view!=="tTexts")); $("tabTexts").setAttribute("aria-pressed",String(view==="tTexts")); }
@@ -864,7 +889,7 @@ async function loadStudents(){
     const d = await apiJson("/api/teacher/students"); const ul=$("studentList"); ul.replaceChildren();
     if(!d.students.length) ul.append(el("li","notice","Aucun élève. Crée le premier code ci-dessus."));
     for(const st of d.students){
-      const li=el("li"); const main=el("button","main"); main.type="button";
+      const li=el("li","item"); const main=el("button","main"); main.type="button"; main.setAttribute("aria-label","Voir les discussions de "+st.name);
       main.append(el("span","t",st.name+(st.active?"":" (désactivé)")), el("span","s",`${st.conversations} discussion${st.conversations>1?"s":""}${st.last_activity?" · dernière le "+when(st.last_activity):""}`));
       main.onclick=()=>openStudent(st);
       const acts=el("div","acts");
