@@ -680,7 +680,17 @@ document.querySelectorAll("[data-say]").forEach(b=>b.addEventListener("click",()
 function resetChat(){ stopRec(false); player.pause(); if(!$("review").hidden) closeReview(); turns=[]; mode=null; conversationId=null; setAttached(null); $("msgs").replaceChildren(); started(false); $("resume").hidden=true; idleStatus(); }
 $("reset").onclick=resetChat;
 $("chatBack").onclick=backHome;
-$("chatNew").onclick=()=>{ resetChat(); backHome(); };
+// « Nouvelle » : une page de discussion vide, avec les amorces, sans repasser par l'accueil.
+function newChat(){
+  resetChat();
+  document.body.classList.add("chatting");
+  $("intro").hidden=false; $("quick").hidden=true; $("resume").hidden=true;
+  $("chatTitle").textContent = universe==="coran" ? "Comprendre le Coran" : "Parler arabe";
+  $("chatSub").textContent = "Nouvelle discussion";
+  try{ if(!(history.state && history.state.chat)) history.pushState({chat:1},""); }catch{}
+  window.scrollTo(0,0); idleStatus();
+}
+$("chatNew").onclick=newChat;
 $("resume").onclick=()=>{ started(true); const last=$("msgs").lastElementChild; if(last) last.scrollIntoView({block:"end"}); };
 $("kbd").onclick=()=>{ const t=$("typer"); t.hidden=!t.hidden; if(!t.hidden) $("box").focus(); };
 $("typer").addEventListener("submit",(e)=>{ e.preventDefault(); unlockAudio(); ensureCtx(); stopRec(false); const v=$("box").value; $("box").value=""; send(v); });
