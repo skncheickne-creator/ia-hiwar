@@ -15,8 +15,16 @@ const count = (t, re) => (t.match(re) || []).length;
 // Un passage surtout en français (même s'il cite un mot arabe) n'est pas lu.
 const mostlyArabic = (t) => count(t, /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/g) >= count(t, /[A-Za-zÀ-ÿœŒ]/g);
 const LATIN_RUN = /[A-Za-zÀ-ÖØ-öø-ÿœŒ0-9'’«»"“”][A-Za-zÀ-ÖØ-öø-ÿœŒ0-9'’«»"“” ,;:!?.()\-–—]*/g;
-export function arabicOnly(t) {
+// Écriture ʿuthmānī → écriture courante, pour que la voix lise bien les versets cités.
+function readable(t) {
   return t
+    .replace(/\u06E1/g, "\u0652") // petit sukūn coranique → sukūn
+    .replace(/[\u08F0]/g, "\u064B").replace(/[\u08F1\u065E]/g, "\u064C").replace(/[\u08F2]/g, "\u064D") // tanwīn ouverts
+    .replace(/\u0671/g, "\u0627") // alif waṣla → alif
+    .replace(/[\u06D6-\u06DC\u06DE-\u06E0\u06E2-\u06E8\u06EA-\u06ED]/g, ""); // signes de pause et de lecture
+}
+export function arabicOnly(t) {
+  return readable(t)
     .replace(/✓/g, "")
     .replace(/\([^()]*[A-Za-zÀ-ÿ][^()]*\)/g, " ") // (sens en français)
     .split(/\n+/)

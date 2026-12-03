@@ -30,6 +30,19 @@ Le projet est un Worker Cloudflare (`wrangler.jsonc`) relié à ce dépôt : cha
 2. **Paramètres** → **Domaines et routes** : activez l'adresse **workers.dev**.
 3. L'adresse de l'app est du type `ia-hiwar.<votre-compte>.workers.dev`.
 
+## Deux univers
+
+- **Parler arabe** : conversation autour des textes étudiés en vidéo (dossier `textes`), avec correction des fautes.
+- **Comprendre le Coran** : explication des versets à partir de cinq tafsirs (dossier `coran/tafsirs`) : at-Tafsīr al-Muyassar, Tafsīr as-Saʿdī, al-Mukhtaṣar fī at-Tafsīr, Ibn Kathīr et al-Qurṭubī. Le professeur retrouve un verset à partir de quelques mots récités, cite le texte exact et nomme le mufassir. Il ne donne pas de fatwa.
+
+Les fichiers du Coran et des tafsirs sont préparés à chaque mise en ligne (`scripts/build-coran.mjs`) dans `public/data`, et restent internes au serveur (jamais servis au public).
+
+**Sources de l'univers Coran** : texte du Coran (ʿuthmānī) de l'Encyclopédie du Noble Coran (quranenc.com) et traduction française de M. Hamidullah, via le paquet `quran-json` (licence CC BY-SA 4.0, à créditer) ; tafsirs de la bibliothèque QUL (Tarteel), via github.com/spa5k/tafsir_api. Vérifier leurs conditions d'utilisation avant un usage commercial.
+
+## Vérifier avant d'envoyer
+
+Après un enregistrement, la phrase transcrite s'affiche : l'élève peut la réécouter, la corriger, recommencer ou annuler avant de l'envoyer. Réglage dans **Voix → Avant d'envoyer ma voix** (« Envoi direct » pour envoyer sans vérifier). Pour une photo de texte, le bouton **Refaire** reprend la photo ; le texte n'est envoyé qu'avec la question suivante.
+
 ## Comptes élèves et discussions enregistrées
 
 - Connecte-toi avec ton `TEACHER_CODE`, puis ouvre **Espace professeur → Élèves** : écris le prénom de l'élève et touche **Créer son code**. Le code (6 caractères) n'est affiché qu'une fois : donne-le à l'élève.

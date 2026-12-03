@@ -1,10 +1,40 @@
 // Le cerveau : envoie la conversation à Claude avec les règles et les textes étudiés.
 import { identify, json } from "../../lib/auth.js";
-import { RULES, MODES, ATTACHED } from "../../lib/rules.js";
+import { RULES, MODES, ATTACHED, CORAN_RULES, CORAN_TOOLS } from "../../lib/rules.js";
+import { explain, findVerses } from "../../lib/coran.js";
 import { allTexts } from "../../lib/knowledge.js";
 import { safeDb, now } from "../../lib/db.js";
 
 const MAX_TURNS = 30;
+const MAX_TOOL_ROUNDS = 3;
+
+// Exécute un outil demandé par le professeur (univers Coran).
+async function runTool(env, name, input) {
+  try {
+    if (name === "trouver_verset") {
+      const found = await findVerses(env, String(input.mots || ""));
+      if (!found.length) return "Aucun verset trouvé avec ces mots. Essaie d'autres mots, ou demande la sourate et le numéro du verset à l'élève.";
+      return found.map((v) => `(${v.s}:${v.a}) ${v.ar}\n   Traduction : ${v.fr}`).join("\n");
+    }
+    if (name === "lire_tafsir") {
+      const s = Number(input.sourate), a = Number(input.debut), b = Number(input.fin || input.debut);
+      if (!Number.isInteger(s) || s < 1 || s > 114 || !Number.isInteger(a)) return "Référence invalide.";
+      return await explain(env, s, a, b);
+    }
+    return "Outil inconnu.";
+  } catch (err) {
+    console.log("Erreur outil", name, err && err.message);
+    return "L'outil n'a pas pu répondre.";
+  }
+}
+
+async function callClaude(env, payload) {
+  return fetch(env.ANTHROPIC_URL || "https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+}
 
 async function knowledge(env) {
   const texts = await allTexts(env);
@@ -29,8 +59,8 @@ async function save(env, who, body, question, answer) {
     id = crypto.randomUUID();
     const title = (att && att.title) || question.replace(/\s+/g, " ").slice(0, 70);
     await d.prepare(
-      "INSERT INTO conversations (id, student_id, title, mode, attached_title, attached_body, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-    ).bind(id, owner, title, body.mode || null, att ? String(att.title || "").slice(0, 120) : null, att ? att.body.slice(0, 20000) : null, t, t).run();
+      "INSERT INTO conversations (id, student_id, title, mode, attached_title, attached_body, created_at, updated_at, universe) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    ).bind(id, owner, title, body.mode || null, att ? String(att.title || "").slice(0, 120) : null, att ? att.body.slice(0, 20000) : null, t, t, body.universe === "coran" ? "coran" : "arabe").run();
   } else if (att) {
     await d.prepare("UPDATE conversations SET attached_title = ?, attached_body = ? WHERE id = ?")
       .bind(String(att.title || "").slice(0, 120), att.body.slice(0, 20000), id).run();
@@ -70,27 +100,43 @@ export async function onRequestPost({ request, env }) {
   // Réponse orale rapide : pas de longue réflexion avant de répondre.
   const thinking = /haiku/.test(model) ? { type: "disabled" } : /sonnet-5-5/.test(model) ? { type: "between_tools" } : undefined;
 
-  const res = await fetch(env.ANTHROPIC_URL || "https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: {
-      "x-api-key": env.ANTHROPIC_API_KEY,
-      "anthropic-version": "2023-06-01",
-      "content-type": "application/json",
-    },
-    body: JSON.stringify({
+  const coran = body.universe === "coran";
+  const system = coran
+    ? [
+        { type: "text", text: CORAN_RULES, cache_control: { type: "ephemeral" } },
+        ...(attachedBlock ? [{ type: "text", text: attachedBlock }] : []),
+        ...(mode ? [{ type: "text", text: mode }] : []),
+      ]
+    : [
+        // Les règles et les textes sont mis en cache : ils coûtent beaucoup moins cher à partir du 2e message.
+        { type: "text", text: RULES + "\n\n" + (await knowledge(env)), cache_control: { type: "ephemeral" } },
+        ...(attachedBlock ? [{ type: "text", text: attachedBlock }] : []),
+        ...(mode ? [{ type: "text", text: mode }] : []),
+      ];
+  const convo = [...messages];
+  let res, data;
+  for (let round = 0; ; round++) {
+    const useTools = coran && round < MAX_TOOL_ROUNDS;
+    res = await callClaude(env, {
       model,
       max_tokens: 2000,
       output_config: { effort: "low" },
       ...(thinking ? { thinking } : {}),
-      // Les règles et les textes sont mis en cache : ils coûtent beaucoup moins cher à partir du 2e message.
-      system: [
-        { type: "text", text: RULES + "\n\n" + (await knowledge(env)), cache_control: { type: "ephemeral" } },
-        ...(attachedBlock ? [{ type: "text", text: attachedBlock }] : []),
-        ...(mode ? [{ type: "text", text: mode }] : []),
-      ],
-      messages,
-    }),
-  });
+      system,
+      ...(coran ? { tools: CORAN_TOOLS, ...(useTools ? {} : { tool_choice: { type: "none" } }) } : {}),
+      messages: convo,
+    });
+    if (!res.ok) break;
+    data = await res.json();
+    if (data.stop_reason !== "tool_use" || !useTools) break;
+    // Le professeur a demandé un verset ou un tafsir : on lui donne la réponse, puis il continue.
+    const calls = (data.content || []).filter((c) => c.type === "tool_use");
+    convo.push({ role: "assistant", content: data.content });
+    convo.push({
+      role: "user",
+      content: await Promise.all(calls.map(async (c) => ({ type: "tool_result", tool_use_id: c.id, content: await runTool(env, c.name, c.input || {}) }))),
+    });
+  }
 
   if (!res.ok) {
     const detail = await res.text();
@@ -101,7 +147,6 @@ export async function onRequestPost({ request, env }) {
     return json({ error: "Le professeur ne répond pas pour le moment. Réessayez." }, 502);
   }
 
-  const data = await res.json();
   const text = (data.content || []).filter((b) => b.type === "text").map((b) => b.text).join("").trim();
   if (!text) {
     console.log("Réponse vide de Claude", data.stop_reason, JSON.stringify(data.usage));

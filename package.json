@@ -1,12 +1,14 @@
 {
   "name": "ia-hiwar",
   "private": true,
+  "type": "module",
   "scripts": {
-    "build": "node scripts/build-texts.mjs",
+    "build": "node scripts/build-texts.mjs && node scripts/build-coran.mjs",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy"
   },
   "devDependencies": {
+    "quran-json": "^3.1.2",
     "wrangler": "^4.45.0"
   }
 }

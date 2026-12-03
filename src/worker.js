@@ -53,6 +53,8 @@ export default {
       }
       return json({ error: "Adresse inconnue." }, 404);
     }
+    // Fichiers internes (Coran, tafsirs) : lus seulement par le serveur, jamais servis au public.
+    if (pathname.startsWith("/data/") || pathname === "/data") return new Response("Introuvable", { status: 404 });
     return env.ASSETS.fetch(request);
   },
 };

@@ -72,7 +72,7 @@ export async function studentConversations({ request, env, params }) {
   const { d, stop } = await setup(request, env);
   if (stop) return stop;
   const { results } = await d.prepare(
-    `SELECT c.id, c.title, c.updated_at, (SELECT COUNT(*) FROM messages m WHERE m.conversation_id = c.id) AS count
+    `SELECT c.id, c.title, c.updated_at, c.universe, (SELECT COUNT(*) FROM messages m WHERE m.conversation_id = c.id) AS count
      FROM conversations c WHERE c.student_id = ? ORDER BY c.updated_at DESC LIMIT 200`,
   ).bind(params.id).all();
   return json({ conversations: results || [] });

@@ -13,7 +13,7 @@ export async function list({ request, env }) {
   const d = await safeDb(env);
   if (!d) return noDb();
   const { results } = await d.prepare(
-    `SELECT c.id, c.title, c.updated_at, (SELECT COUNT(*) FROM messages m WHERE m.conversation_id = c.id) AS count
+    `SELECT c.id, c.title, c.updated_at, c.universe, (SELECT COUNT(*) FROM messages m WHERE m.conversation_id = c.id) AS count
      FROM conversations c WHERE c.student_id = ? ORDER BY c.updated_at DESC LIMIT 100`,
   ).bind(owner).all();
   return json({ conversations: results || [] });
@@ -34,7 +34,7 @@ export async function get({ request, env, params }) {
   ).bind(params.id).all();
   return json({
     conversation: {
-      id: conv.id, title: conv.title, mode: conv.mode, updated_at: conv.updated_at,
+      id: conv.id, title: conv.title, mode: conv.mode, updated_at: conv.updated_at, universe: conv.universe || "arabe",
       attached: conv.attached_body ? { title: conv.attached_title || "", body: conv.attached_body } : null,
     },
     messages: results || [],

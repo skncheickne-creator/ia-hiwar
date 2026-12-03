@@ -5,9 +5,10 @@
   "compatibility_date": "2026-09-01",
   "workers_dev": true,
   // Avant chaque mise en ligne : rassemble les fichiers du dossier « textes ».
-  "build": { "command": "node scripts/build-texts.mjs" },
+  "build": { "command": "node scripts/build-texts.mjs && node scripts/build-coran.mjs" },
   // La page de l'élève (dossier public).
-  "assets": { "directory": "./public", "binding": "ASSETS" },
+  // run_worker_first : le serveur passe en premier, pour garder le dossier /data (Coran, tafsirs) interne.
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
   // Base de données (élèves, discussions, textes ajoutés dans l'app) : créée automatiquement à la première mise en ligne.
   "d1_databases": [{ "binding": "DB", "database_name": "ia-hiwar-db" }],
   // Garde les variables réglées dans le tableau de bord Cloudflare.
