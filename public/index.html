@@ -61,7 +61,18 @@ button:disabled{opacity:.5;cursor:default}
 .review textarea.field{font-family:var(--ar);font-size:18px;line-height:1.7;min-height:0;height:auto;resize:vertical}
 .review .inline{justify-content:flex-end}
 .credits{font-size:11.5px;color:var(--muted);margin:6px 0 0}
-body.chatting #greet,body.chatting #notice,body.chatting #profLink,body.chatting #promo{display:none!important}
+/* Page de discussion : l'accueil disparaît, une barre « ← Retour » reste en haut. */
+body.chatting header,body.chatting .universe,body.chatting #greet,body.chatting #notice,body.chatting #profLink,body.chatting #promo,body.chatting #resume,
+body.chatting #history,body.chatting #settings,body.chatting #teacher{display:none!important}
+.chatbar{display:none}
+body.chatting .chatbar{display:flex;align-items:center;gap:10px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;
+  background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line);margin-top:-8px}
+body.chatting::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.chatbar .back{background:none;border:0;padding:6px 8px 6px 0;font-size:15px;color:var(--accent);font-weight:500;white-space:nowrap}
+.chatbar .ttl{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.chatbar .ttl b{font-size:16px;font-weight:600}
+.chatbar .ttl span{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#resume{align-self:stretch}
 .mini{background:none;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px}
 .err{align-self:center;color:var(--danger);font-size:14px;text-align:center;max-width:90%}
 .dock{position:sticky;bottom:0;background:var(--bg);display:flex;flex-direction:column;gap:10px;align-items:center;
@@ -227,6 +238,11 @@ textarea.field{font-family:var(--ar);font-size:18px;line-height:1.9;min-height:1
   </form>
 
   <main id="app" hidden style="display:flex;flex-direction:column;gap:16px;flex:1">
+    <div class="chatbar" role="navigation" aria-label="Discussion">
+      <button class="back" type="button" id="chatBack">← Retour</button>
+      <div class="ttl"><b id="chatTitle">Parler arabe</b><span id="chatSub">Discussion</span></div>
+      <button class="side" type="button" id="chatNew">Nouvelle</button>
+    </div>
     <p class="known" id="known" hidden></p>
     <p class="greet" id="greet" hidden></p>
     <p class="notice" id="notice"></p>
@@ -235,6 +251,7 @@ textarea.field{font-family:var(--ar);font-size:18px;line-height:1.9;min-height:1
       <p>Tu veux que toutes tes discussions soient enregistrées ? Envoie un message WhatsApp au <span class="num">+221 78 593 66 47</span> avec ton prénom pour avoir ton propre espace sur l'appli.</p>
       <a class="primary" href="https://wa.me/221785936647?text=Bonjour%2C%20je%20voudrais%20mon%20espace%20sur%20l%27appli%20%E1%B8%A4iw%C4%81r.%20Mon%20pr%C3%A9nom%20%3A%20" target="_blank" rel="noopener">Écrire sur WhatsApp</a>
     </div>
+    <button class="primary" type="button" id="resume" hidden>Reprendre ma discussion en cours</button>
     <div class="universe" role="tablist" aria-label="Univers">
       <button type="button" role="tab" id="uArabe" aria-selected="true">Parler arabe</button>
       <button type="button" role="tab" id="uCoran" aria-selected="false">Comprendre le Coran</button>
@@ -391,7 +408,10 @@ function cancelGate(){
   $("gate").hidden=true; $("app").hidden=false; loadTexts().catch(()=>{});
 }
 $("gateBack").onclick=()=>{ try{ if(history.state && history.state.gate){ history.back(); return; } }catch{} cancelGate(); };
-window.addEventListener("popstate",()=>{ if(!$("gate").hidden && prevCode) cancelGate(); });
+window.addEventListener("popstate",()=>{
+  if(!$("gate").hidden && prevCode) cancelGate();
+  else if(document.body.classList.contains("chatting")) goHome();
+});
 async function loadTexts(){
   const d = await apiJson("/api/texts");
   role = d.role; saving = !!d.saving;
@@ -442,9 +462,25 @@ function addMsg(role, text, container, time){
 }
 // Pendant une discussion, l'accueil se replie pour laisser la place aux messages.
 function started(on){
-  $("intro").hidden=on; $("quick").hidden=!on; $("reset").hidden=!on;
+  const was = document.body.classList.contains("chatting");
+  $("intro").hidden=on; $("quick").hidden=!on; $("reset").hidden=true; $("resume").hidden=true;
   document.body.classList.toggle("chatting", on);
+  if(on){
+    $("chatTitle").textContent = universe==="coran" ? "Comprendre le Coran" : "Parler arabe";
+    $("chatSub").textContent = turns.find(t=>t.role==="user")?.content.replace(/\s+/g," ").slice(0,60) || "Nouvelle discussion";
+    // Le bouton « précédent » du téléphone ramène à l'accueil.
+    if(!was){ try{ history.pushState({chat:1},""); }catch{} window.scrollTo(0,0); }
+  }
 }
+// Retour à l'accueil sans perdre la discussion : on peut la reprendre.
+function goHome(){
+  stopRec(false); player.pause(); if(!$("review").hidden) closeReview();
+  document.body.classList.remove("chatting");
+  $("intro").hidden=false; $("quick").hidden=true;
+  $("resume").hidden = !turns.length;
+  idleStatus(); window.scrollTo(0,0);
+}
+function backHome(){ try{ if(history.state && history.state.chat){ history.back(); return; } }catch{} goHome(); }
 function lock(on){ busy=on; $("mic").disabled=on; $("attach").disabled=on; document.querySelectorAll("[data-say]").forEach(b=>b.disabled=on); }
 
 function idleStatus(){ setStatus(handsFree ? "Touche le micro et parle : j'envoie dès que tu te tais." : "À toi : touche le micro pour répondre."); }
@@ -475,7 +511,8 @@ function audioButton(node, label, getUrl){
 
 async function send(text, extra={}){
   text=(text||"").trim(); if(!text || busy) return;
-  started(true); turns.push({role:"user",content:text}); const userNode = addMsg("user",text);
+  if(!document.body.classList.contains("chatting") && turns.length){ turns=[]; conversationId=null; $("msgs").replaceChildren(); }
+  turns.push({role:"user",content:text}); started(true); const userNode = addMsg("user",text);
   lock(true); setStatus("Le professeur réfléchit…");
   let listenNext=false;
   try{
@@ -595,8 +632,11 @@ setHF(handsFree);
 
 /* --- autres commandes --- */
 document.querySelectorAll("[data-say]").forEach(b=>b.addEventListener("click",()=>{ unlockAudio(); ensureCtx(); stopRec(false); if(b.classList.contains("starter")) mode=b.dataset.mode||null; send(b.dataset.say); }));
-function resetChat(){ stopRec(false); player.pause(); if(!$("review").hidden) closeReview(); turns=[]; mode=null; conversationId=null; setAttached(null); $("msgs").replaceChildren(); started(false); idleStatus(); }
+function resetChat(){ stopRec(false); player.pause(); if(!$("review").hidden) closeReview(); turns=[]; mode=null; conversationId=null; setAttached(null); $("msgs").replaceChildren(); started(false); $("resume").hidden=true; idleStatus(); }
 $("reset").onclick=resetChat;
+$("chatBack").onclick=backHome;
+$("chatNew").onclick=()=>{ resetChat(); backHome(); };
+$("resume").onclick=()=>{ started(true); const last=$("msgs").lastElementChild; if(last) last.scrollIntoView({block:"end"}); };
 $("kbd").onclick=()=>{ const t=$("typer"); t.hidden=!t.hidden; if(!t.hidden) $("box").focus(); };
 $("typer").addEventListener("submit",(e)=>{ e.preventDefault(); unlockAudio(); ensureCtx(); stopRec(false); const v=$("box").value; $("box").value=""; send(v); });
 $("box").addEventListener("keydown",(e)=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); $("typer").requestSubmit(); } });
