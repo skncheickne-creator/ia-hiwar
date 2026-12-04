@@ -252,6 +252,7 @@ textarea.field{font-family:var(--ar);font-size:18px;line-height:1.9;min-height:1
 .quote .ar{margin:0;font-family:var(--ar);font-size:22px;line-height:1.7;font-weight:600;color:#F4F8F6}
 .quote .fr{margin:4px 0 0;font-size:13.5px;color:#BFD6CF;font-style:italic}
 body.chatting .quote{display:none!important}
+.signout{background:none;border:0;padding:6px 2px;font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -265,6 +266,7 @@ body.chatting .quote{display:none!important}
       <button class="side" id="openSettings" hidden aria-expanded="false" aria-controls="settings">Professeur</button>
       <button class="side" id="openTeacher" hidden aria-expanded="false" aria-controls="teacher">Espace professeur</button>
       <button class="side" id="logout" hidden>Avoir mon espace</button>
+      <button class="signout" type="button" id="signOut" hidden>Se déconnecter</button>
     </div>
   </header>
 
@@ -605,7 +607,7 @@ async function apiJson(path, opts){ const r = await api(path, opts); const d = a
 const VISIT = "visite";
 function showWelcome(msg){
   document.body.classList.remove("teaching","viewing","browsing","chatting");
-  for(const b of ["openSettings","openHistory","openTeacher","logout","profLink"]) $(b).hidden=true;
+  for(const b of ["openSettings","openHistory","openTeacher","logout","profLink","signOut"]) $(b).hidden=true;
   openPanel(null); $("app").hidden=true; $("gate").hidden=true;
   const w=$("welcome"); w.hidden=false; w.classList.remove("play"); void w.offsetWidth; if(!msg) w.classList.add("play");
   $("wErr").hidden=!msg; $("wErr").textContent=msg||"";
@@ -617,7 +619,7 @@ $("wVisit").onclick=async()=>{
   catch(err){ code=""; if(err.message!=="401") showWelcome(err.message); }
   finally{ b.disabled=false; }
 };
-function showGate(msg){ $("welcome").hidden=true; document.body.classList.remove("teaching","viewing","browsing"); for(const b of ["openSettings","openHistory","openTeacher","logout","profLink"]) $(b).hidden=true; openPanel(null); $("app").hidden=true; $("gate").hidden=false; $("reset").hidden=true; $("gateErr").hidden=!msg; $("gateErr").textContent=msg||""; }
+function showGate(msg){ $("welcome").hidden=true; document.body.classList.remove("teaching","viewing","browsing"); for(const b of ["openSettings","openHistory","openTeacher","logout","profLink","signOut"]) $(b).hidden=true; openPanel(null); $("app").hidden=true; $("gate").hidden=false; $("reset").hidden=true; $("gateErr").hidden=!msg; $("gateErr").textContent=msg||""; }
 let prevCode = "";
 $("gate").addEventListener("submit", async (e)=>{ e.preventDefault();
   const entered=$("code").value.trim(); if(!entered) return; code=entered;
@@ -652,7 +654,7 @@ async function loadTexts(){
   const d = await apiJson("/api/texts");
   role = d.role; saving = !!d.saving;
   $("known").hidden = true; // la liste des textes n'est plus affichée
-  $("openSettings").hidden=false;
+  $("openSettings").hidden=false; $("signOut").hidden=false;
   // Un élève dans son espace ne voit ni l'encadré WhatsApp ni « Changer de code ».
   $("logout").hidden = role==="student";
   // L'élève n'a pas « Changer de code », mais le professeur doit pouvoir revenir à son espace.
@@ -1165,6 +1167,8 @@ $("textForm").addEventListener("submit",async(e)=>{ e.preventDefault();
     $("textForm").hidden=true; $("tBody").value=""; $("tTitle").value=""; loadTeacherTexts(); loadTexts(); }catch(err){ tError(err); } });
 $("cancelText").onclick=()=>{ $("textForm").hidden=true; tError(null); };
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>openPanel(null));
+// « Se déconnecter » : oublie le code sur ce téléphone et revient à la page de la citation.
+$("signOut").onclick=()=>{ stopRec(false); player.pause(); store.del("hiwar-code"); code=""; prevCode=""; resetChat(); showWelcome(); };
 $("profLink").onclick=()=>{ stopRec(false); player.pause(); prevCode=code; showGate(); $("code").focus(); try{ history.pushState({gate:1},""); }catch{} };
 $("logout").onclick=()=>{
   stopRec(false); player.pause();
