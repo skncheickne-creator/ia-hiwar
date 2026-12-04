@@ -153,6 +153,9 @@ body.viewing #tConvMsgs{padding-bottom:calc(24px + env(safe-area-inset-bottom,0p
 @media (prefers-reduced-motion:no-preference){.mic.rec{animation:pulse 1.2s ease-in-out infinite}@keyframes pulse{50%{transform:scale(1.06)}}}
 .side[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
 .side{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 12px;font-size:13px}
+.playctl{display:flex;justify-content:center;gap:8px}
+.playctl button{display:inline-flex;align-items:center;gap:6px;background:var(--accent-soft);border:1px solid var(--accent);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:500}
+.playctl svg{width:14px;height:14px}
 .status{font-size:13px;color:var(--muted);min-height:18px;text-align:center;line-height:1.35}
 .typer{display:flex;gap:8px;width:100%}
 .typer textarea{flex:1;min-width:0;font-family:var(--ar);font-size:19px;line-height:1.7;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--surface);color:var(--ink);resize:none}
@@ -459,6 +462,10 @@ body.chatting .quote{display:none!important}
           <button class="primary" type="button" id="reviewSend">Envoyer</button>
         </div>
       </div>
+      <div class="playctl" id="playctl" hidden>
+        <button type="button" id="voicePause"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><span>Pause</span></button>
+        <button type="button" id="voiceStop"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span>Arrêter la voix</span></button>
+      </div>
       <div class="status" id="status">Touche le micro, parle, puis touche-le encore pour envoyer.</div>
       <form class="bar" id="typer">
         <button class="round" id="attach" type="button" aria-label="Ajouter un texte (photo ou fichier)" aria-haspopup="dialog">
@@ -679,9 +686,25 @@ let unlocked=false;
 function silentWav(){ const n=800,b=new ArrayBuffer(44+n),v=new DataView(b),s=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
   s(0,"RIFF");v.setUint32(4,36+n,true);s(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);s(36,"data");v.setUint32(40,n,true);for(let i=0;i<n;i++)v.setUint8(44+i,128);
   return URL.createObjectURL(new Blob([b],{type:"audio/wav"})); }
-function unlockAudio(){ if(unlocked) return; unlocked=true; player.src=silentWav(); player.play().catch(()=>{}); }
+function unlockAudio(){ if(unlocked) return; unlocked=true; realAudio=false; player.src=silentWav(); player.play().catch(()=>{}); }
+
+// Pause / Reprendre / Arrêter la voix du professeur pendant qu'il parle.
+let realAudio=false, voicePaused=false;
+const PAUSE_ICON='<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>', PLAY_ICON='<path d="M7 4.5v15l13-7.5z"/>';
+function voiceCtl(state){ // "playing", "paused" ou null
+  $("playctl").hidden = !state;
+  if(!state) return;
+  $("voicePause").querySelector("svg").innerHTML = state==="playing" ? PAUSE_ICON : PLAY_ICON;
+  $("voicePause").querySelector("span").textContent = state==="playing" ? "Pause" : "Reprendre";
+}
+player.addEventListener("playing",()=>{ if(realAudio){ voicePaused=false; voiceCtl("playing"); setStatus("Le professeur parle…"); } });
+player.addEventListener("pause",()=>{ if(realAudio && !player.ended && player.currentTime>0 && !recorder && voicePaused){ voiceCtl("paused"); setStatus("Voix en pause : touche « Reprendre », ou parle."); } else voiceCtl(null); });
+player.addEventListener("ended",()=>{ voiceCtl(null); if(realAudio && !recorder) idleStatus(); });
+$("voicePause").onclick=()=>{ if(player.paused){ voicePaused=false; player.play().catch(()=>{}); } else { voicePaused=true; player.pause(); } };
+$("voiceStop").onclick=()=>{ voicePaused=false; player.pause(); try{ player.currentTime=0; }catch{} voiceCtl(null); idleStatus(); };
 
 function play(url, slow){
+  realAudio=true; voicePaused=false;
   player.src=url; try{ player.preservesPitch = true; }catch{}
   player.defaultPlaybackRate = player.playbackRate = slow ? 0.75 : speed;
   return player.play();
@@ -724,7 +747,7 @@ function goHome(){
 function backHome(){ try{ if(history.state && history.state.chat){ history.back(); return; } }catch{} goHome(); }
 function lock(on){ busy=on; $("mic").disabled=on; $("attach").disabled=on; $("sendBtn").disabled=on; document.querySelectorAll("[data-say]").forEach(b=>b.disabled=on); }
 
-function idleStatus(){ setStatus(handsFree ? "Touche le micro et parle : j'envoie dès que tu te tais." : "À toi : touche le micro pour répondre."); }
+function idleStatus(){ if(voicePaused && !$("playctl").hidden) return setStatus("Voix en pause : touche « Reprendre », ou parle."); setStatus(handsFree ? "Touche le micro et parle : j'envoie dès que tu te tais." : "À toi : touche le micro pour répondre."); }
 function ensureCtx(){ try{ actx = actx || new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume(); }catch{ actx=null; } }
 
 /* --- audios enregistrés --- */
@@ -794,7 +817,7 @@ async function speakReply(m, text, messageId){
     const slow=el("button","mini","Plus lentement"); slow.type="button"; slow.onclick=()=>{unlockAudio(); stopRec(false); play(url,true)};
     tools.append(again,slow);
     const ok = await playToEnd(url);
-    if(!ok && player.paused && !recorder) setStatus("Touche « Réécouter » pour entendre le professeur.");
+    if(!ok && player.paused && !recorder && !voicePaused && $("playctl").hidden) setStatus("Touche « Réécouter » pour entendre le professeur.");
     return ok;
   }catch(err){ if(err.message!=="401") tools.append(el("span","known",err.message)); return false; }
 }

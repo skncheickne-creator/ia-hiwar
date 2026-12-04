@@ -47,25 +47,44 @@ const looksEnglish = (t) => {
   return en >= 4 && en > fr * 1.5;
 };
 
-// Si la traduction est sortie en anglais, on la fait réécrire en français (rare, rapide).
-async function frenchOnly(env, model, text) {
-  if (!looksEnglish(text)) return text;
-  try {
-    const res = await callClaude(env, {
-      model,
-      max_tokens: 1500,
-      output_config: { effort: "low" },
-      ...(/haiku/.test(model) ? { thinking: { type: "disabled" } } : {}),
-      system: "Tu corriges la réponse d'un professeur d'arabe. Garde EXACTEMENT toutes les phrases arabes, sans rien changer. Remplace tout texte en anglais par sa traduction française fidèle et complète. Renvoie uniquement la réponse corrigée, sans commentaire.",
-      messages: [{ role: "user", content: text }],
-    });
-    if (!res.ok) return text;
-    const d = await res.json();
-    const fixed = (d.content || []).filter((b) => b.type === "text").map((b) => b.text).join("").trim();
-    return fixed && !looksEnglish(fixed) ? fixed : text;
-  } catch {
-    return text;
+// La ligne française doit traduire TOUT l'arabe. Si elle manque (réponse coupée), est en anglais
+// ou est bien trop courte, on la refait à part (rare : quelques secondes de plus seulement dans ce cas).
+const AR_LETTER = /[\u0621-\u064A\u0671-\u06D3]/g;
+const isFrLine = (l) => (l.match(/[A-Za-zÀ-ÿœŒ]/g) || []).length > (l.match(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/g) || []).length;
+
+async function translate(env, model, arabic) {
+  const res = await callClaude(env, {
+    model,
+    max_tokens: 2000,
+    output_config: { effort: "low" },
+    ...(/haiku/.test(model) ? { thinking: { type: "disabled" } } : {}),
+    system: "Traduis fidèlement en français TOUT le texte arabe que tu reçois, phrase par phrase, dans le même ordre, sans résumer, sans rien ajouter et sans rien omettre. Pour un verset du Coran cité, donne son sens en français. Réponds uniquement par la traduction française, en un seul paragraphe, sans commentaire. Jamais d'anglais.",
+    messages: [{ role: "user", content: arabic }],
+  });
+  if (!res.ok) return "";
+  const d = await res.json();
+  return (d.content || []).filter((b) => b.type === "text").map((b) => b.text).join(" ").replace(/\s*\n+\s*/g, " ").trim();
+}
+
+export async function fixTranslation(env, model, text, truncated) {
+  let lines = text.split("\n");
+  let ar = lines.filter((l) => l.trim() && !isFrLine(l)).join("\n");
+  let fr = lines.filter((l) => l.trim() && isFrLine(l)).join(" ");
+  if (truncated) {
+    // Réponse coupée : on s'arrête à la dernière phrase arabe complète.
+    const cut = Math.max(ar.lastIndexOf("."), ar.lastIndexOf("؟"), ar.lastIndexOf("!"), ar.lastIndexOf("؛"));
+    if (cut > ar.length * 0.4) ar = ar.slice(0, cut + 1);
+    fr = "";
   }
+  const letters = (ar.match(AR_LETTER) || []).length;
+  if (!letters) return text;
+  const missing = !fr || looksEnglish(fr) || fr.length < letters * 1.0;
+  if (!missing) return text;
+  try {
+    const t = await translate(env, model, ar);
+    if (t && !looksEnglish(t)) return ar + "\n" + t;
+  } catch {}
+  return truncated ? ar : text;
 }
 
 async function knowledge(env) {
@@ -135,7 +154,7 @@ export async function onRequestPost({ request, env }) {
 
   const coran = body.universe === "coran";
   const depth = CORAN_MODES[body.coranMode] ? body.coranMode : "dialogue";
-  const maxTokens = !coran ? 2000 : depth === "express" ? 700 : depth === "approfondi" ? 2500 : 1200;
+  const maxTokens = !coran ? 2000 : depth === "express" ? 1000 : depth === "approfondi" ? 3500 : 1800;
   const system = coran
     ? [
         { type: "text", text: CORAN_RULES, cache_control: { type: "ephemeral" } },
@@ -184,7 +203,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   let text = (data.content || []).filter((b) => b.type === "text").map((b) => b.text).join("").trim();
-  if (text) text = await frenchOnly(env, model, text);
+  if (text) text = await fixTranslation(env, model, text, data.stop_reason === "max_tokens");
   if (!text) {
     console.log("Réponse vide de Claude", data.stop_reason, JSON.stringify(data.usage));
     return json({ error: "Le professeur n'a pas su répondre cette fois. Renvoie ton message." }, 502);
