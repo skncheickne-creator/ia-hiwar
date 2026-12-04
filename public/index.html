@@ -865,12 +865,25 @@ function watchSilence(stream){
   return ()=>{ stopWatching(); try{ src.disconnect(); }catch{} };
 }
 
+// Le micro reste ouvert pendant la discussion : le téléphone ne redemande pas l'autorisation à chaque fois.
+// Il est rendu après 5 minutes sans enregistrement, quand l'appli passe en arrière-plan ou quand on se déconnecte.
+let micStream = null, micIdle = null;
+async function getMic(){
+  clearTimeout(micIdle);
+  if(micStream && micStream.getAudioTracks().some(t=>t.readyState==="live")) return micStream;
+  micStream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+  return micStream;
+}
+function releaseMic(){ clearTimeout(micIdle); if(micStream){ micStream.getTracks().forEach(t=>t.stop()); micStream=null; } }
+function idleMic(){ clearTimeout(micIdle); micIdle=setTimeout(()=>{ if(!recorder) releaseMic(); }, 5*60*1000); }
+document.addEventListener("visibilitychange",()=>{ if(document.hidden && !recorder) releaseMic(); });
+
 async function startRec(auto){
   if(recorder || busy) return;
   if(!$("review").hidden) closeReview();
   if(!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder){ if(!auto) showError("Ton navigateur ne permet pas d'enregistrer. Écris ton message ou utilise un autre navigateur (Chrome, Safari)."); else idleStatus(); return; }
   let stream;
-  try{ stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}); }
+  try{ stream = await getMic(); }
   catch{ if(auto){ setStatus("Touche le micro pour répondre."); } else showError("Le micro est bloqué. Autorise l'accès au micro dans les réglages du navigateur, puis réessaie."); return; }
   const type=pickType(); chunks=[]; sendAfter=true;
   recorder = new MediaRecorder(stream, type?{mimeType:type}:undefined);
@@ -878,7 +891,7 @@ async function startRec(auto){
   recorder.ondataavailable = (e)=>{ if(e.data.size) chunks.push(e.data); };
   recorder.onstop = async ()=>{
     if(unwatch) unwatch();
-    stream.getTracks().forEach(t=>t.stop()); clearTimeout(recTimer);
+    idleMic(); clearTimeout(recTimer);
     $("mic").classList.remove("rec"); $("mic").setAttribute("aria-label","Parler");
     const blob=new Blob(chunks,{type:recorder.mimeType||type||"audio/webm"}); recorder=null;
     if(!sendAfter){ setStatus(handsFree ? "Je ne t'entends pas. Touche le micro quand tu veux répondre." : "Touche le micro pour parler."); return; }
@@ -1207,7 +1220,7 @@ $("textForm").addEventListener("submit",async(e)=>{ e.preventDefault();
 $("cancelText").onclick=()=>{ $("textForm").hidden=true; tError(null); };
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>openPanel(null));
 // « Se déconnecter » : oublie le code sur ce téléphone et revient à la page de la citation.
-function signOut(){ stopRec(false); player.pause(); store.del("hiwar-code"); code=""; prevCode=""; resetChat(); showWelcome(); window.scrollTo(0,0); }
+function signOut(){ releaseMic(); stopRec(false); player.pause(); store.del("hiwar-code"); code=""; prevCode=""; resetChat(); showWelcome(); window.scrollTo(0,0); }
 $("signOut").onclick=signOut; $("signOutTeach").onclick=signOut;
 $("profLink").onclick=()=>{ stopRec(false); player.pause(); prevCode=code; showGate(); $("code").focus(); try{ history.pushState({gate:1},""); }catch{} };
 $("logout").onclick=()=>{
