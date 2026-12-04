@@ -39,6 +39,10 @@ Les fichiers du Coran et des tafsirs sont préparés à chaque mise en ligne (`s
 
 **Sources de l'univers Coran** : texte du Coran (ʿuthmānī) de l'Encyclopédie du Noble Coran (quranenc.com) et traduction française de M. Hamidullah, via le paquet `quran-json` (licence CC BY-SA 4.0, à créditer) ; tafsirs de la bibliothèque QUL (Tarteel), via github.com/spa5k/tafsir_api. Vérifier leurs conditions d'utilisation avant un usage commercial.
 
+## Page d'accueil
+
+À l'ouverture, une page affiche la citation « لَا تَنْتَظِرْ أَنْ تَتَعَلَّمَ لِتَتَكَلَّمَ، بَلْ تَكَلَّمْ لِتَتَعَلَّمَ » avec une animation, puis trois boutons : **Recevoir un code** (message WhatsApp), **J'ai déjà mon code** et **Je veux seulement visiter** (sans code, discussions non enregistrées, limite par jour : `VISIT_LIMIT`). La citation reste ensuite en haut de l'accueil.
+
 ## Vérifier avant d'envoyer
 
 Après un enregistrement, la phrase transcrite s'affiche : l'élève peut la réécouter, la corriger, recommencer ou annuler avant de l'envoyer. Réglage dans **Voix → Avant d'envoyer ma voix** (« Envoi direct » pour envoyer sans vérifier). Pour une photo de texte, le bouton **Refaire** reprend la photo ; le texte n'est envoyé qu'avec la question suivante.
@@ -63,6 +67,7 @@ Les élèves, discussions et textes ajoutés dans l'app sont dans une base Cloud
 
 | Variable | Par défaut | Rôle |
 | --- | --- | --- |
+| `VISIT_LIMIT` | `90` | Bouton « Je veux seulement visiter » (sans code, rien n'est enregistré) : nombre d'appels payants par appareil et par jour (environ 3 par échange). `0` ferme la visite. |
 | `CLAUDE_MODEL` | `claude-haiku-5-5` | Mettre `claude-sonnet-5-5` pour un professeur plus fin (plus cher) |
 | `TRANSCRIBE_MODEL` | `gpt-transcribe` | Modèle qui écoute l'élève (reçoit la liste des mots des textes) |
 | `TTS_MODEL` | `gpt-4o-mini-tts` | Modèle qui parle |

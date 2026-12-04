@@ -209,6 +209,49 @@ textarea.field{font-family:var(--ar);font-size:18px;line-height:1.9;min-height:1
 .promo a{align-self:flex-start;text-decoration:none}
 .pick{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .conv{display:flex;flex-direction:column;gap:10px}
+/* Page d'accueil : la citation, puis les trois portes d'entrée. */
+.welcome{position:fixed;inset:0;z-index:40;overflow:auto;color:#EAF2EF;
+  background:radial-gradient(120% 70% at 50% 0%,#1E4A42 0%,#12302B 45%,#0B1C19 100%)}
+.w-inner{min-height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;justify-content:center;gap:26px;
+  padding:calc(28px + env(safe-area-inset-top,0px)) 20px calc(28px + env(safe-area-inset-bottom,0px))}
+.w-brand{display:flex;align-items:baseline;justify-content:center;gap:10px;font-weight:600;font-size:18px;letter-spacing:.02em;color:#BFD6CF}
+.w-brand span{font-family:var(--ar);font-size:22px;color:#4FB3A2}
+.w-quote{margin:0;text-align:center;display:flex;flex-direction:column;gap:16px}
+.w-orn{display:flex;align-items:center;justify-content:center;gap:10px;color:#4FB3A2}
+.w-orn i{display:block;height:1px;width:56px;background:currentColor;opacity:.6}
+.w-orn b{width:7px;height:7px;transform:rotate(45deg);border:1px solid currentColor}
+.w-ar{margin:0;font-family:var(--ar);font-size:clamp(30px,8.6vw,44px);line-height:1.75;font-weight:600;color:#F4F8F6;text-wrap:balance}
+.w-ar .w{display:inline-block}
+.w-fr{margin:0;font-size:17px;line-height:1.5;color:#BFD6CF;font-style:italic;text-wrap:balance}
+.w-hook{margin:0;text-align:center;font-size:16px;line-height:1.55;color:#EAF2EF;text-wrap:pretty}
+.w-hook b{color:#7ED3C3;font-weight:600}
+.w-btns{display:flex;flex-direction:column;gap:10px}
+.w-btn{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;border-radius:14px;padding:14px 16px;font-size:16px;font-weight:600;
+  border:1px solid rgba(234,242,239,.28);background:rgba(234,242,239,.06);color:#F4F8F6;text-align:center}
+.w-btn small{font-size:12.5px;font-weight:400;opacity:.85}
+.w-btn.main{background:#4FB3A2;border-color:#4FB3A2;color:#0B1C19}
+.w-btn.ghost{background:none;border-color:transparent;color:#BFD6CF;font-weight:500;text-decoration:underline;text-underline-offset:4px;padding:8px}
+.w-err{margin:0;text-align:center;color:#F0A493;font-size:14px}
+@media (prefers-reduced-motion:no-preference){
+  .welcome.play .w-brand{animation:wIn .7s ease-out both}
+  .welcome.play .w-orn{animation:wIn .8s ease-out both .2s}
+  .welcome.play .w-ar .w{animation:wWord .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(.45s + var(--i) * .16s)}
+  .welcome.play .w-fr{animation:wIn .8s ease-out both 1.75s}
+  .welcome.play .w-hook{animation:wIn .8s ease-out both 2.3s}
+  .welcome.play .w-btns > *{animation:wUp .6s ease-out both}
+  .welcome.play .w-btns > :nth-child(1){animation-delay:2.75s}
+  .welcome.play .w-btns > :nth-child(2){animation-delay:2.9s}
+  .welcome.play .w-btns > :nth-child(3){animation-delay:3.05s}
+  @keyframes wIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @keyframes wWord{from{opacity:0;transform:translateY(14px) scale(.96);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+  @keyframes wUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+}
+/* La citation reste sur l'accueil de l'appli. */
+.quote{margin:0;border-radius:14px;padding:16px 16px 14px;text-align:center;color:#EAF2EF;
+  background:radial-gradient(120% 120% at 50% 0%,#1E4A42 0%,#12302B 60%,#0B1C19 100%)}
+.quote .ar{margin:0;font-family:var(--ar);font-size:22px;line-height:1.7;font-weight:600;color:#F4F8F6}
+.quote .fr{margin:4px 0 0;font-size:13.5px;color:#BFD6CF;font-style:italic}
+body.chatting .quote{display:none!important}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -301,12 +344,30 @@ textarea.field{font-family:var(--ar);font-size:18px;line-height:1.9;min-height:1
     </div>
   </section>
 
+  <section class="welcome" id="welcome" hidden aria-label="Bienvenue">
+    <div class="w-inner">
+      <div class="w-brand">Ḥiwār <span lang="ar">حِوَار</span></div>
+      <figure class="w-quote">
+        <div class="w-orn" aria-hidden="true"><i></i><b></b><i></i></div>
+        <p class="w-ar" lang="ar" dir="rtl"><span class="w" style="--i:0">لَا</span> <span class="w" style="--i:1">تَنْتَظِرْ</span> <span class="w" style="--i:2">أَنْ</span> <span class="w" style="--i:3">تَتَعَلَّمَ</span> <span class="w" style="--i:4">لِتَتَكَلَّمَ،</span> <span class="w" style="--i:5">بَلْ</span> <span class="w" style="--i:6">تَكَلَّمْ</span> <span class="w" style="--i:7">لِتَتَعَلَّمَ</span></p>
+        <p class="w-fr" lang="fr">N'attends pas d'apprendre pour parler, mais parle pour apprendre.</p>
+      </figure>
+      <p class="w-hook">Ici, tu parles arabe <b>dès aujourd'hui</b>, avec un professeur qui t'écoute et te répond. Avec <b>ton code personnel</b>, chaque discussion et chaque mot que tu prononces sont gardés : tu les réécoutes, et tu vois tes progrès jour après jour.</p>
+      <div class="w-btns">
+        <a class="w-btn main" href="https://wa.me/221785936647?text=Bonjour%2C%20je%20voudrais%20mon%20code%20pour%20l%27appli%20%E1%B8%A4iw%C4%81r.%20Mon%20pr%C3%A9nom%20%3A%20" target="_blank" rel="noopener">Recevoir un code<small>Crée ton espace : envoie-nous un message WhatsApp</small></a>
+        <button class="w-btn" type="button" id="wHave">J'ai déjà mon code</button>
+        <button class="w-btn ghost" type="button" id="wVisit">Je veux seulement visiter</button>
+      </div>
+      <p class="w-err" id="wErr" hidden></p>
+    </div>
+  </section>
+
   <form class="gate" id="gate" hidden>
     <h2>Accès</h2>
     <p>Entre ton code personnel, donné par ton professeur.</p>
     <input id="code" autocomplete="off" required aria-label="Code d'accès">
     <button class="primary" type="submit">Entrer</button>
-    <button class="side" type="button" id="gateBack" hidden>← Retour</button>
+    <button class="side" type="button" id="gateBack">← Retour</button>
     <p class="err" id="gateErr" hidden></p>
     <div class="promo" id="promoGate">
       <p>Tu veux que toutes tes discussions soient enregistrées ? Envoie un message WhatsApp au <span class="num">+221 78 593 66 47</span> avec ton prénom pour avoir ton propre espace sur l'appli.</p>
@@ -321,6 +382,10 @@ textarea.field{font-family:var(--ar);font-size:18px;line-height:1.9;min-height:1
       <div class="ttl"><b id="chatTitle">Parler arabe</b><span id="chatSub">Discussion</span></div>
       <button class="side" type="button" id="chatNew">Nouvelle</button>
     </div>
+    <figure class="quote" aria-label="Citation">
+      <p class="ar" lang="ar" dir="rtl">لَا تَنْتَظِرْ أَنْ تَتَعَلَّمَ لِتَتَكَلَّمَ، بَلْ تَكَلَّمْ لِتَتَعَلَّمَ</p>
+      <p class="fr" lang="fr">N'attends pas d'apprendre pour parler, mais parle pour apprendre.</p>
+    </figure>
     <p class="known" id="known" hidden></p>
     <p class="greet" id="greet" hidden></p>
     <p class="notice" id="notice"></p>
@@ -527,7 +592,8 @@ async function api(path, opts={}){
   if (res.status === 401) {
     // Pendant la saisie d'un nouveau code, on garde l'ancien : l'utilisateur peut revenir en arrière.
     if (!$("gate").hidden) throw new Error("Code incorrect. Vérifie-le et réessaie.");
-    store.del("hiwar-code"); code=""; prevCode=""; $("gateBack").hidden=true;
+    if (code === VISIT) { code=""; prevCode=""; showWelcome("La visite n'est pas possible pour le moment. Demande ton code sur WhatsApp."); throw new Error("401"); }
+    store.del("hiwar-code"); code=""; prevCode="";
     showGate("Ce code n'est plus valable. Demande ton code à ton professeur."); throw new Error("401");
   }
   return res;
@@ -535,26 +601,44 @@ async function api(path, opts={}){
 async function apiJson(path, opts){ const r = await api(path, opts); const d = await r.json().catch(()=>({})); if(!r.ok) throw new Error(d.error || "Erreur réseau. Réessaie."); return d; }
 
 /* --- accès --- */
-function showGate(msg){ document.body.classList.remove("teaching","viewing","browsing"); for(const b of ["openSettings","openHistory","openTeacher","logout","profLink"]) $(b).hidden=true; openPanel(null); $("app").hidden=true; $("gate").hidden=false; $("reset").hidden=true; $("gateErr").hidden=!msg; $("gateErr").textContent=msg||""; }
+// Page d'accueil (citation + 3 boutons), affichée quand on n'a pas de code.
+const VISIT = "visite";
+function showWelcome(msg){
+  document.body.classList.remove("teaching","viewing","browsing","chatting");
+  for(const b of ["openSettings","openHistory","openTeacher","logout","profLink"]) $(b).hidden=true;
+  openPanel(null); $("app").hidden=true; $("gate").hidden=true;
+  const w=$("welcome"); w.hidden=false; w.classList.remove("play"); void w.offsetWidth; if(!msg) w.classList.add("play");
+  $("wErr").hidden=!msg; $("wErr").textContent=msg||"";
+}
+$("wHave").onclick=()=>{ showGate(); $("code").focus(); try{ history.pushState({gate:1},""); }catch{} };
+$("wVisit").onclick=async()=>{
+  const b=$("wVisit"); b.disabled=true; code=VISIT;
+  try{ await loadTexts(); resetChat(); $("welcome").hidden=true; $("app").hidden=false; window.scrollTo(0,0); }
+  catch(err){ code=""; if(err.message!=="401") showWelcome(err.message); }
+  finally{ b.disabled=false; }
+};
+function showGate(msg){ $("welcome").hidden=true; document.body.classList.remove("teaching","viewing","browsing"); for(const b of ["openSettings","openHistory","openTeacher","logout","profLink"]) $(b).hidden=true; openPanel(null); $("app").hidden=true; $("gate").hidden=false; $("reset").hidden=true; $("gateErr").hidden=!msg; $("gateErr").textContent=msg||""; }
 let prevCode = "";
 $("gate").addEventListener("submit", async (e)=>{ e.preventDefault();
   const entered=$("code").value.trim(); if(!entered) return; code=entered;
   try{
     await loadTexts(); store.set("hiwar-code",code);
     if(prevCode && prevCode!==code) resetChat(); // nouvelle personne : on repart d'une discussion vide
-    prevCode=""; $("gateBack").hidden=true; $("code").value=""; $("gate").hidden=true; $("app").hidden=false;
+    prevCode=""; $("code").value=""; $("gate").hidden=true; $("app").hidden=false;
     try{ if(history.state && history.state.gate) history.replaceState(null,""); }catch{}
   }catch(err){ if(err.message!=="401") showGate(err.message); }
 });
 // Retour : on revient à l'écran d'avant, avec l'ancien code.
 function cancelGate(){
   if(!prevCode) return;
-  code=prevCode; prevCode=""; $("gateBack").hidden=true; $("code").value=""; $("gateErr").hidden=true;
+  code=prevCode; prevCode=""; $("code").value=""; $("gateErr").hidden=true;
   $("gate").hidden=true; $("app").hidden=false; loadTexts().catch(()=>{});
 }
-$("gateBack").onclick=()=>{ try{ if(history.state && history.state.gate){ history.back(); return; } }catch{} cancelGate(); };
+// Sans code d'avant (on venait de la page d'accueil), « Retour » ramène à la citation.
+function leaveGate(){ if(prevCode) cancelGate(); else showWelcome(); }
+$("gateBack").onclick=()=>{ try{ if(history.state && history.state.gate){ history.back(); return; } }catch{} leaveGate(); };
 window.addEventListener("popstate",()=>{
-  if(!$("gate").hidden && prevCode) cancelGate();
+  if(!$("gate").hidden) leaveGate();
   else if(document.body.classList.contains("viewing")) leaveViewing();
   else if(document.body.classList.contains("teaching")) closeTeaching();
   else if(document.body.classList.contains("browsing")) closeBrowsing();
@@ -584,7 +668,7 @@ async function loadTexts(){
   $("notice").textContent =
     role==="student" ? (saving ? `Tes discussions et ta voix sont enregistrées : ton professeur peut les lire et les écouter.` : "Tes discussions ne peuvent pas être enregistrées pour le moment.")
     : role==="teacher" ? (saving ? "Mode professeur : tes discussions sont enregistrées dans « Mes discussions »." : "Mode professeur : la base de données n'est pas encore reliée, tes discussions ne sont pas enregistrées.")
-    : "Mode invité : cette discussion n'est pas enregistrée.";
+    : code===VISIT ? "Mode visite : cette discussion n'est pas enregistrée." : "Mode invité : cette discussion n'est pas enregistrée.";
 }
 
 /* --- audio : déverrouillage pour iPhone (un son silencieux joué pendant le geste) --- */
@@ -1081,9 +1165,12 @@ $("textForm").addEventListener("submit",async(e)=>{ e.preventDefault();
     $("textForm").hidden=true; $("tBody").value=""; $("tTitle").value=""; loadTeacherTexts(); loadTexts(); }catch(err){ tError(err); } });
 $("cancelText").onclick=()=>{ $("textForm").hidden=true; tError(null); };
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>openPanel(null));
-$("profLink").onclick=()=>$("logout").onclick();
+$("profLink").onclick=()=>{ stopRec(false); player.pause(); prevCode=code; showGate(); $("code").focus(); try{ history.pushState({gate:1},""); }catch{} };
 $("logout").onclick=()=>{
-  stopRec(false); player.pause(); prevCode=code; showGate(); $("gateBack").hidden=false; $("code").focus();
+  stopRec(false); player.pause();
+  // Le visiteur (« Avoir mon espace ») revient à la page d'accueil pour recevoir ou entrer son code.
+  if(role==="guest"){ code=""; prevCode=""; showWelcome(); return; }
+  prevCode=code; showGate(); $("code").focus();
   try{ history.pushState({gate:1},""); }catch{} // le bouton « précédent » du téléphone ramène aussi en arrière
 };
 
@@ -1101,7 +1188,7 @@ $("sample").onclick=async()=>{
   }catch(err){ if(err.message!=="401") $("sampleMsg").textContent=err.message; }
   finally{ btn.disabled=false; }
 };
-if(!code) showGate(); else { $("app").hidden=false; loadTexts().catch(err=>{ if(err.message!=="401"){ $("known").textContent=err.message; $("known").hidden=false; } }); }
+if(!code || code===VISIT) showWelcome(); else { $("app").hidden=false; loadTexts().catch(err=>{ if(err.message!=="401"){ $("known").textContent=err.message; $("known").hidden=false; } }); }
 </script>
 </body>
 </html>
