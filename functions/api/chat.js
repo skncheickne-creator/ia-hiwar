@@ -66,6 +66,31 @@ async function translate(env, model, arabic, fromAny = false) {
   return (d.content || []).filter((b) => b.type === "text").map((b) => b.text).join(" ").replace(/\s*\n+\s*/g, " ").trim();
 }
 
+// Réécrit une réponse dont la partie française dit plus que l'arabe : tout en arabe d'abord, puis la traduction.
+async function arabicFirst(env, model, ar, fr) {
+  const res = await callClaude(env, {
+    model,
+    max_tokens: 2500,
+    output_config: { effort: "low" },
+    ...(/haiku/.test(model) ? { thinking: { type: "disabled" } } : {}),
+    system:
+      "Tu réécris la réponse d'un professeur d'arabe. Sa partie française contient des informations qu'il n'a pas dites en arabe. " +
+      "Écris d'abord TOUT le contenu (celui de l'arabe ET celui du français : causes de révélation, avis des tafsirs avec leurs noms, question finale) en arabe simple et entièrement vocalisé, en phrases courtes, sans rien inventer ni retirer. Garde exactement les citations du Coran. " +
+      "Puis, sur une dernière ligne à part, la traduction française complète de cet arabe. Jamais d'anglais. Pas de markdown. Réponds uniquement par la réponse réécrite.",
+    messages: [{ role: "user", content: "Partie arabe :\n" + ar + "\n\nPartie française :\n" + fr }],
+  });
+  if (!res.ok) return "";
+  const d = await res.json();
+  const t = (d.content || []).filter((b) => b.type === "text").map((b) => b.text).join("").trim();
+  const lines = t.split("\n");
+  const ar2 = lines.filter((l) => l.trim() && !isFrLine(l)).join("\n");
+  const fr2 = lines.filter((l) => l.trim() && isFrLine(l)).join(" ");
+  const n = (ar2.match(AR_LETTER) || []).length;
+  // On garde la réécriture seulement si elle est correcte : plus d'arabe qu'avant, du français, pas d'anglais.
+  if (!fr2 || looksEnglish(t) || n < (ar.match(AR_LETTER) || []).length * 1.2) return "";
+  return ar2 + "\n" + fr2;
+}
+
 export async function fixTranslation(env, model, text, truncated) {
   // Un bout d'anglais glissé entre parenthèses (dans une ligne arabe, par exemple) est retiré.
   text = text.replace(/[ \t]*\(([^()]*[A-Za-z][^()]*)\)/g, (m, inner) => (englishLine(inner) || ((inner.match(EN) || []).length && !(inner.match(FR) || []).length) ? "" : m));
@@ -86,6 +111,12 @@ export async function fixTranslation(env, model, text, truncated) {
     return t && !looksEnglish(t) ? t : text;
   }
   const english = looksEnglish(fr);
+  // Français bien plus long que l'arabe : il contient des informations jamais dites en arabe
+  // (cause de révélation, avis des tafsirs…). On fait tout redire en arabe, puis traduire.
+  if (!english && !truncated && fr.length > letters * 3.6) {
+    const t = await arabicFirst(env, model, ar, fr).catch(() => "");
+    if (t) return t;
+  }
   const missing = !fr || english || fr.length < letters * 1.0;
   if (!missing) return text;
   for (let i = 0; i < 2; i++) {
