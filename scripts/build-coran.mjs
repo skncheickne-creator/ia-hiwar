@@ -27,7 +27,7 @@ if (!existsSync(join(pkg, "quran_fr.json"))) {
   const chapters = [];
   mkdirSync(join(OUT, "quran"), { recursive: true });
   for (const ch of fr) {
-    chapters.push({ n: ch.id, ar: ch.name, tr: ch.transliteration, fr: ch.translation || "", v: ch.total_verses });
+    chapters.push({ n: ch.id, ar: ch.name, tr: ch.transliteration, fr: ch.translation || "", v: ch.total_verses, t: ch.type === "medinan" ? "médinoise" : ch.type === "meccan" ? "mecquoise" : "" });
     const lines = ch.verses.map((v) => `${v.id}|${v.text}|${(v.translation || "").replace(/\s+/g, " ")}`);
     writeFileSync(join(OUT, "quran", `${ch.id}.txt`), lines.join("\n"));
     for (const v of ch.verses) plainLines.push(`${ch.id}|${v.id}|${plain(v.text)}`);

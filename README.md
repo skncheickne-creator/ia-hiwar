@@ -33,7 +33,7 @@ Le projet est un Worker Cloudflare (`wrangler.jsonc`) relié à ce dépôt : cha
 ## Deux univers
 
 - **Parler arabe** : conversation autour des textes étudiés en vidéo (dossier `textes`), avec correction des fautes.
-- **Comprendre le Coran** : explication des versets à partir de cinq tafsirs (dossier `coran/tafsirs`) : at-Tafsīr al-Muyassar, Tafsīr as-Saʿdī, al-Mukhtaṣar fī at-Tafsīr, Ibn Kathīr et al-Qurṭubī. Le professeur retrouve un verset à partir de quelques mots récités, cite le texte exact et nomme le mufassir. Il ne donne pas de fatwa.
+- **Comprendre le Coran** : explication des versets à partir de cinq tafsirs (dossier `coran/tafsirs`) : at-Tafsīr al-Muyassar, Tafsīr as-Saʿdī, al-Mukhtaṣar fī at-Tafsīr, Ibn Kathīr et al-Qurṭubī. Le professeur retrouve un verset à partir de quelques mots récités, cite le texte exact et nomme le mufassir. Il ne donne pas de fatwa. Pour chaque verset, il reçoit aussi le verset d'avant et d'après, le type de sourate (mecquoise ou médinoise) et les passages des tafsirs sur la cause de révélation (أسباب النزول). Ses règles (fiabilité, analyse, pédagogie, langue, rapidité) sont dans `lib/rules.js` (`CORAN_RULES`).
 
 Les fichiers du Coran et des tafsirs sont préparés à chaque mise en ligne (`scripts/build-coran.mjs`) dans `public/data`, et restent internes au serveur (jamais servis au public).
 
