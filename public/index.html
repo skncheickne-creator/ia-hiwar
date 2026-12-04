@@ -42,6 +42,14 @@ button:disabled{opacity:.5;cursor:default}
 .starter .fr{font-size:14px}
 /* Discussion façon messagerie : bulles à gauche (professeur) et à droite (élève). */
 .msgs{display:flex;flex-direction:column;gap:6px;flex:1;padding:4px 0}
+.row{display:flex;gap:7px;align-items:flex-end;max-width:88%;min-width:0}
+.row.ai{align-self:flex-start}
+.row.me{align-self:flex-end;max-width:82%}
+.row .av{width:32px;height:32px;flex:none;border-radius:50%;overflow:hidden;margin-bottom:2px}
+.row .av svg,.face svg{display:block;width:100%;height:100%}
+.row .msg{max-width:100%}
+.row + .row{margin-top:2px}
+.row.ai + .row.me,.row.me + .row.ai{margin-top:8px}
 .msg{max-width:82%;padding:7px 11px 5px;border-radius:16px;min-width:0;box-shadow:0 1px 1px rgba(0,0,0,.06);display:flex;flex-direction:column}
 .msg.ai{align-self:flex-start;background:var(--surface);border-top-left-radius:4px}
 .msg.me{align-self:flex-end;background:var(--bubble-me);border-top-right-radius:4px}
@@ -70,7 +78,7 @@ body.chatting .chatbar{display:flex;align-items:center;gap:10px;position:sticky;
 body.chatting::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
 .chatbar .back{background:none;border:0;padding:6px 8px 6px 0;font-size:15px;color:var(--accent);font-weight:500;white-space:nowrap}
 .chatbar .ttl{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
-.chatbar .ttl b{font-size:16px;font-weight:600}
+.chatbar .ttl b{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chatbar .ttl span{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #resume{align-self:stretch}
 /* « Mes discussions » sur sa propre page. */
@@ -104,9 +112,34 @@ body.viewing::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-ar
 body.viewing #tConvMsgs{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .mini{background:none;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px}
 .err{align-self:center;color:var(--danger);font-size:14px;text-align:center;max-width:90%}
-.dock{position:sticky;bottom:0;background:var(--bg);display:flex;flex-direction:column;gap:10px;align-items:center;
-  padding:10px 0 calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+.dock{position:sticky;bottom:0;background:var(--bg);display:flex;flex-direction:column;gap:6px;align-items:stretch;
+  padding:8px 0 calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
 .quick{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+/* Raccourcis : une seule ligne qu'on fait glisser. */
+.dock .quick{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;padding:1px}
+.dock .quick::-webkit-scrollbar{display:none}
+.dock .quick .chip{flex:none;white-space:nowrap}
+.chip.modechip{border-color:var(--accent);color:var(--accent);font-weight:500}
+/* Barre d'envoi façon messagerie : [+] [champ · langue] [micro ou envoyer] */
+.bar{display:flex;align-items:flex-end;gap:8px}
+.round{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);display:grid;place-items:center;padding:0}
+.round svg{width:22px;height:22px}
+.field-wrap{flex:1;min-width:0;display:flex;align-items:flex-end;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:3px 5px 3px 14px;min-height:44px}
+.field-wrap textarea{flex:1;min-width:0;border:0;background:none;color:var(--ink);font-family:var(--ar);font-size:18px;line-height:1.6;padding:6px 0;resize:none;max-height:130px;outline:none}
+.langbtn{flex:none;align-self:center;background:var(--bg);border:1px solid var(--line);border-radius:999px;font-size:12px;font-weight:600;padding:4px 9px;color:var(--muted)}
+.bar .mic{width:52px;height:52px;box-shadow:none}
+.bar .mic svg{width:24px;height:24px}
+/* Feuille qui monte du bas : pièce jointe, mode, professeur. */
+.sheet-bg{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:640px;border-radius:18px 18px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px;max-height:85vh;overflow:auto}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sheet-head b{font-size:16px}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 14px;display:flex;flex-direction:column;gap:2px}
+.opt b{font-weight:600}.opt span{font-size:13px;color:var(--muted)}
+.opt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.switchrow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px}
+.chatbar .who{background:none;border:0;padding:0;width:38px;height:38px;flex:none;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px var(--accent-soft)}
 .cmode{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px;margin:0 auto;width:100%;max-width:420px}
 .cmode button{background:none;border:0;border-radius:999px;padding:6px 4px;font-size:13px;font-weight:500;color:var(--muted)}
 .cmode button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
@@ -120,7 +153,7 @@ body.viewing #tConvMsgs{padding-bottom:calc(24px + env(safe-area-inset-bottom,0p
 @media (prefers-reduced-motion:no-preference){.mic.rec{animation:pulse 1.2s ease-in-out infinite}@keyframes pulse{50%{transform:scale(1.06)}}}
 .side[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
 .side{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 12px;font-size:13px}
-.status{font-size:14px;color:var(--muted);min-height:21px;text-align:center}
+.status{font-size:13px;color:var(--muted);min-height:18px;text-align:center;line-height:1.35}
 .typer{display:flex;gap:8px;width:100%}
 .typer textarea{flex:1;min-width:0;font-family:var(--ar);font-size:19px;line-height:1.7;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--surface);color:var(--ink);resize:none}
 .primary{background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:10px 16px;font-weight:500}
@@ -131,8 +164,9 @@ body.viewing #tConvMsgs{padding-bottom:calc(24px + env(safe-area-inset-bottom,0p
 .lang button[aria-pressed="true"]{border-color:var(--accent);color:var(--ink)}
 .settings{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:12px}
 .settings h2{margin-bottom:2px}
-.voices{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.voice{text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column}
+.voices{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.voice{text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:grid;grid-template-columns:44px 1fr;column-gap:10px;align-items:center}
+.voice .face{grid-row:span 2;width:44px;height:44px;border-radius:50%;overflow:hidden}
 .voice[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
 .voice .n{font-weight:500}
 .voice .d{font-size:12px;color:var(--muted)}
@@ -185,7 +219,7 @@ textarea.field{font-family:var(--ar);font-size:18px;line-height:1.9;min-height:1
     <div class="hdr-btns">
       <button class="side" id="reset" hidden>Nouvelle discussion</button>
       <button class="side" id="openHistory" hidden aria-expanded="false" aria-controls="history">Mes discussions</button>
-      <button class="side" id="openSettings" hidden aria-expanded="false" aria-controls="settings">Voix</button>
+      <button class="side" id="openSettings" hidden aria-expanded="false" aria-controls="settings">Professeur</button>
       <button class="side" id="openTeacher" hidden aria-expanded="false" aria-controls="teacher">Espace professeur</button>
       <button class="side" id="logout" hidden>Avoir mon espace</button>
     </div>
@@ -250,8 +284,9 @@ textarea.field{font-family:var(--ar);font-size:18px;line-height:1.9;min-height:1
   </section>
 
   <section class="settings" id="settings" hidden aria-label="Réglages de la voix">
-    <div><h2>Voix du professeur</h2></div>
+    <div><h2>Ton professeur</h2></div>
     <div class="voices" id="voices"></div>
+    <div class="switchrow"><span>Mains libres : le micro se rouvre après chaque réponse</span><button class="side" type="button" data-hf aria-pressed="true">Oui</button></div>
     <div><h2>Vitesse de parole</h2></div>
     <div class="speeds" id="speeds"></div>
     <div><h2>Avant d'envoyer ma voix</h2></div>
@@ -282,6 +317,7 @@ textarea.field{font-family:var(--ar);font-size:18px;line-height:1.9;min-height:1
   <main id="app" hidden style="display:flex;flex-direction:column;gap:16px;flex:1">
     <div class="chatbar" role="navigation" aria-label="Discussion">
       <button class="back" type="button" id="chatBack">← Retour</button>
+      <button class="who" type="button" id="chatWho" aria-label="Changer de professeur"></button>
       <div class="ttl"><b id="chatTitle">Parler arabe</b><span id="chatSub">Discussion</span></div>
       <button class="side" type="button" id="chatNew">Nouvelle</button>
     </div>
@@ -319,6 +355,14 @@ textarea.field{font-family:var(--ar);font-size:18px;line-height:1.9;min-height:1
         <button type="button" class="starter" data-say="اُحْكِ لِي قِصَّةً مِنَ ٱلنُّصُوصِ، ثُمَّ أَحْكِيهَا أَنَا."><span class="ar" lang="ar">اُحْكِ لِي قِصَّةً، ثُمَّ أَحْكِيهَا أَنَا</span><span class="fr">Raconte-moi une histoire, puis je la raconte à mon tour</span></button>
       </div>
       <div id="startCoran" hidden>
+        <div style="margin-bottom:12px">
+          <div class="cmode" role="group" aria-label="Mode de réponse">
+            <button type="button" data-cm="express" aria-pressed="false">Express</button>
+            <button type="button" data-cm="dialogue" aria-pressed="true">Dialogue</button>
+            <button type="button" data-cm="approfondi" aria-pressed="false">Approfondi</button>
+          </div>
+          <p class="cmode-hint" id="cmodeHint"></p>
+        </div>
         <div class="starters">
           <button type="button" class="starter" data-say="أُرِيدُ أَنْ أَفْهَمَ آيَةً."><span class="ar" lang="ar">أُرِيدُ أَنْ أَفْهَمَ آيَةً</span><span class="fr">Je veux comprendre un verset</span></button>
           <button type="button" class="starter" data-say="اِشْرَحْ لِي مَا أَقْرَأُ فِي صَلَاتِي."><span class="ar" lang="ar">اِشْرَحْ لِي مَا أَقْرَأُ فِي صَلَاتِي</span><span class="fr">Explique-moi ce que je récite dans ma prière</span></button>
@@ -330,15 +374,8 @@ textarea.field{font-family:var(--ar);font-size:18px;line-height:1.9;min-height:1
     <div class="msgs" id="msgs" aria-live="polite"></div>
 
     <div class="dock">
-      <div data-universe="coran" hidden>
-        <div class="cmode" role="group" aria-label="Mode de réponse">
-          <button type="button" data-cm="express" aria-pressed="false">Express</button>
-          <button type="button" data-cm="dialogue" aria-pressed="true">Dialogue</button>
-          <button type="button" data-cm="approfondi" aria-pressed="false">Approfondi</button>
-        </div>
-        <p class="cmode-hint" id="cmodeHint"></p>
-      </div>
       <div class="quick" id="quick" hidden>
+        <button type="button" class="chip modechip" id="modeChip" data-universe="coran" hidden>Mode : Dialogue</button>
         <button type="button" class="chip" data-say="لَمْ أَفْهَمْ، أَعِدْ بِبُطْءٍ مِنْ فَضْلِكَ.">Je n'ai pas compris</button>
         <button type="button" class="chip" data-say="سَاعِدْنِي مِنْ فَضْلِكَ، لَمْ أَعْرِفْ كَيْفَ أُجِيبُ.">Aide-moi</button>
         <button type="button" class="chip" data-say="أَعْطِنِي سُؤَالًا جَدِيدًا.">Nouvelle question</button>
@@ -355,30 +392,41 @@ textarea.field{font-family:var(--ar);font-size:18px;line-height:1.9;min-height:1
         </div>
       </div>
       <div class="status" id="status">Touche le micro, parle, puis touche-le encore pour envoyer.</div>
-      <div class="microw">
-        <div class="lang" role="group" aria-label="Langue parlée">
-          <button type="button" id="langAr" aria-pressed="true">arabe</button>
-          <button type="button" id="langFr" aria-pressed="false">français</button>
+      <form class="bar" id="typer">
+        <button class="round" id="attach" type="button" aria-label="Ajouter un texte (photo ou fichier)" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <div class="field-wrap">
+          <textarea id="box" rows="1" dir="auto" lang="ar" placeholder="اُكْتُبْ أَوْ تَكَلَّمْ…" aria-label="Écrire un message"></textarea>
+          <button type="button" class="langbtn" id="langBtn" aria-label="Langue dans laquelle tu parles : arabe">AR</button>
         </div>
-        <button class="mic" id="mic" aria-label="Parler">
+        <button class="mic" id="mic" type="button" aria-label="Parler">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
         </button>
-        <button class="side" id="hf" type="button" aria-pressed="true">Mains libres : oui</button>
-      </div>
-      <div class="pick">
-        <button class="side" id="kbd" type="button">Écrire</button>
-        <button class="side" id="attach" type="button" aria-expanded="false" aria-controls="attachMenu">Ajouter un texte</button>
-      </div>
-      <div class="pick" id="attachMenu" hidden>
-        <button class="primary" type="button" data-pick="photo" data-target="student">Prendre une photo</button>
-        <button class="side" type="button" data-pick="file" data-target="student">Choisir un fichier</button>
-      </div>
-      <form class="typer" id="typer" hidden>
-        <textarea id="box" rows="1" dir="auto" lang="ar" placeholder="اُكْتُبْ هُنَا…" aria-label="Écrire un message"></textarea>
-        <button class="primary" type="submit">Envoyer</button>
+        <button class="mic" id="sendBtn" type="submit" aria-label="Envoyer" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+        </button>
       </form>
     </div>
   </main>
+</div>
+<div class="sheet-bg" id="sheetBg" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-head"><b id="sheetTitle"></b><button class="mini" type="button" id="sheetClose">Fermer</button></div>
+    <div class="opts" id="attachMenu" hidden>
+      <button class="opt" type="button" data-pick="photo" data-target="student"><b>Prendre une photo</b><span>Photographie un texte : le professeur le lit avec toi.</span></button>
+      <button class="opt" type="button" data-pick="file" data-target="student"><b>Choisir un fichier</b><span>Photo, PDF, Word, .txt ou .md</span></button>
+    </div>
+    <div class="opts" id="modeMenu" hidden>
+      <button class="opt" type="button" data-cm="express"><b>Express</b><span>Réponse rapide : le sens du verset, sa cause de révélation et les sources.</span></button>
+      <button class="opt" type="button" data-cm="dialogue"><b>Dialogue</b><span>Questions-réponses autour du verset, pour apprendre activement.</span></button>
+      <button class="opt" type="button" data-cm="approfondi"><b>Approfondi</b><span>Vraie séance d'étude : contexte, tafsirs comparés, mots, enseignements. Plus long.</span></button>
+    </div>
+    <div class="opts" id="teacherMenu" hidden>
+      <div class="voices" id="teacherGrid"></div>
+      <div class="switchrow"><span>Mains libres : le micro se rouvre après chaque réponse</span><button class="side" type="button" data-hf aria-pressed="true">Oui</button></div>
+    </div>
+  </div>
 </div>
 <input type="file" id="pickPhoto" accept="image/*" capture="environment" hidden>
 <input type="file" id="pickFile" accept="image/*,application/pdf,.pdf,.txt,.md,.markdown,.docx" hidden>
@@ -387,24 +435,64 @@ textarea.field{font-family:var(--ar);font-size:18px;line-height:1.9;min-height:1
 const $ = (id) => document.getElementById(id);
 const store = { get(k){try{return localStorage.getItem(k)}catch{return null}}, set(k,v){try{localStorage.setItem(k,v)}catch{}}, del(k){try{localStorage.removeItem(k)}catch{}} };
 let code = store.get("hiwar-code") || "";
+// Les professeurs : une voix, un prénom et un visage dessiné (arabe ou noir).
 const VOICES=[
-  {id:"cedar",n:"Homme",d:"naturel · recommandé",g:"m"},
-  {id:"marin",n:"Femme",d:"naturelle · recommandée",g:"f"},
-  {id:"ash",n:"Homme",d:"posé",g:"m"},
-  {id:"onyx",n:"Homme",d:"voix grave",g:"m"},
-  {id:"verse",n:"Homme",d:"expressif",g:"m"},
-  {id:"coral",n:"Femme",d:"chaleureuse",g:"f"},
-  {id:"sage",n:"Femme",d:"douce",g:"f"},
-  {id:"shimmer",n:"Femme",d:"claire",g:"f"}
+  {id:"cedar",n:"Youssef",d:"naturel · recommandé",g:"m",look:{skin:"#E0B088",bg:"#D8EAE5",cloth:"#F3EFE7",head:"keffiyeh",beard:"#3B2A1F"}},
+  {id:"marin",n:"Maryam",d:"naturelle · recommandée",g:"f",look:{skin:"#E8BF97",bg:"#F3E3DC",head:"hijab",cloth:"#B4846C"}},
+  {id:"ash",n:"Bilal",d:"posé",g:"m",look:{skin:"#7A4A2B",bg:"#ECE4D2",cloth:"#FFFFFF",head:"kufi",cap:"#FFFFFF",beard:"#1E1510"}},
+  {id:"onyx",n:"Omar",d:"voix grave",g:"m",look:{skin:"#C98F66",bg:"#E4DFEE",cloth:"#E7E1D5",head:"kufi",cap:"#F6F3ED",beard:"#A8A29A"}},
+  {id:"verse",n:"Ibrahim",d:"expressif",g:"m",look:{skin:"#5C3922",bg:"#DCE7F0",cloth:"#2F5D7C",head:"kufi",cap:"#C9A227",beard:null}},
+  {id:"coral",n:"Khadija",d:"chaleureuse",g:"f",look:{skin:"#6E4327",bg:"#DFEDE8",head:"hijab",cloth:"#2E7D6B"}},
+  {id:"sage",n:"Aïcha",d:"douce",g:"f",look:{skin:"#D7A67D",bg:"#EAE3F2",head:"hijab",cloth:"#7C6A9E"}},
+  {id:"shimmer",n:"Fatima",d:"claire",g:"f",look:{skin:"#8A5634",bg:"#F2E7D7",head:"hijab",cloth:"#2B3A55"}}
 ];
+// Visage dessiné en SVG (illustration originale, sans photo).
+function faceSvg(v){
+  const L=v.look, sh=(c,f)=>{ const n=parseInt(c.slice(1),16); const ch=(x)=>Math.max(0,Math.min(255,Math.round(x*f))); return "#"+[n>>16,(n>>8)&255,n&255].map(x=>ch(x).toString(16).padStart(2,"0")).join(""); };
+  const dark=sh(L.skin,.55), eye="#1B1412";
+  const eyes=`<ellipse cx="27.4" cy="30.5" rx="1.5" ry="1.8" fill="${eye}"/><ellipse cx="36.6" cy="30.5" rx="1.5" ry="1.8" fill="${eye}"/>`+
+    `<path d="M24.6 26.8q2.8-1.6 5.4-.2M34 26.6q2.6-1.4 5.4.2" stroke="${L.beard||sh(L.skin,.45)}" stroke-width="1.3" fill="none" stroke-linecap="round"/>`+
+    `<path d="M32 31.5q-1.4 3.2.2 3.8" stroke="${dark}" stroke-width="1" fill="none" stroke-linecap="round"/>`;
+  const smile=(c)=>`<path d="M28.6 38q3.4 2.4 6.8 0" stroke="${c}" stroke-width="1.5" fill="none" stroke-linecap="round"/>`;
+  const cheeks=`<circle cx="25" cy="35" r="2.2" fill="#E07A66" opacity=".18"/><circle cx="39" cy="35" r="2.2" fill="#E07A66" opacity=".18"/>`;
+  let out=`<svg viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="c-${v.id}"><circle cx="32" cy="32" r="32"/></clipPath></defs><g clip-path="url(#c-${v.id})"><circle cx="32" cy="32" r="32" fill="${L.bg}"/>`;
+  if(L.head==="hijab"){
+    out+=`<path d="M10 64C11 50 17 44 22 42L22 34C19 15 27 10 32 10S45 15 42 34L42 42C47 44 53 50 54 64Z" fill="${L.cloth}"/>`+
+      `<path d="M14 64C15 46 20 40 24 39" stroke="${sh(L.cloth,.8)}" stroke-width="1.2" fill="none"/>`+
+      `<ellipse cx="32" cy="31.5" rx="10.6" ry="12.6" fill="${L.skin}"/>`+
+      `<path d="M21 28C21 18 26 15.5 32 15.5S43 18 43 28C41 21.5 37 19.5 32 19.5S23 21.5 21 28Z" fill="${sh(L.cloth,.9)}"/>`+
+      eyes+cheeks+smile("#7A3B2E");
+  } else {
+    out+=`<path d="M8 64C10 51 19 45.5 32 45.5S54 51 56 64Z" fill="${L.cloth}"/>`+
+      `<path d="M28 45.5l4 6 4-6" stroke="${sh(L.cloth,.82)}" stroke-width="1.2" fill="none"/>`+
+      `<rect x="27" y="38" width="10" height="9" rx="3" fill="${sh(L.skin,.9)}"/>`;
+    if(L.head==="keffiyeh") out+=`<path d="M14 54C14 40 16 14 32 13S50 40 50 54L44 50C44 40 43 33 43 30L21 30C21 33 20 40 20 50Z" fill="#F6F3EE"/>`+
+      [[17,32],[16.5,38],[17,44],[18,50],[47,32],[47.5,38],[47,44],[46,50],[19.5,35],[19.5,41],[44.5,35],[44.5,41]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r=".9" fill="#C0453A" opacity=".7"/>`).join("");
+    out+=`<circle cx="20.4" cy="31.5" r="2.6" fill="${L.skin}"/><circle cx="43.6" cy="31.5" r="2.6" fill="${L.skin}"/>`+
+      `<ellipse cx="32" cy="30.5" rx="11.8" ry="13.6" fill="${L.skin}"/>`;
+    if(L.beard) out+=`<path d="M20.3 30.5C20.5 43 25.5 47 32 47S43.5 43 43.7 30.5C42 37 38.5 40.6 32 40.6S22 37 20.3 30.5Z" fill="${L.beard}"/>`+
+      `<path d="M27.5 36.6C29.5 35.2 34.5 35.2 36.5 36.6C34.5 37.3 29.5 37.3 27.5 36.6Z" fill="${L.beard}"/>`;
+    if(L.head==="kufi") out+=`<path d="M20.4 23.5C20.4 14.5 25.5 11 32 11S43.6 14.5 43.6 23.5Z" fill="${L.cap}"/><path d="M20.6 21.4H43.4" stroke="${sh(L.cap,.78)}" stroke-width="1.3"/>`;
+    if(L.head==="keffiyeh") out+=`<path d="M19.6 26C20 15.5 25 12.5 32 12.5S44 15.5 44.4 26C41 21 37 19.8 32 19.8S23 21 19.6 26Z" fill="#F6F3EE"/>`+
+      `<path d="M19.4 20.6Q32 15.6 44.6 20.6" stroke="#1C1C1C" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+    out+=eyes+cheeks+smile(L.beard?"#F1E4D8":"#6B2E22");
+  }
+  return out+"</g></svg>";
+}
+const teacherOf = ()=> VOICES.find(x=>x.id===voice)||VOICES[0];
+// En-tête de la page de discussion : le prénom du professeur, puis l'univers.
+function chatHead(){ $("chatTitle").textContent = teacherOf().n; $("chatSub").textContent = universe==="coran" ? "Comprendre le Coran" : "Parler arabe"; }
 const SPEEDS=[{v:0.9,l:"Lente"},{v:1,l:"Normale"},{v:1.15,l:"Rapide"},{v:1.3,l:"Très rapide"}];
 let voice = VOICES.some(x=>x.id===store.get("hiwar-voice")) ? store.get("hiwar-voice") : "cedar";
 let speed = SPEEDS.some(x=>String(x.v)===store.get("hiwar-speed")) ? Number(store.get("hiwar-speed")) : 1.15;
-const teacherGender = ()=> (VOICES.find(x=>x.id===voice)||VOICES[0]).g;
+const teacherGender = ()=> teacherOf().g;
 function renderSettings(){
-  const vb=$("voices"); vb.replaceChildren();
+  for(const vb of [$("voices"),$("teacherGrid")]){ vb.replaceChildren();
   for(const v of VOICES){ const b=el("button","voice"); b.type="button"; b.setAttribute("aria-pressed",String(v.id===voice));
-    b.append(el("span","n",v.n),el("span","d",v.d)); b.onclick=()=>{ voice=v.id; store.set("hiwar-voice",voice); renderSettings(); }; vb.append(b); }
+    const f=el("span","face"); f.innerHTML=faceSvg(v);
+    b.append(f,el("span","n",v.n),el("span","d",(v.g==="f"?"Professeure · ":"Professeur · ")+v.d)); b.onclick=()=>{ voice=v.id; store.set("hiwar-voice",voice); renderSettings(); }; vb.append(b); } }
+  $("chatWho").innerHTML=faceSvg(teacherOf()); chatHead(); $("chatWho").setAttribute("aria-label","Ton professeur : "+teacherOf().n+". Toucher pour changer");
+  document.querySelectorAll("#msgs .row.ai .av").forEach(a=>a.innerHTML=faceSvg(teacherOf()));
   const sb=$("speeds"); sb.replaceChildren();
   for(const x of SPEEDS){ const b=el("button",null,x.l); b.type="button"; b.setAttribute("aria-pressed",String(x.v===speed));
     b.onclick=()=>{ speed=x.v; store.set("hiwar-speed",String(speed)); player.playbackRate=speed; renderSettings(); }; sb.append(b); }
@@ -522,7 +610,10 @@ function addMsg(role, text, container, time){
   if(role!=="assistant" || !ar || !fr){ const b=el("div","body",text); b.dir="auto"; m.append(b); }
   else { const b=el("div","body",ar); b.dir="auto"; const f=el("div","fr",fr); f.lang="fr"; m.append(b,f); }
   const meta=el("div","meta"); meta.append(el("div","tools"), el("span","time",hhmm(time))); m.append(meta);
-  (container||$("msgs")).append(m); if(!container) m.scrollIntoView({block:"end",behavior:"smooth"}); return m;
+  const row=el("div","row "+(role==="assistant"?"ai":"me"));
+  if(role==="assistant"){ const av=el("span","av"); av.innerHTML=faceSvg(teacherOf()); av.title=teacherOf().n; row.append(av); m.setAttribute("aria-label", teacherOf().n); }
+  row.append(m);
+  (container||$("msgs")).append(row); if(!container) row.scrollIntoView({block:"end",behavior:"smooth"}); return m;
 }
 // Pendant une discussion, l'accueil se replie pour laisser la place aux messages.
 function started(on){
@@ -530,8 +621,7 @@ function started(on){
   $("intro").hidden=on; $("quick").hidden=!on; $("reset").hidden=true; $("resume").hidden=true;
   document.body.classList.toggle("chatting", on);
   if(on){
-    $("chatTitle").textContent = universe==="coran" ? "Comprendre le Coran" : "Parler arabe";
-    $("chatSub").textContent = turns.find(t=>t.role==="user")?.content.replace(/\s+/g," ").slice(0,60) || "Nouvelle discussion";
+    chatHead();
     // Le bouton « précédent » du téléphone ramène à l'accueil.
     if(!was){ try{ history.pushState({chat:1},""); }catch{} window.scrollTo(0,0); }
   }
@@ -545,7 +635,7 @@ function goHome(){
   idleStatus(); window.scrollTo(0,0);
 }
 function backHome(){ try{ if(history.state && history.state.chat){ history.back(); return; } }catch{} goHome(); }
-function lock(on){ busy=on; $("mic").disabled=on; $("attach").disabled=on; document.querySelectorAll("[data-say]").forEach(b=>b.disabled=on); }
+function lock(on){ busy=on; $("mic").disabled=on; $("attach").disabled=on; $("sendBtn").disabled=on; document.querySelectorAll("[data-say]").forEach(b=>b.disabled=on); }
 
 function idleStatus(){ setStatus(handsFree ? "Touche le micro et parle : j'envoie dès que tu te tais." : "À toi : touche le micro pour répondre."); }
 function ensureCtx(){ try{ actx = actx || new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume(); }catch{ actx=null; } }
@@ -580,7 +670,7 @@ async function send(text, extra={}){
   lock(true); setStatus("Le professeur réfléchit…");
   let listenNext=false;
   try{
-    const d = await apiJson("/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:turns.slice(-30),mode,teacher:teacherGender(),conversationId,attached,universe,coranMode})});
+    const d = await apiJson("/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:turns.slice(-30),mode,teacher:teacherGender(),voice,conversationId,attached,universe,coranMode})});
     if(d.conversationId) conversationId=d.conversationId;
     if(extra.recording){ const local = URL.createObjectURL(extra.recording); audioButton(userNode, "Ma voix", async()=>local); uploadAudio(d.userMessageId, extra.recording); }
     if(!d.text) throw new Error("Le professeur n'a pas su répondre cette fois. Renvoie ton message.");
@@ -653,7 +743,7 @@ function watchSilence(stream){
 async function startRec(auto){
   if(recorder || busy) return;
   if(!$("review").hidden) closeReview();
-  if(!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder){ if(!auto) showError("Ton navigateur ne permet pas d'enregistrer. Utilise « Écrire » ou un autre navigateur (Chrome, Safari)."); else idleStatus(); return; }
+  if(!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder){ if(!auto) showError("Ton navigateur ne permet pas d'enregistrer. Écris ton message ou utilise un autre navigateur (Chrome, Safari)."); else idleStatus(); return; }
   let stream;
   try{ stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}); }
   catch{ if(auto){ setStatus("Touche le micro pour répondre."); } else showError("Le micro est bloqué. Autorise l'accès au micro dans les réglages du navigateur, puis réessaie."); return; }
@@ -690,8 +780,8 @@ async function transcribe(blob){
 }
 $("mic").addEventListener("click", ()=>{ unlockAudio(); ensureCtx(); player.pause(); if(recorder) stopRec(true); else if(!busy) startRec(false); });
 
-function setHF(on){ handsFree=on; store.set("hiwar-hf", on?"1":"0"); $("hf").setAttribute("aria-pressed",String(on)); $("hf").textContent = "Mains libres : " + (on?"oui":"non"); if(!recorder && !busy) idleStatus(); }
-$("hf").onclick=()=>{ ensureCtx(); setHF(!handsFree); };
+function setHF(on){ handsFree=on; store.set("hiwar-hf", on?"1":"0"); document.querySelectorAll("[data-hf]").forEach(b=>{ b.setAttribute("aria-pressed",String(on)); b.textContent = on?"Oui":"Non"; }); if(!recorder && !busy) idleStatus(); }
+document.querySelectorAll("[data-hf]").forEach(b=>b.onclick=()=>{ ensureCtx(); setHF(!handsFree); });
 setHF(handsFree);
 
 /* --- autres commandes --- */
@@ -704,18 +794,18 @@ function newChat(){
   resetChat();
   document.body.classList.add("chatting");
   $("intro").hidden=false; $("quick").hidden=true; $("resume").hidden=true;
-  $("chatTitle").textContent = universe==="coran" ? "Comprendre le Coran" : "Parler arabe";
-  $("chatSub").textContent = "Nouvelle discussion";
+  chatHead();
   try{ if(!(history.state && history.state.chat)) history.pushState({chat:1},""); }catch{}
   window.scrollTo(0,0); idleStatus();
 }
 $("chatNew").onclick=newChat;
 $("resume").onclick=()=>{ started(true); const last=$("msgs").lastElementChild; if(last) last.scrollIntoView({block:"end"}); };
-$("kbd").onclick=()=>{ const t=$("typer"); t.hidden=!t.hidden; if(!t.hidden) $("box").focus(); };
-$("typer").addEventListener("submit",(e)=>{ e.preventDefault(); unlockAudio(); ensureCtx(); stopRec(false); const v=$("box").value; $("box").value=""; send(v); });
+function syncBar(){ const has=$("box").value.trim().length>0; $("sendBtn").hidden=!has; $("mic").hidden=has; const b=$("box"); b.style.height="auto"; b.style.height=Math.min(b.scrollHeight,130)+"px"; }
+$("box").addEventListener("input", syncBar);
+$("typer").addEventListener("submit",(e)=>{ e.preventDefault(); unlockAudio(); ensureCtx(); stopRec(false); const v=$("box").value; $("box").value=""; syncBar(); send(v); });
 $("box").addEventListener("keydown",(e)=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); $("typer").requestSubmit(); } });
-function setLang(l){ lang=l; $("langAr").setAttribute("aria-pressed",String(l==="ar")); $("langFr").setAttribute("aria-pressed",String(l==="fr")); }
-$("langAr").onclick=()=>setLang("ar"); $("langFr").onclick=()=>setLang("fr");
+function setLang(l){ lang=l; $("langBtn").textContent = l==="ar"?"AR":"FR"; $("langBtn").setAttribute("aria-label","Langue dans laquelle tu parles : "+(l==="ar"?"arabe":"français")+". Toucher pour changer"); }
+$("langBtn").onclick=()=>setLang(lang==="ar"?"fr":"ar");
 
 
 /* --- univers : Parler arabe / Comprendre le Coran --- */
@@ -732,8 +822,9 @@ setUniverse(universe, true);
 
 /* --- vérifier avant d'envoyer --- */
 function setReview(on){ reviewOn=on; store.set("hiwar-review", on?"1":"0"); $("revOn").setAttribute("aria-pressed",String(on)); $("revOff").setAttribute("aria-pressed",String(!on)); }
-function setCoranMode(m){ coranMode=m; store.set("hiwar-cmode",m); document.querySelectorAll("[data-cm]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.cm===m))); $("cmodeHint").textContent=CMODES[m]; }
-document.querySelectorAll("[data-cm]").forEach(b=>b.onclick=()=>setCoranMode(b.dataset.cm)); setCoranMode(coranMode);
+const CM_NAMES={express:"Express",dialogue:"Dialogue",approfondi:"Approfondi"};
+function setCoranMode(m){ coranMode=m; store.set("hiwar-cmode",m); document.querySelectorAll("[data-cm]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.cm===m))); $("cmodeHint").textContent=CMODES[m]; $("modeChip").textContent="Mode : "+CM_NAMES[m]+" ▾"; }
+document.querySelectorAll("[data-cm]").forEach(b=>b.onclick=()=>{ setCoranMode(b.dataset.cm); if(b.closest("#modeMenu")) closeSheet(); }); setCoranMode(coranMode);
 $("revOn").onclick=()=>setReview(true); $("revOff").onclick=()=>setReview(false); setReview(reviewOn);
 function showReview(text, blob){
   pending = { blob, url: URL.createObjectURL(blob) };
@@ -755,7 +846,16 @@ function setAttached(a){
 $("attRemove").onclick=()=>setAttached(null);
 let lastPick = "photo";
 $("attRedo").onclick=()=>{ const input=$(lastPick==="photo"?"pickPhoto":"pickFile"); pickTarget="student"; input.value=""; input.click(); };
-$("attach").onclick=()=>{ const m=$("attachMenu"); m.hidden=!m.hidden; $("attach").setAttribute("aria-expanded",String(!m.hidden)); };
+// Feuilles du bas : pièce jointe, mode de réponse, professeur.
+const SHEETS={attachMenu:"Ajouter un texte",modeMenu:"Mode de réponse",teacherMenu:"Ton professeur"};
+function openSheet(id){ for(const k of Object.keys(SHEETS)) $(k).hidden = k!==id; $("sheetTitle").textContent=SHEETS[id]; $("sheetBg").hidden=false; }
+function closeSheet(){ $("sheetBg").hidden=true; }
+$("sheetClose").onclick=closeSheet;
+$("sheetBg").addEventListener("click",(e)=>{ if(e.target===$("sheetBg")) closeSheet(); });
+document.addEventListener("keydown",(e)=>{ if(e.key==="Escape" && !$("sheetBg").hidden) closeSheet(); });
+$("attach").onclick=()=>openSheet("attachMenu");
+$("modeChip").onclick=()=>openSheet("modeMenu");
+$("chatWho").onclick=()=>openSheet("teacherMenu");
 
 let pickTarget = "student";
 document.querySelectorAll("[data-pick]").forEach(b=>b.addEventListener("click",()=>{
@@ -812,7 +912,7 @@ async function fileToText(file){
 
 async function handleFile(file, target){
   const msg = target==="teacher" ? (t)=>{ $("tErr").hidden=!t; $("tErr").textContent=t||""; } : null;
-  if(target==="student"){ $("attachMenu").hidden=true; $("attach").setAttribute("aria-expanded","false"); setStatus("Je lis ton texte…"); lock(true); }
+  if(target==="student"){ closeSheet(); setStatus("Je lis ton texte…"); lock(true); }
   else { msg(""); $("tErr").hidden=false; $("tErr").textContent="Lecture du texte…"; }
   try{
     const t = await fileToText(file);

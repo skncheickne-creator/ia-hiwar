@@ -6,6 +6,8 @@ import { allTexts } from "../../lib/knowledge.js";
 import { safeDb, now } from "../../lib/db.js";
 
 const MAX_TURNS = 30;
+// Prénom du professeur selon la voix choisie dans l'app.
+const NAMES = { cedar: "يُوسُف", marin: "مَرْيَم", ash: "بِلَال", onyx: "عُمَر", verse: "إِبْرَاهِيم", coral: "خَدِيجَة", sage: "عَائِشَة", shimmer: "فَاطِمَة" };
 const MAX_TOOL_ROUNDS = 3;
 
 // Exécute un outil demandé par le professeur (univers Coran).
@@ -125,7 +127,8 @@ export async function onRequestPost({ request, env }) {
   const att = body.attached && typeof body.attached.body === "string" && body.attached.body.trim() ? body.attached : null;
   const attachedBlock = att ? `${ATTACHED}\n\nTitre : ${String(att.title || "Texte de l'élève").slice(0, 120)}\n${att.body.slice(0, 15000)}` : "";
   const mode = (MODES[body.mode] ? "\n\n" + MODES[body.mode] : "") +
-    (body.teacher === "f" ? "\n\nTu es une professeure (femme) : quand tu parles de toi en arabe, utilise le féminin (مُعَلِّمَتُكَ، أَنَا سَعِيدَةٌ…)." : "");
+    (body.teacher === "f" ? "\n\nTu es une professeure (femme) : quand tu parles de toi en arabe, utilise le féminin (مُعَلِّمَتُكَ، أَنَا سَعِيدَةٌ…)." : "") +
+    (NAMES[body.voice] ? `\n\nTu t'appelles ${NAMES[body.voice]}. Si l'élève te demande ton nom, ou quand tu te présentes au début de la discussion, dis-le en arabe.` : "");
   const model = env.CLAUDE_MODEL || "claude-haiku-5-5";
   // Réponse orale rapide : pas de longue réflexion avant de répondre.
   const thinking = /haiku/.test(model) ? { type: "disabled" } : /sonnet-5-5/.test(model) ? { type: "between_tools" } : undefined;

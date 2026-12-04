@@ -67,6 +67,6 @@ Les élèves, discussions et textes ajoutés dans l'app sont dans une base Cloud
 | `TRANSCRIBE_MODEL` | `gpt-transcribe` | Modèle qui écoute l'élève (reçoit la liste des mots des textes) |
 | `TTS_MODEL` | `gpt-4o-mini-tts` | Modèle qui parle |
 | `READ_MODEL` | comme `CLAUDE_MODEL` | Modèle qui lit les photos et PDF |
-| `TTS_VOICE` | `cedar` | Voix par défaut (l’élève choisit sa voix dans l’app, bouton « Voix ») |
+| `TTS_VOICE` | `cedar` | Voix par défaut (l’élève choisit son professeur dans l’app : Youssef, Maryam, Bilal, Omar, Ibrahim, Khadija, Aïcha ou Fatima, chacun avec sa voix et son visage dessiné) |
 
 Ces réglages facultatifs s'ajoutent au même endroit que les clés.
