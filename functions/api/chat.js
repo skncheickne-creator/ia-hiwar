@@ -1,6 +1,6 @@
 // Le cerveau : envoie la conversation à Claude avec les règles et les textes étudiés.
 import { identify, json } from "../../lib/auth.js";
-import { RULES, MODES, ATTACHED, CORAN_RULES, CORAN_TOOLS } from "../../lib/rules.js";
+import { RULES, MODES, ATTACHED, CORAN_RULES, CORAN_TOOLS, CORAN_MODES } from "../../lib/rules.js";
 import { explain, findVerses } from "../../lib/coran.js";
 import { allTexts } from "../../lib/knowledge.js";
 import { safeDb, now } from "../../lib/db.js";
@@ -9,7 +9,7 @@ const MAX_TURNS = 30;
 const MAX_TOOL_ROUNDS = 3;
 
 // Exécute un outil demandé par le professeur (univers Coran).
-async function runTool(env, name, input) {
+async function runTool(env, name, input, depth) {
   try {
     if (name === "trouver_verset") {
       const found = await findVerses(env, String(input.mots || ""));
@@ -19,7 +19,7 @@ async function runTool(env, name, input) {
     if (name === "lire_tafsir") {
       const s = Number(input.sourate), a = Number(input.debut), b = Number(input.fin || input.debut);
       if (!Number.isInteger(s) || s < 1 || s > 114 || !Number.isInteger(a)) return "Référence invalide.";
-      return await explain(env, s, a, b);
+      return await explain(env, s, a, b, depth);
     }
     return "Outil inconnu.";
   } catch (err) {
@@ -34,6 +34,36 @@ async function callClaude(env, payload) {
     headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
     body: JSON.stringify(payload),
   });
+}
+
+// Mots anglais fréquents : sert à repérer une traduction écrite en anglais au lieu du français.
+const EN = /\b(the|and|of|is|are|that|this|his|you|your|with|which|from|who|what|it|was|be|to)\b/gi;
+const FR = /\b(le|la|les|de|des|du|et|est|que|qui|un|une|il|tu|ce|en|dans|pour|sur|au)\b/gi;
+const looksEnglish = (t) => {
+  const latin = t.split("\n").filter((l) => /[A-Za-z]{3}/.test(l)).join(" ");
+  const en = (latin.match(EN) || []).length, fr = (latin.match(FR) || []).length;
+  return en >= 4 && en > fr * 1.5;
+};
+
+// Si la traduction est sortie en anglais, on la fait réécrire en français (rare, rapide).
+async function frenchOnly(env, model, text) {
+  if (!looksEnglish(text)) return text;
+  try {
+    const res = await callClaude(env, {
+      model,
+      max_tokens: 1500,
+      output_config: { effort: "low" },
+      ...(/haiku/.test(model) ? { thinking: { type: "disabled" } } : {}),
+      system: "Tu corriges la réponse d'un professeur d'arabe. Garde EXACTEMENT toutes les phrases arabes, sans rien changer. Remplace tout texte en anglais par sa traduction française fidèle et complète. Renvoie uniquement la réponse corrigée, sans commentaire.",
+      messages: [{ role: "user", content: text }],
+    });
+    if (!res.ok) return text;
+    const d = await res.json();
+    const fixed = (d.content || []).filter((b) => b.type === "text").map((b) => b.text).join("").trim();
+    return fixed && !looksEnglish(fixed) ? fixed : text;
+  } catch {
+    return text;
+  }
 }
 
 async function knowledge(env) {
@@ -101,9 +131,12 @@ export async function onRequestPost({ request, env }) {
   const thinking = /haiku/.test(model) ? { type: "disabled" } : /sonnet-5-5/.test(model) ? { type: "between_tools" } : undefined;
 
   const coran = body.universe === "coran";
+  const depth = CORAN_MODES[body.coranMode] ? body.coranMode : "dialogue";
+  const maxTokens = !coran ? 2000 : depth === "express" ? 700 : depth === "approfondi" ? 2500 : 1200;
   const system = coran
     ? [
         { type: "text", text: CORAN_RULES, cache_control: { type: "ephemeral" } },
+        { type: "text", text: CORAN_MODES[depth] },
         ...(attachedBlock ? [{ type: "text", text: attachedBlock }] : []),
         ...(mode ? [{ type: "text", text: mode }] : []),
       ]
@@ -119,7 +152,7 @@ export async function onRequestPost({ request, env }) {
     const useTools = coran && round < MAX_TOOL_ROUNDS;
     res = await callClaude(env, {
       model,
-      max_tokens: 2000,
+      max_tokens: maxTokens,
       output_config: { effort: "low" },
       ...(thinking ? { thinking } : {}),
       system,
@@ -134,7 +167,7 @@ export async function onRequestPost({ request, env }) {
     convo.push({ role: "assistant", content: data.content });
     convo.push({
       role: "user",
-      content: await Promise.all(calls.map(async (c) => ({ type: "tool_result", tool_use_id: c.id, content: await runTool(env, c.name, c.input || {}) }))),
+      content: await Promise.all(calls.map(async (c) => ({ type: "tool_result", tool_use_id: c.id, content: await runTool(env, c.name, c.input || {}, depth) }))),
     });
   }
 
@@ -147,7 +180,8 @@ export async function onRequestPost({ request, env }) {
     return json({ error: "Le professeur ne répond pas pour le moment. Réessayez." }, 502);
   }
 
-  const text = (data.content || []).filter((b) => b.type === "text").map((b) => b.text).join("").trim();
+  let text = (data.content || []).filter((b) => b.type === "text").map((b) => b.text).join("").trim();
+  if (text) text = await frenchOnly(env, model, text);
   if (!text) {
     console.log("Réponse vide de Claude", data.stop_reason, JSON.stringify(data.usage));
     return json({ error: "Le professeur n'a pas su répondre cette fois. Renvoie ton message." }, 502);

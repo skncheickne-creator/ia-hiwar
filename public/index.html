@@ -107,6 +107,10 @@ body.viewing #tConvMsgs{padding-bottom:calc(24px + env(safe-area-inset-bottom,0p
 .dock{position:sticky;bottom:0;background:var(--bg);display:flex;flex-direction:column;gap:10px;align-items:center;
   padding:10px 0 calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
 .quick{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.cmode{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px;margin:0 auto;width:100%;max-width:420px}
+.cmode button{background:none;border:0;border-radius:999px;padding:6px 4px;font-size:13px;font-weight:500;color:var(--muted)}
+.cmode button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.cmode-hint{margin:4px 0 0;text-align:center;font-size:12px;color:var(--muted)}
 .chip{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px}
 .microw{display:flex;align-items:center;gap:12px}
 #hf{white-space:nowrap}
@@ -326,6 +330,14 @@ textarea.field{font-family:var(--ar);font-size:18px;line-height:1.9;min-height:1
     <div class="msgs" id="msgs" aria-live="polite"></div>
 
     <div class="dock">
+      <div data-universe="coran" hidden>
+        <div class="cmode" role="group" aria-label="Mode de réponse">
+          <button type="button" data-cm="express" aria-pressed="false">Express</button>
+          <button type="button" data-cm="dialogue" aria-pressed="true">Dialogue</button>
+          <button type="button" data-cm="approfondi" aria-pressed="false">Approfondi</button>
+        </div>
+        <p class="cmode-hint" id="cmodeHint"></p>
+      </div>
       <div class="quick" id="quick" hidden>
         <button type="button" class="chip" data-say="لَمْ أَفْهَمْ، أَعِدْ بِبُطْءٍ مِنْ فَضْلِكَ.">Je n'ai pas compris</button>
         <button type="button" class="chip" data-say="سَاعِدْنِي مِنْ فَضْلِكَ، لَمْ أَعْرِفْ كَيْفَ أُجِيبُ.">Aide-moi</button>
@@ -406,6 +418,13 @@ let turns = [], mode = null, busy = false, lang = "ar";
 let role = "", saving = false, conversationId = null, attached = null;
 let universe = store.get("hiwar-universe")==="coran" ? "coran" : "arabe";
 let reviewOn = store.get("hiwar-review") !== "0";
+// Mode de réponse de l'univers Coran : express, dialogue ou approfondi.
+const CMODES = {
+  express: "Réponse rapide : le sens du verset, sa cause de révélation et les sources.",
+  dialogue: "Questions-réponses autour du verset, pour apprendre activement.",
+  approfondi: "Vraie séance d'étude : contexte, tafsirs comparés, mots, enseignements. Réponse plus longue.",
+};
+let coranMode = CMODES[store.get("hiwar-cmode")] ? store.get("hiwar-cmode") : "dialogue";
 let pending = null; // audio en attente de vérification : { blob, url }
 let recorder = null, chunks = [], recTimer = null, vadTimer = null, sendAfter = true, actx = null;
 let handsFree = store.get("hiwar-hf") !== "0";
@@ -561,7 +580,7 @@ async function send(text, extra={}){
   lock(true); setStatus("Le professeur réfléchit…");
   let listenNext=false;
   try{
-    const d = await apiJson("/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:turns.slice(-30),mode,teacher:teacherGender(),conversationId,attached,universe})});
+    const d = await apiJson("/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:turns.slice(-30),mode,teacher:teacherGender(),conversationId,attached,universe,coranMode})});
     if(d.conversationId) conversationId=d.conversationId;
     if(extra.recording){ const local = URL.createObjectURL(extra.recording); audioButton(userNode, "Ma voix", async()=>local); uploadAudio(d.userMessageId, extra.recording); }
     if(!d.text) throw new Error("Le professeur n'a pas su répondre cette fois. Renvoie ton message.");
@@ -713,6 +732,8 @@ setUniverse(universe, true);
 
 /* --- vérifier avant d'envoyer --- */
 function setReview(on){ reviewOn=on; store.set("hiwar-review", on?"1":"0"); $("revOn").setAttribute("aria-pressed",String(on)); $("revOff").setAttribute("aria-pressed",String(!on)); }
+function setCoranMode(m){ coranMode=m; store.set("hiwar-cmode",m); document.querySelectorAll("[data-cm]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.cm===m))); $("cmodeHint").textContent=CMODES[m]; }
+document.querySelectorAll("[data-cm]").forEach(b=>b.onclick=()=>setCoranMode(b.dataset.cm)); setCoranMode(coranMode);
 $("revOn").onclick=()=>setReview(true); $("revOff").onclick=()=>setReview(false); setReview(reviewOn);
 function showReview(text, blob){
   pending = { blob, url: URL.createObjectURL(blob) };

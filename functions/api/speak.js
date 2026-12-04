@@ -42,6 +42,78 @@ export function arabicOnly(t) {
     .trim();
 }
 
+// Retire une phrase déjà dite plus haut dans la même réponse (la voix ne la répète pas).
+const bare = (t) => t.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED.,،؟!:؛\s]/g, "");
+export function noRepeat(t) {
+  const seen = new Set();
+  return t
+    .split("\n")
+    .map((line) =>
+      line
+        .split(/(?<=[.!?؟؛])\s+/)
+        .filter((seg) => {
+          const k = bare(seg);
+          if (k.length < 8) return true;
+          if (seen.has(k)) return false;
+          seen.add(k);
+          return true;
+        })
+        .join(" "),
+    )
+    .filter((l) => l.trim())
+    .join("\n");
+}
+
+// Retire l'étiquette ID3 du début et la trame « Xing/Info » qui annonce la durée d'un seul morceau : sinon certains téléphones s'arrêteraient à la fin du 1er morceau.
+const BITRATES = {
+  1: [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320],
+  2: [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160],
+};
+const RATES = { 3: [44100, 48000, 32000], 2: [22050, 24000, 16000], 0: [11025, 12000, 8000] };
+export function bareMp3(b, dropInfoFrame = true) {
+  let o = 0;
+  if (b[0] === 0x49 && b[1] === 0x44 && b[2] === 0x33) {
+    o = 10 + ((b[6] & 0x7f) << 21 | (b[7] & 0x7f) << 14 | (b[8] & 0x7f) << 7 | (b[9] & 0x7f));
+  }
+  while (o + 4 < b.length && !(b[o] === 0xff && (b[o + 1] & 0xe0) === 0xe0)) o++;
+  if (o + 4 >= b.length) return b;
+  const ver = (b[o + 1] >> 3) & 3; // 3 = MPEG1, 2 = MPEG2, 0 = MPEG2.5
+  const br = (BITRATES[ver === 3 ? 1 : 2] || [])[b[o + 2] >> 4];
+  const sr = (RATES[ver] || [])[(b[o + 2] >> 2) & 3];
+  const pad = (b[o + 2] >> 1) & 1;
+  if (dropInfoFrame && br && sr) {
+    const len = Math.floor(((ver === 3 ? 144 : 72) * br * 1000) / sr) + pad;
+    const head = String.fromCharCode(...b.subarray(o, Math.min(o + 64, b.length)));
+    if (/Xing|Info|VBRI/.test(head)) o += len;
+  }
+  return b.subarray(o);
+}
+
+// Découpe un long texte en morceaux d'environ 450 caractères, aux fins de phrase.
+// Plusieurs petits morceaux lus en parallèle : la voix arrive plus vite et ne se met pas à répéter.
+function chunks(t, size = 450) {
+  // Phrases ; une phrase trop longue est coupée aux virgules, puis aux espaces.
+  const parts = t.split(/(?<=[.!?؟؛\n])\s*/).flatMap((p) => {
+    if (p.length <= size) return [p];
+    const words = p.split(/(?<=،)\s*|\s+/);
+    const out = [];
+    let cur = "";
+    for (const w of words) {
+      if (cur && (cur + " " + w).length > size) { out.push(cur); cur = w; } else cur = cur ? cur + " " + w : w;
+    }
+    if (cur) out.push(cur);
+    return out;
+  });
+  const out = [];
+  let cur = "";
+  for (const p of parts) {
+    if (cur && (cur + " " + p).length > size) { out.push(cur.trim()); cur = p; }
+    else cur = cur ? cur + " " + p : p;
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return out;
+}
+
 export async function onRequestPost({ request, env }) {
   const who = await identify(request, env);
   if (who instanceof Response) return who;
@@ -49,24 +121,29 @@ export async function onRequestPost({ request, env }) {
 
   let body;
   try { body = await request.json(); } catch { return json({ error: "Requête invalide." }, 400); }
-  const text = typeof body.text === "string" ? arabicOnly(body.text).slice(0, 1500) : "";
+  const text = typeof body.text === "string" ? arabicOnly(body.text).slice(0, 2400) : "";
   if (!text) return new Response(null, { status: 204 }); // rien en arabe : pas de son
 
-  const res = await fetch((env.OPENAI_BASE || "https://api.openai.com") + "/v1/audio/speech", {
-    method: "POST",
-    headers: { authorization: `Bearer ${env.OPENAI_API_KEY}`, "content-type": "application/json" },
-    body: JSON.stringify({
-      model: env.TTS_MODEL || "gpt-4o-mini-tts",
-      voice: VOICES.includes(body.voice) ? body.voice : env.TTS_VOICE || "cedar",
-      input: text,
-      instructions: STYLE,
-      response_format: "mp3",
-    }),
-  });
+  const voice = VOICES.includes(body.voice) ? body.voice : env.TTS_VOICE || "cedar";
+  const speakOne = (input) =>
+    fetch((env.OPENAI_BASE || "https://api.openai.com") + "/v1/audio/speech", {
+      method: "POST",
+      headers: { authorization: `Bearer ${env.OPENAI_API_KEY}`, "content-type": "application/json" },
+      body: JSON.stringify({ model: env.TTS_MODEL || "gpt-4o-mini-tts", voice, input, instructions: STYLE, response_format: "mp3" }),
+    });
 
-  if (!res.ok) {
-    console.log("Erreur voix", res.status, await res.text());
+  const pieces = chunks(noRepeat(text)).slice(0, 6);
+  const results = await Promise.all(pieces.map(speakOne));
+  const bad = results.find((r) => !r.ok);
+  if (bad) {
+    console.log("Erreur voix", bad.status, await bad.text());
     return json({ error: "La voix du professeur n'est pas disponible. Lis sa réponse à l'écran." }, 502);
   }
-  return new Response(res.body, { headers: { "content-type": "audio/mpeg", "cache-control": "no-store" } });
+  if (results.length === 1) return new Response(results[0].body, { headers: { "content-type": "audio/mpeg", "cache-control": "no-store" } });
+  // Les morceaux MP3 se lisent bout à bout (sans leurs en-têtes, qui indiquent la durée d'un seul morceau).
+  const bufs = (await Promise.all(results.map((r) => r.arrayBuffer()))).map((b) => bareMp3(new Uint8Array(b)));
+  const all = new Uint8Array(bufs.reduce((n, b) => n + b.byteLength, 0));
+  let o = 0;
+  for (const b of bufs) { all.set(new Uint8Array(b), o); o += b.byteLength; }
+  return new Response(all, { headers: { "content-type": "audio/mpeg", "cache-control": "no-store" } });
 }
