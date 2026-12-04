@@ -386,7 +386,7 @@ h2{font-weight:600}
   <form class="gate" id="gate" hidden>
     <h2>Accès</h2>
     <p>Entre ton code personnel, donné par ton professeur.</p>
-    <input id="code" autocomplete="off" required aria-label="Code d'accès">
+    <input id="code" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" required aria-label="Code d'accès">
     <button class="primary" type="submit">Entrer</button>
     <button class="side" type="button" id="gateBack">← Retour</button>
     <p class="err" id="gateErr" hidden></p>
@@ -613,7 +613,8 @@ function setStatus(t){ $("status").textContent = t; }
 function showError(t){ const e=el("p","err",t); $("msgs").append(e); e.scrollIntoView({block:"end",behavior:"smooth"}); }
 
 async function api(path, opts={}){
-  const res = await fetch(path, { ...opts, headers: { ...(opts.headers||{}), "x-hiwar-code": code } });
+  // Le code est encodé : un tiret « intelligent » ou un accent tapé au téléphone ne bloque plus l'envoi.
+  const res = await fetch(path, { ...opts, headers: { ...(opts.headers||{}), "x-hiwar-code": encodeURIComponent(code) } });
   if (res.status === 401) {
     // Pendant la saisie d'un nouveau code, on garde l'ancien : l'utilisateur peut revenir en arrière.
     if (!$("gate").hidden) throw new Error("Code incorrect. Vérifie-le et réessaie.");
@@ -645,7 +646,8 @@ $("wVisit").onclick=async()=>{
 function showGate(msg){ $("welcome").hidden=true; document.body.classList.remove("teaching","viewing","browsing"); for(const b of ["openSettings","openHistory","openTeacher","logout","profLink","signOut"]) $(b).hidden=true; openPanel(null); $("app").hidden=true; $("gate").hidden=false; $("reset").hidden=true; $("gateErr").hidden=!msg; $("gateErr").textContent=msg||""; }
 let prevCode = "";
 $("gate").addEventListener("submit", async (e)=>{ e.preventDefault();
-  const entered=$("code").value.trim(); if(!entered) return; code=entered;
+  // Nettoie ce que le clavier du téléphone a pu changer : tirets longs, espaces invisibles.
+  const entered=$("code").value.replace(/[\u2010-\u2015\u2212\uFE58\uFE63\uFF0D]/g,"-").replace(/[\u00A0\u200B-\u200D\u2060\uFEFF]/g,"").trim(); if(!entered) return; code=entered;
   try{
     await loadTexts(); store.set("hiwar-code",code);
     if(prevCode && prevCode!==code) resetChat(); // nouvelle personne : on repart d'une discussion vide
