@@ -4,23 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ḥiwār</title>
-<meta name="theme-color" content="#1F6F63">
+<meta name="theme-color" content="#1F365C">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon.svg">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&family=Noto+Naskh+Arabic:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@500;600;700&family=Noto+Naskh+Arabic:wght@400;600&display=swap">
 <style>
 :root{
-  --bg:#F2F4F1; --surface:#FFFFFF; --ink:#1B2826; --muted:#5C6B67; --line:#D9DFDB;
-  --accent:#1F6F63; --accent-ink:#FFFFFF; --accent-soft:#E2EFEB; --bubble-me:#D7EDE6; --rec:#B4432F; --danger:#A23B2A;
-  --ui:"Rubik",system-ui,sans-serif; --ar:"Noto Naskh Arabic","Amiri","Geeza Pro","Traditional Arabic",serif;
+  /* Charte Waqt Coran : bleu nuit, blanc, beige premium, doré mat (60 / 25 / 10 / 5). */
+  --bg:#FFFFFF; --surface:#FFFFFF; --ink:#16253F; --muted:#5D6A7E; --line:#E7DDCB;
+  --accent:#1F365C; --accent-ink:#FFFFFF; --accent-soft:#F2E8D8; --gold:#C9A86A;
+  --bubble-me:#1F365C; --me-ink:#FFFFFF; --me-muted:#C9D3E3; --bubble-ai:#F2E8D8;
+  --rec:#B4432F; --danger:#A23B2A;
+  --ui:"Inter",system-ui,sans-serif; --title:"Montserrat","Inter",system-ui,sans-serif;
+  --ar:"Noto Naskh Arabic","Amiri","Geeza Pro","Traditional Arabic",serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root{
-  --bg:#111816; --surface:#18221F; --ink:#E6ECE9; --muted:#9AA9A4; --line:#2A3632;
-  --accent:#4FB3A2; --accent-ink:#0E1513; --accent-soft:#1D332E; --bubble-me:#1F3D37; --rec:#E07A66; --danger:#E07A66; color-scheme:dark}}
+  --bg:#0E1729; --surface:#16233D; --ink:#F3EEE4; --muted:#A9B3C4; --line:#2A3A5C;
+  --accent:#C9A86A; --accent-ink:#0E1729; --accent-soft:#24314D; --gold:#C9A86A;
+  --bubble-me:#2A4A7A; --me-ink:#FFFFFF; --me-muted:#C9D3E3; --bubble-ai:#1B2A47;
+  --rec:#E07A66; --danger:#E07A66; color-scheme:dark}}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:15px;line-height:1.5}
@@ -51,8 +57,10 @@ button:disabled{opacity:.5;cursor:default}
 .row + .row{margin-top:2px}
 .row.ai + .row.me,.row.me + .row.ai{margin-top:8px}
 .msg{max-width:82%;padding:7px 11px 5px;border-radius:16px;min-width:0;box-shadow:0 1px 1px rgba(0,0,0,.06);display:flex;flex-direction:column}
-.msg.ai{align-self:flex-start;background:var(--surface);border-top-left-radius:4px}
-.msg.me{align-self:flex-end;background:var(--bubble-me);border-top-right-radius:4px}
+.msg.ai{align-self:flex-start;background:var(--bubble-ai);border-top-left-radius:4px}
+.msg.me{align-self:flex-end;background:var(--bubble-me);color:var(--me-ink);border-top-right-radius:4px}
+.msg.me .time,.msg.me .fr{color:var(--me-muted)}
+.msg.me .mini{color:var(--me-ink);border-color:rgba(255,255,255,.35)}
 .msg + .msg.ai:not(:first-child),.msg + .msg.me{margin-top:2px}
 .msg.ai + .msg.me,.msg.me + .msg.ai{margin-top:8px}
 .msg .body{font-family:var(--ar);font-size:17.5px;line-height:1.75;white-space:pre-wrap;unicode-bidi:plaintext;text-align:start;overflow-wrap:anywhere}
@@ -203,8 +211,8 @@ textarea.field{font-family:var(--ar);font-size:18px;line-height:1.9;min-height:1
 .attached .txt{font-family:var(--ar);font-size:19px;line-height:2;white-space:pre-wrap;unicode-bidi:plaintext;text-align:start;max-height:40vh;overflow:auto;margin-top:6px}
 .notice{font-size:13px;color:var(--muted);margin:0}
 .greet{margin:0;font-size:26px;line-height:1.25;font-weight:600;text-wrap:balance;overflow-wrap:anywhere;
-  background:#16211F;color:#FFFFFF;border-radius:14px;padding:16px 18px}
-.greet .name{color:#4FB3A2}
+  background:#1F365C;color:#FFFFFF;border-radius:14px;padding:16px 18px}
+.greet .name{color:#C9A86A}
 .linkbtn{background:none;border:0;padding:0;font:inherit;font-size:13px;color:var(--accent);text-decoration:underline;text-underline-offset:3px;cursor:pointer;align-self:flex-start}
 .promo{background:var(--accent-soft);border:1px solid var(--accent);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;text-align:left}
 .promo p{margin:0}
@@ -213,27 +221,27 @@ textarea.field{font-family:var(--ar);font-size:18px;line-height:1.9;min-height:1
 .pick{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .conv{display:flex;flex-direction:column;gap:10px}
 /* Page d'accueil : la citation, puis les trois portes d'entrée. */
-.welcome{position:fixed;inset:0;z-index:40;overflow:auto;color:#EAF2EF;
-  background:radial-gradient(120% 70% at 50% 0%,#1E4A42 0%,#12302B 45%,#0B1C19 100%)}
+.welcome{position:fixed;inset:0;z-index:40;overflow:auto;color:#F2E8D8;
+  background:radial-gradient(120% 70% at 50% 0%,#2A4A7A 0%,#1F365C 45%,#0E1729 100%)}
 .w-inner{min-height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;justify-content:center;gap:26px;
   padding:calc(28px + env(safe-area-inset-top,0px)) 20px calc(28px + env(safe-area-inset-bottom,0px))}
-.w-brand{display:flex;align-items:baseline;justify-content:center;gap:10px;font-weight:600;font-size:18px;letter-spacing:.02em;color:#BFD6CF}
-.w-brand span{font-family:var(--ar);font-size:22px;color:#4FB3A2}
+.w-brand{display:flex;align-items:baseline;justify-content:center;gap:10px;font-weight:600;font-size:18px;letter-spacing:.02em;color:#D9D2C3}
+.w-brand span{font-family:var(--ar);font-size:22px;color:#C9A86A}
 .w-quote{margin:0;text-align:center;display:flex;flex-direction:column;gap:16px}
-.w-orn{display:flex;align-items:center;justify-content:center;gap:10px;color:#4FB3A2}
+.w-orn{display:flex;align-items:center;justify-content:center;gap:10px;color:#C9A86A}
 .w-orn i{display:block;height:1px;width:56px;background:currentColor;opacity:.6}
 .w-orn b{width:7px;height:7px;transform:rotate(45deg);border:1px solid currentColor}
-.w-ar{margin:0;font-family:var(--ar);font-size:clamp(30px,8.6vw,44px);line-height:1.75;font-weight:600;color:#F4F8F6;text-wrap:balance}
+.w-ar{margin:0;font-family:var(--ar);font-size:clamp(30px,8.6vw,44px);line-height:1.75;font-weight:600;color:#FFFFFF;text-wrap:balance}
 .w-ar .w{display:inline-block}
-.w-fr{margin:0;font-size:17px;line-height:1.5;color:#BFD6CF;font-style:italic;text-wrap:balance}
-.w-hook{margin:0;text-align:center;font-size:16px;line-height:1.55;color:#EAF2EF;text-wrap:pretty}
-.w-hook b{color:#7ED3C3;font-weight:600}
+.w-fr{margin:0;font-size:17px;line-height:1.5;color:#D9D2C3;font-style:italic;text-wrap:balance}
+.w-hook{margin:0;text-align:center;font-size:16px;line-height:1.55;color:#F2E8D8;text-wrap:pretty}
+.w-hook b{color:#C9A86A;font-weight:600}
 .w-btns{display:flex;flex-direction:column;gap:10px}
 .w-btn{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;border-radius:14px;padding:14px 16px;font-size:16px;font-weight:600;
-  border:1px solid rgba(234,242,239,.28);background:rgba(234,242,239,.06);color:#F4F8F6;text-align:center}
+  border:1px solid rgba(242,232,216,.28);background:rgba(242,232,216,.06);color:#FFFFFF;text-align:center}
 .w-btn small{font-size:12.5px;font-weight:400;opacity:.85}
-.w-btn.main{background:#4FB3A2;border-color:#4FB3A2;color:#0B1C19}
-.w-btn.ghost{background:none;border-color:transparent;color:#BFD6CF;font-weight:500;text-decoration:underline;text-underline-offset:4px;padding:8px}
+.w-btn.main{background:#C9A86A;border-color:#C9A86A;color:#0E1729}
+.w-btn.ghost{background:none;border-color:transparent;color:#D9D2C3;font-weight:500;text-decoration:underline;text-underline-offset:4px;padding:8px}
 .w-err{margin:0;text-align:center;color:#F0A493;font-size:14px}
 @media (prefers-reduced-motion:no-preference){
   .welcome.play .w-brand{animation:wIn .7s ease-out both}
@@ -250,12 +258,18 @@ textarea.field{font-family:var(--ar);font-size:18px;line-height:1.9;min-height:1
   @keyframes wUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 }
 /* La citation reste sur l'accueil de l'appli. */
-.quote{margin:0;border-radius:14px;padding:16px 16px 14px;text-align:center;color:#EAF2EF;
-  background:radial-gradient(120% 120% at 50% 0%,#1E4A42 0%,#12302B 60%,#0B1C19 100%)}
-.quote .ar{margin:0;font-family:var(--ar);font-size:22px;line-height:1.7;font-weight:600;color:#F4F8F6}
-.quote .fr{margin:4px 0 0;font-size:13.5px;color:#BFD6CF;font-style:italic}
+.quote{margin:0;border-radius:14px;padding:16px 16px 14px;text-align:center;color:#F2E8D8;
+  background:radial-gradient(120% 120% at 50% 0%,#2A4A7A 0%,#1F365C 60%,#0E1729 100%)}
+.quote .ar{margin:0;font-family:var(--ar);font-size:22px;line-height:1.7;font-weight:600;color:#FFFFFF}
+.quote .fr{margin:4px 0 0;font-size:13.5px;color:#D9D2C3;font-style:italic}
 body.chatting .quote{display:none!important}
 .signout{background:none;border:0;padding:6px 2px;font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+/* Titres en Montserrat, texte en Inter. */
+h1,h2,h3,.greet,.chatbar .ttl b,.sheet-head b,.opt b,.w-btn,.voice .n{font-family:var(--title)}
+h2{font-weight:600}
+.chip.modechip{border-color:var(--gold)}
+.foot{text-align:center;font-family:var(--title);font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:#D9D2C3;margin:0}
+.foot b{color:#C9A86A;font-weight:600}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -365,6 +379,7 @@ body.chatting .quote{display:none!important}
         <button class="w-btn ghost" type="button" id="wVisit">Je veux seulement visiter</button>
       </div>
       <p class="w-err" id="wErr" hidden></p>
+      <p class="foot">Hiwar by <b>Waqt Coran</b></p>
     </div>
   </section>
 

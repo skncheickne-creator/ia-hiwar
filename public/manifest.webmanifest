@@ -3,8 +3,8 @@
   "short_name": "Ḥiwār",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F2F4F1",
-  "theme_color": "#1F6F63",
+  "background_color": "#FFFFFF",
+  "theme_color": "#1F365C",
   "lang": "fr",
   "icons": [
     { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
