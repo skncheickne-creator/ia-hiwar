@@ -1,5 +1,6 @@
 // Le cerveau : envoie la conversation à Claude avec les règles et les textes étudiés.
 import { identify, json } from "../../lib/auth.js";
+import { plain } from "../../lib/arabic.js";
 import { RULES, MODES, ATTACHED, CORAN_RULES, CORAN_TOOLS, CORAN_MODES } from "../../lib/rules.js";
 import { explain, findVerses } from "../../lib/coran.js";
 import { allTexts } from "../../lib/knowledge.js";
@@ -129,6 +130,17 @@ export async function fixTranslation(env, model, text, truncated) {
   return english || truncated ? ar : text;
 }
 
+// Faut-il obliger le professeur à lire le verset ? Oui si l'élève parle d'un verset ou d'une sourate,
+// ou si le professeur annonce qu'il va le lire au lieu de le faire.
+const PROMISE_FR = /je vais (d'abord |maintenant |tout de suite )?(le |la |les )?(lire|chercher|consulter|vérifier|regarder|retrouver)|laisse-moi (le |la )?(lire|chercher|consulter|vérifier)|pas (encore )?reçu|je (le |la )?cherche/i;
+const PROMISE_AR = /دعني (اقرا|ابحث|اراجع|انظر)|سا(قرا|بحث|راجع)|اقرا (النص|الايه) اولا|لم (اتلق|استلم)/;
+function needsTool(lastUser, data) {
+  const reply = (data.content || []).filter((b) => b.type === "text").map((b) => b.text).join(" ");
+  if (PROMISE_FR.test(reply) || PROMISE_AR.test(plain(reply))) return true;
+  const u = plain(lastUser);
+  return /اي(ه|ات)|سوره/.test(u) || /verset|sourate/i.test(lastUser) || /\d+\s*[:：]\s*\d+/.test(lastUser);
+}
+
 async function knowledge(env) {
   const texts = await allTexts(env);
   if (!texts.length) return "Aucun texte n'a encore été ajouté. Converse avec des mots très fréquents du Coran.";
@@ -213,21 +225,28 @@ export async function onRequestPost({ request, env }) {
   // Rappel placé en dernier : c'est ce que le modèle lit juste avant d'écrire.
   system.push({ type: "text", text: "LANGUE : tu écris uniquement en arabe et en français. Jamais un seul mot d'anglais, même pour traduire, même si les sources ou l'élève en utilisent. La dernière ligne est la traduction EN FRANÇAIS de tout ce que tu as dit en arabe." });
   const convo = [...messages];
-  let res, data;
+  const lastUser = String(messages[messages.length - 1].content || "");
+  let res, data, toolsUsed = false, forced = false, forceNow = false;
   for (let round = 0; ; round++) {
     const useTools = coran && round < MAX_TOOL_ROUNDS;
     res = await callClaude(env, {
       model,
       max_tokens: maxTokens,
       output_config: { effort: "low" },
-      ...(thinking ? { thinking } : {}),
+      ...(forceNow ? { thinking: { type: "disabled" } } : thinking ? { thinking } : {}),
       system,
-      ...(coran ? { tools: CORAN_TOOLS, ...(useTools ? {} : { tool_choice: { type: "none" } }) } : {}),
+      ...(coran ? { tools: CORAN_TOOLS, ...(!useTools ? { tool_choice: { type: "none" } } : forceNow ? { tool_choice: { type: "any" } } : {}) } : {}),
       messages: convo,
     });
     if (!res.ok) break;
     data = await res.json();
+    forceNow = false;
+    // Le professeur répond sans avoir lu le verset (« je vais d'abord lire le verset… ») : on l'oblige à le lire.
+    if (useTools && !toolsUsed && !forced && data.stop_reason !== "tool_use" && needsTool(lastUser, data)) {
+      forced = true; forceNow = true; round--; continue;
+    }
     if (data.stop_reason !== "tool_use" || !useTools) break;
+    toolsUsed = true;
     // Le professeur a demandé un verset ou un tafsir : on lui donne la réponse, puis il continue.
     const calls = (data.content || []).filter((c) => c.type === "tool_use");
     convo.push({ role: "assistant", content: data.content });
