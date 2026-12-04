@@ -38,27 +38,27 @@ async function callClaude(env, payload) {
   });
 }
 
-// Mots anglais fréquents : sert à repérer une traduction écrite en anglais au lieu du français.
-const EN = /\b(the|and|of|is|are|that|this|his|you|your|with|which|from|who|what|it|was|be|to)\b/gi;
-const FR = /\b(le|la|les|de|des|du|et|est|que|qui|un|une|il|tu|ce|en|dans|pour|sur|au)\b/gi;
-const looksEnglish = (t) => {
-  const latin = t.split("\n").filter((l) => /[A-Za-z]{3}/.test(l)).join(" ");
-  const en = (latin.match(EN) || []).length, fr = (latin.match(FR) || []).length;
-  return en >= 4 && en > fr * 1.5;
+// Mots outils anglais et français : on juge chaque ligne écrite en lettres latines.
+const EN = /\b(the|and|is|are|was|were|of|to|that|this|these|those|with|which|what|who|whom|you|your|he|his|she|her|they|their|them|it|its|from|for|by|an|be|been|being|has|have|had|will|would|can|could|should|do|does|did|not|but|or|if|when|so|than|then|there|here|about|into|also|verse|verses|means|meaning|said|says|explains|teaches|reminds|god|lord|people|believers|understand|understood)\b/gi;
+const FR = /\b(le|la|les|des|du|de|et|est|sont|que|qui|une|un|il|elle|ils|tu|te|toi|ce|cette|ces|dans|pour|sur|au|aux|pas|ne|se|sa|son|ses|avec|par|mais|ou|où|comme|veut|dit|signifie|verset|versets|seigneur|croyants|compris|ton|ta|tes)\b/gi;
+const englishLine = (l) => {
+  const en = (l.match(EN) || []).length, fr = (l.match(FR) || []).length;
+  return en >= 2 && en > fr;
 };
+const looksEnglish = (t) => t.split("\n").some((l) => /[A-Za-z]{2}/.test(l) && englishLine(l));
 
 // La ligne française doit traduire TOUT l'arabe. Si elle manque (réponse coupée), est en anglais
 // ou est bien trop courte, on la refait à part (rare : quelques secondes de plus seulement dans ce cas).
 const AR_LETTER = /[\u0621-\u064A\u0671-\u06D3]/g;
 const isFrLine = (l) => (l.match(/[A-Za-zÀ-ÿœŒ]/g) || []).length > (l.match(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/g) || []).length;
 
-async function translate(env, model, arabic) {
+async function translate(env, model, arabic, fromAny = false) {
   const res = await callClaude(env, {
     model,
     max_tokens: 2000,
     output_config: { effort: "low" },
     ...(/haiku/.test(model) ? { thinking: { type: "disabled" } } : {}),
-    system: "Traduis fidèlement en français TOUT le texte arabe que tu reçois, phrase par phrase, dans le même ordre, sans résumer, sans rien ajouter et sans rien omettre. Pour un verset du Coran cité, donne son sens en français. Réponds uniquement par la traduction française, en un seul paragraphe, sans commentaire. Jamais d'anglais.",
+    system: fromAny ? "Traduis en français tout le texte que tu reçois, fidèlement, sans rien ajouter. Réponds uniquement par la traduction française." : "Traduis fidèlement en français TOUT le texte arabe que tu reçois, phrase par phrase, dans le même ordre, sans résumer, sans rien ajouter et sans rien omettre. Pour un verset du Coran cité, donne son sens en français. Réponds uniquement par la traduction française, en un seul paragraphe, sans commentaire. Jamais d'anglais.",
     messages: [{ role: "user", content: arabic }],
   });
   if (!res.ok) return "";
@@ -67,6 +67,8 @@ async function translate(env, model, arabic) {
 }
 
 export async function fixTranslation(env, model, text, truncated) {
+  // Un bout d'anglais glissé entre parenthèses (dans une ligne arabe, par exemple) est retiré.
+  text = text.replace(/[ \t]*\(([^()]*[A-Za-z][^()]*)\)/g, (m, inner) => (englishLine(inner) || ((inner.match(EN) || []).length && !(inner.match(FR) || []).length) ? "" : m));
   let lines = text.split("\n");
   let ar = lines.filter((l) => l.trim() && !isFrLine(l)).join("\n");
   let fr = lines.filter((l) => l.trim() && isFrLine(l)).join(" ");
@@ -77,14 +79,23 @@ export async function fixTranslation(env, model, text, truncated) {
     fr = "";
   }
   const letters = (ar.match(AR_LETTER) || []).length;
-  if (!letters) return text;
-  const missing = !fr || looksEnglish(fr) || fr.length < letters * 1.0;
+  if (!letters) {
+    // Réponse sans arabe : on ne garde jamais de lignes en anglais.
+    if (!looksEnglish(text)) return text;
+    const t = await translate(env, model, text, true).catch(() => "");
+    return t && !looksEnglish(t) ? t : text;
+  }
+  const english = looksEnglish(fr);
+  const missing = !fr || english || fr.length < letters * 1.0;
   if (!missing) return text;
-  try {
-    const t = await translate(env, model, ar);
-    if (t && !looksEnglish(t)) return ar + "\n" + t;
-  } catch {}
-  return truncated ? ar : text;
+  for (let i = 0; i < 2; i++) {
+    try {
+      const t = await translate(env, model, ar);
+      if (t && !looksEnglish(t)) return ar + "\n" + t;
+    } catch {}
+  }
+  // Traduction impossible : jamais d'anglais à l'écran, on garde seulement l'arabe.
+  return english || truncated ? ar : text;
 }
 
 async function knowledge(env) {
@@ -168,6 +179,8 @@ export async function onRequestPost({ request, env }) {
         ...(attachedBlock ? [{ type: "text", text: attachedBlock }] : []),
         ...(mode ? [{ type: "text", text: mode }] : []),
       ];
+  // Rappel placé en dernier : c'est ce que le modèle lit juste avant d'écrire.
+  system.push({ type: "text", text: "LANGUE : tu écris uniquement en arabe et en français. Jamais un seul mot d'anglais, même pour traduire, même si les sources ou l'élève en utilisent. La dernière ligne est la traduction EN FRANÇAIS de tout ce que tu as dit en arabe." });
   const convo = [...messages];
   let res, data;
   for (let round = 0; ; round++) {
