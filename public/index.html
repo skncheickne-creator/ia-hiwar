@@ -870,6 +870,12 @@ function watchSilence(stream){
 // Le micro reste ouvert pendant la discussion : le téléphone ne redemande pas l'autorisation à chaque fois.
 // Il est rendu après 5 minutes sans enregistrement, quand l'appli passe en arrière-plan ou quand on se déconnecte.
 let micStream = null, micIdle = null;
+// Comment autoriser le micro une fois pour toutes (l'appli ne peut pas le faire à la place du téléphone).
+const MIC_HELP = /iPhone|iPad|iPod/.test(navigator.userAgent)
+  ? "Le micro est bloqué. Pour ne plus avoir la question : Réglages de l'iPhone → Apps → Safari → Micro → Autoriser (ou dans Safari : « aA » → Réglages du site web → Micro → Autoriser). Puis touche à nouveau le micro."
+  : /Android/.test(navigator.userAgent)
+  ? "Le micro est bloqué. Touche le cadenas à gauche de l'adresse → Autorisations → Micro → Autoriser, puis touche à nouveau le micro."
+  : "Le micro est bloqué. Clique sur le cadenas à gauche de l'adresse → Micro → Autoriser, puis touche à nouveau le micro.";
 async function getMic(){
   clearTimeout(micIdle);
   if(micStream && micStream.getAudioTracks().some(t=>t.readyState==="live")) return micStream;
@@ -886,7 +892,7 @@ async function startRec(auto){
   if(!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder){ if(!auto) showError("Ton navigateur ne permet pas d'enregistrer. Écris ton message ou utilise un autre navigateur (Chrome, Safari)."); else idleStatus(); return; }
   let stream;
   try{ stream = await getMic(); }
-  catch{ if(auto){ setStatus("Touche le micro pour répondre."); } else showError("Le micro est bloqué. Autorise l'accès au micro dans les réglages du navigateur, puis réessaie."); return; }
+  catch{ if(auto){ setStatus("Touche le micro pour répondre."); } else showError(MIC_HELP); return; }
   const type=pickType(); chunks=[]; sendAfter=true;
   recorder = new MediaRecorder(stream, type?{mimeType:type}:undefined);
   const unwatch = handsFree ? watchSilence(stream) : null;
