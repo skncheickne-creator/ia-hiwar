@@ -273,6 +273,39 @@ h2{font-weight:600}
 .chip.modechip{border-color:var(--gold)}
 .foot{text-align:center;font-family:var(--title);font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:#D9D2C3;margin:0}
 .foot b{color:#C9A86A;font-weight:600}
+/* Accueil guidé : étapes 1-2-3 avec flèches dessinées à la main. */
+.step{display:flex;align-items:flex-start;gap:10px;margin:6px 0 -4px;position:relative}
+.step-n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-family:var(--title);font-weight:700;font-size:15px;background:var(--gold);color:#16253F;margin-top:2px}
+.step-t{display:flex;flex-direction:column;gap:1px;min-width:0}
+.step-t b{font-family:var(--ar);font-size:19px;font-weight:600;line-height:1.5;color:var(--ink);text-align:left}
+.step-t small{font-size:13px;color:var(--muted)}
+.doodle{flex:none;width:72px;height:56px;margin-left:auto;margin-top:6px;fill:none;stroke:var(--gold);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.step3{margin:14px 0 0}
+.step3 .doodle{width:96px;height:70px;margin-top:14px}
+@media (prefers-reduced-motion:no-preference){
+  .doodle path{stroke-dasharray:160;stroke-dashoffset:160;animation:draw 1s ease-out forwards}
+  .doodle path + path{animation-delay:.8s;animation-duration:.35s}
+  .step1 .doodle path:first-child{animation-delay:.2s}
+  #intro .step:not(.step3) .doodle path:first-child{animation-delay:.6s}
+  #intro .step:not(.step3) .doodle path + path{animation-delay:1.4s}
+  .step3 .doodle path:first-child{animation-delay:1s}
+  .step3 .doodle path + path{animation-delay:1.8s}
+  @keyframes draw{to{stroke-dashoffset:0}}
+}
+.pick{border:1.5px dashed var(--gold);border-radius:14px;background:var(--surface)}
+.pick[open]{border-style:solid}
+.pick summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 14px}
+.pick summary::-webkit-details-marker{display:none}
+.pick-t{display:flex;flex-direction:column;flex:1;min-width:0}
+.pick-t b{font-family:var(--ar);font-size:18px;font-weight:600;color:var(--accent);direction:rtl;text-align:right;line-height:1.6}
+.pick-t small{font-size:13px;color:var(--muted)}
+.chev{flex:none;width:12px;height:12px;border-right:2.5px solid var(--gold);border-bottom:2.5px solid var(--gold);transform:rotate(45deg);margin:-6px 6px 0 0;transition:transform .2s}
+.pick[open] .chev{transform:rotate(225deg);margin-top:6px}
+.pick .starters{padding:0 10px 10px}
+.cmode-wrap{display:flex;flex-direction:column;gap:6px;margin:12px 0 0}
+.cmode-lbl{font-size:12.5px;color:var(--muted);text-align:center}
+.cmode-lbl span{font-family:var(--ar);font-size:14px}
+body.chatting .step{display:none}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -419,6 +452,7 @@ h2{font-weight:600}
       <a class="primary" href="https://wa.me/221785936647?text=Salam%20wa%20aleykoum%20wa%20rahmatullah%2C%20je%20voudrais%20mon%20espace%20sur%20l%27appli%20%E1%B8%A4iw%C4%81r.%20Mon%20pr%C3%A9nom%20%3A%20" target="_blank" rel="noopener">Écrire sur WhatsApp</a>
     </div>
     <button class="primary" type="button" id="resume" hidden>Reprendre ma discussion en cours</button>
+    <div class="step step1"><span class="step-n">1</span><div class="step-t"><b lang="ar" dir="rtl">اَلْخُطْوَةُ ١ : اِخْتَرِ ٱلْقِسْمَ</b><small>Étape 1 : choisis le mode</small></div><svg class="doodle" viewBox="0 0 84 64" aria-hidden="true"><path d="M70 5c6 14 3 27-8 36c-8 7-19 11-31 13"/><path d="M33 46.5c-2.6 2.6-4.6 5-6 7.6c3.4.6 7.4 1.4 11.6 2.8"/></svg></div>
     <div class="universe" role="tablist" aria-label="Univers">
       <button type="button" role="tab" id="uArabe" aria-selected="true">Parler arabe</button>
       <button type="button" role="tab" id="uCoran" aria-selected="false">Comprendre le Coran</button>
@@ -436,7 +470,9 @@ h2{font-weight:600}
       </div>
     </div>
     <div id="intro">
-      <h2 style="margin-bottom:8px">Pour commencer, touche une phrase ou parle</h2>
+      <div class="step"><span class="step-n">2</span><div class="step-t"><b lang="ar" dir="rtl">اَلْخُطْوَةُ ٢ : اِخْتَرْ مَا تُرِيدُ</b><small>Étape 2 : choisis ce que tu souhaites</small></div><svg class="doodle" viewBox="0 0 84 64" aria-hidden="true"><path d="M30 4c12 3 21 11 21 23c0 9-4 17-11 25"/><path d="M48.6 46.8L40 52.2L39.8 42"/></svg></div>
+      <details class="pick" id="pick">
+        <summary><span class="pick-t"><b lang="ar" dir="rtl">اِضْغَطْ هُنَا لِتَخْتَارَ جُمْلَةً</b><small>Touche ici pour choisir une phrase</small></span><span class="chev" aria-hidden="true"></span></summary>
       <div class="starters" id="startArabe">
         <button type="button" class="starter" data-mode="libre" data-say="أُرِيدُ أَنْ أَتَكَلَّمَ مَعَكَ بِٱلْعَرَبِيَّةِ."><span class="ar" lang="ar">أُرِيدُ أَنْ أَتَكَلَّمَ مَعَكَ بِٱلْعَرَبِيَّةِ</span><span class="fr">Je veux discuter en arabe avec toi</span></button>
         <button type="button" class="starter" data-say="اِسْأَلْنِي أَسْئِلَةً عَنْ نَصٍّ."><span class="ar" lang="ar">اِسْأَلْنِي أَسْئِلَةً عَنْ نَصٍّ</span><span class="fr">Pose-moi des questions sur un texte</span></button>
@@ -444,14 +480,6 @@ h2{font-weight:600}
         <button type="button" class="starter" data-say="اُحْكِ لِي قِصَّةً مِنَ ٱلنُّصُوصِ، ثُمَّ أَحْكِيهَا أَنَا."><span class="ar" lang="ar">اُحْكِ لِي قِصَّةً، ثُمَّ أَحْكِيهَا أَنَا</span><span class="fr">Raconte-moi une histoire, puis je la raconte à mon tour</span></button>
       </div>
       <div id="startCoran" hidden>
-        <div style="margin-bottom:12px">
-          <div class="cmode" role="group" aria-label="Mode de réponse">
-            <button type="button" data-cm="express" aria-pressed="false">Express</button>
-            <button type="button" data-cm="dialogue" aria-pressed="true">Dialogue</button>
-            <button type="button" data-cm="approfondi" aria-pressed="false">Approfondi</button>
-          </div>
-          <p class="cmode-hint" id="cmodeHint"></p>
-        </div>
         <div class="starters">
           <button type="button" class="starter" data-say="أُرِيدُ أَنْ أَفْهَمَ آيَةً."><span class="ar" lang="ar">أُرِيدُ أَنْ أَفْهَمَ آيَةً</span><span class="fr">Je veux comprendre un verset</span></button>
           <button type="button" class="starter" data-say="اِشْرَحْ لِي مَا أَقْرَأُ فِي صَلَاتِي."><span class="ar" lang="ar">اِشْرَحْ لِي مَا أَقْرَأُ فِي صَلَاتِي</span><span class="fr">Explique-moi ce que je récite dans ma prière</span></button>
@@ -459,6 +487,17 @@ h2{font-weight:600}
           <button type="button" class="starter" data-say="مَا مَعْنَى آيَةِ ٱلْكُرْسِيِّ؟"><span class="ar" lang="ar">مَا مَعْنَى آيَةِ ٱلْكُرْسِيِّ؟</span><span class="fr">Que signifie Āyat al-Kursī ?</span></button>
         </div>
       </div>
+      </details>
+      <div class="cmode-wrap" data-universe="coran" hidden>
+          <span class="cmode-lbl">Type de réponse · <span lang="ar">نَوْعُ ٱلْجَوَابِ</span></span>
+          <div class="cmode" role="group" aria-label="Mode de réponse">
+            <button type="button" data-cm="express" aria-pressed="false">Express</button>
+            <button type="button" data-cm="dialogue" aria-pressed="true">Dialogue</button>
+            <button type="button" data-cm="approfondi" aria-pressed="false">Approfondi</button>
+          </div>
+          <p class="cmode-hint" id="cmodeHint"></p>
+        </div>
+      <div class="step step3"><span class="step-n">3</span><div class="step-t"><b lang="ar" dir="rtl">اَلْخُطْوَةُ ٣ : تَكَلَّمْ</b><small>Étape 3 : parle (touche le micro)</small></div><svg class="doodle" viewBox="0 0 84 64" aria-hidden="true"><path d="M8 6c-2 14 4 26 16 34c12 8 28 12 50 13"/><path d="M64 45.5c3.6 2.4 7 4.8 10.4 7.6c-3.4 2.2-7 4.4-10.8 6.4"/></svg></div>
     </div>
     <div class="msgs" id="msgs" aria-live="polite"></div>
 
@@ -977,7 +1016,7 @@ $("chatBack").onclick=backHome;
 function newChat(){
   resetChat();
   document.body.classList.add("chatting");
-  $("intro").hidden=false; $("quick").hidden=true; $("resume").hidden=true;
+  $("intro").hidden=false; $("quick").hidden=true; $("resume").hidden=true; $("pick").open=true;
   chatHead();
   try{ if(!(history.state && history.state.chat)) history.pushState({chat:1},""); }catch{}
   window.scrollTo(0,0); idleStatus();
