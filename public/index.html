@@ -307,6 +307,8 @@ h2{font-weight:600}
 .cmode-lbl{font-size:12.5px;color:var(--muted);text-align:center}
 .cmode-lbl span{font-family:var(--ar);font-size:14px}
 body.chatting .step{display:none}
+/* Sur l'accueil, la discussion en cours n'est pas affichée : seulement le bouton « Reprendre ». */
+body:not(.chatting) #msgs{display:none}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -836,7 +838,7 @@ function goHome(){
   stopRec(false); player.pause(); if(!$("review").hidden) closeReview();
   document.body.classList.remove("chatting");
   $("intro").hidden=false; $("quick").hidden=true;
-  $("resume").hidden = !turns.length;
+  $("resume").hidden = !turns.length; $("pick").open=false;
   idleStatus(); window.scrollTo(0,0);
 }
 function backHome(){ try{ if(history.state && history.state.chat){ history.back(); return; } }catch{} goHome(); }
