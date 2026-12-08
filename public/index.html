@@ -32,7 +32,7 @@ html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:15px;line-height:1.5}
 .wrap{max-width:720px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;gap:16px;
   padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
-header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .brand{display:flex;align-items:baseline;gap:10px}
 .brand h1{margin:0;font-size:22px;font-weight:600}
 .brand .ar{font-family:var(--ar);font-size:24px;color:var(--accent)}
@@ -72,6 +72,7 @@ button:disabled{opacity:.5;cursor:default}
 .universe{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px}
 .universe button{background:none;border:0;border-radius:999px;padding:8px 10px;font-size:14px;font-weight:500;color:var(--muted)}
 .universe button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+@media (max-width:380px){.universe button{font-size:13px;padding:8px 6px;white-space:nowrap}}
 .review{width:100%;background:var(--surface);border:1px solid var(--accent);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
 .review .lbl{font-size:13px;color:var(--muted)}
 .review textarea.field{font-family:var(--ar);font-size:18px;line-height:1.7;min-height:0;height:auto;resize:vertical}
@@ -184,7 +185,9 @@ body.viewing #tConvMsgs{padding-bottom:calc(24px + env(safe-area-inset-bottom,0p
 .speeds{display:flex;gap:6px;flex-wrap:wrap}
 .speeds button{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px}
 .speeds button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
-.hdr-btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+/* Boutons du haut : une grille régulière (2 par ligne sur téléphone), sans chevauchement. */
+.hdr-btns{flex-basis:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.hdr-btns .side{width:100%;text-align:center;padding:10px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:12px}
 .panel-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .panel h3{margin:0;font-size:17px;font-weight:600}
@@ -277,13 +280,13 @@ h2{font-weight:600}
 <div class="wrap">
   <header>
     <div class="brand"><h1>Ḥiwār</h1><span class="ar" lang="ar">حِوَار</span></div>
+    <button class="signout" type="button" id="signOut" hidden>Se déconnecter</button>
     <div class="hdr-btns">
       <button class="side" id="reset" hidden>Nouvelle discussion</button>
       <button class="side" id="openHistory" hidden aria-expanded="false" aria-controls="history">Mes discussions</button>
       <button class="side" id="openSettings" hidden aria-expanded="false" aria-controls="settings">Professeur</button>
       <button class="side" id="openTeacher" hidden aria-expanded="false" aria-controls="teacher">Espace professeur</button>
       <button class="side" id="logout" hidden>Avoir mon espace</button>
-      <button class="signout" type="button" id="signOut" hidden>Se déconnecter</button>
     </div>
   </header>
 
@@ -606,7 +609,41 @@ let coranMode = CMODES[store.get("hiwar-cmode")] ? store.get("hiwar-cmode") : "d
 let pending = null; // audio en attente de vérification : { blob, url }
 let recorder = null, chunks = [], recTimer = null, vadTimer = null, sendAfter = true, actx = null;
 let handsFree = store.get("hiwar-hf") !== "0";
-const player = new Audio();
+// Sur iPhone, la voix du professeur passe par Web Audio au lieu d'un lecteur <audio> :
+// le lecteur <audio> coupe le micro, et l'iPhone (surtout l'appli sur l'écran d'accueil)
+// redemande alors l'autorisation. Web Audio laisse le micro ouvert.
+class WebAudioPlayer extends EventTarget {
+  constructor(){ super(); this._url=""; this._buf=null; this._node=null; this._offset=0; this._start=0; this._req=0;
+    this.paused=true; this.ended=false; this.playbackRate=1; this.defaultPlaybackRate=1; this.preservesPitch=true;
+    this.onended=null; this.onpause=null; this.onerror=null; }
+  get src(){ return this._url; }
+  set src(u){ this._stopNode(); this._req++; this._url=u; this._buf=null; this._offset=0; this.ended=false; this.paused=true; }
+  get currentTime(){ return this.paused||!actx ? this._offset : this._offset + (actx.currentTime - this._start)*this.playbackRate; }
+  set currentTime(t){ const on=!this.paused; if(on) this._stopNode(); this._offset=Math.max(0,t||0); if(on) this._begin(); }
+  _emit(t){ const h=this["on"+t]; if(h){ try{ h(); }catch{} } this.dispatchEvent(new Event(t)); }
+  _stopNode(){ const n=this._node; this._node=null; if(n){ n.onended=null; try{ n.stop(); }catch{} } }
+  _begin(){
+    const n=actx.createBufferSource(); n.buffer=this._buf; n.playbackRate.value=this.playbackRate; n.connect(actx.destination);
+    n.onended=()=>{ if(this._node!==n) return; this._node=null; this.paused=true; this.ended=true; this._offset=0; this._emit("ended"); };
+    this._start=actx.currentTime; n.start(0, Math.min(this._offset, this._buf.duration)); this._node=n;
+  }
+  async play(){
+    ensureCtx(); if(!actx) throw new Error("audio");
+    if(!this.paused) return;
+    const req=this._req;
+    try{
+      if(!this._buf){ const ab=await (await fetch(this._url)).arrayBuffer(); const buf=await new Promise((ok,ko)=>actx.decodeAudioData(ab,ok,ko)); if(req!==this._req) return; this._buf=buf; }
+      if(actx.state==="suspended") await actx.resume();
+    }catch(err){ if(req===this._req) this._emit("error"); throw err; }
+    if(req!==this._req || !this.paused) return;
+    if(this._offset>=this._buf.duration) this._offset=0;
+    this.ended=false; this.paused=false; this._begin(); this._emit("playing");
+  }
+  pause(){ if(this.paused) return; this._offset=this.currentTime; this._stopNode(); this.paused=true; this._emit("pause"); }
+}
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+const useWebAudio = store.get("hiwar-wa")==="1" || (IOS && store.get("hiwar-wa")!=="0") && !!(window.AudioContext||window.webkitAudioContext);
+const player = useWebAudio ? new WebAudioPlayer() : new Audio();
 
 function el(tag, cls, txt){ const e=document.createElement(tag); if(cls)e.className=cls; if(txt!=null)e.textContent=txt; return e; }
 function setStatus(t){ $("status").textContent = t; }
@@ -723,7 +760,8 @@ $("voiceStop").onclick=()=>{ voicePaused=false; player.pause(); try{ player.curr
 function play(url, slow){
   realAudio=true; voicePaused=false;
   player.src=url; try{ player.preservesPitch = true; }catch{}
-  player.defaultPlaybackRate = player.playbackRate = slow ? 0.75 : speed;
+  // Web Audio ne garde pas la hauteur de la voix quand on ralentit : on ralentit un peu moins.
+  player.defaultPlaybackRate = player.playbackRate = slow ? (useWebAudio ? 0.85 : 0.75) : speed;
   return player.play();
 }
 
