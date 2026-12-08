@@ -281,9 +281,10 @@ h2{font-weight:600}
 .step-t small{font-size:13px;color:var(--muted)}
 .doodle{flex:none;width:72px;height:56px;margin-left:auto;margin-top:6px;fill:none;stroke:var(--gold);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .step3{margin:14px 0 0}
-.step3 .doodle{width:96px;height:70px;margin-top:14px}
+.step3{margin-bottom:-26px}
+.step3 .doodle{width:84px;height:120px;margin:2px -2px 0 auto}
 @media (prefers-reduced-motion:no-preference){
-  .doodle path{stroke-dasharray:160;stroke-dashoffset:160;animation:draw 1s ease-out forwards}
+  .doodle path{stroke-dasharray:200;stroke-dashoffset:200;animation:draw 1s ease-out forwards}
   .doodle path + path{animation-delay:.8s;animation-duration:.35s}
   .step1 .doodle path:first-child{animation-delay:.2s}
   #intro .step:not(.step3) .doodle path:first-child{animation-delay:.6s}
@@ -497,7 +498,7 @@ body.chatting .step{display:none}
           </div>
           <p class="cmode-hint" id="cmodeHint"></p>
         </div>
-      <div class="step step3"><span class="step-n">3</span><div class="step-t"><b lang="ar" dir="rtl">اَلْخُطْوَةُ ٣ : تَكَلَّمْ</b><small>Étape 3 : parle (touche le micro)</small></div><svg class="doodle" viewBox="0 0 84 64" aria-hidden="true"><path d="M8 6c-2 14 4 26 16 34c12 8 28 12 50 13"/><path d="M64 45.5c3.6 2.4 7 4.8 10.4 7.6c-3.4 2.2-7 4.4-10.8 6.4"/></svg></div>
+      <div class="step step3"><span class="step-n">3</span><div class="step-t"><b lang="ar" dir="rtl">اَلْخُطْوَةُ ٣ : تَكَلَّمْ</b><small>Étape 3 : parle (touche le micro)</small></div><svg class="doodle" viewBox="0 0 84 120" aria-hidden="true"><path d="M8 10c18-6 38-2 50 12c10 12 10 30 6 48c-3 14-5 28-5 44"/><path d="M50 104.5L59 114L68.5 105"/></svg></div>
     </div>
     <div class="msgs" id="msgs" aria-live="polite"></div>
 
