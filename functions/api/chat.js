@@ -1,7 +1,7 @@
 // Le cerveau : envoie la conversation à Claude avec les règles et les textes étudiés.
 import { identify, json } from "../../lib/auth.js";
 import { plain } from "../../lib/arabic.js";
-import { RULES, MODES, ATTACHED, CORAN_RULES, CORAN_TOOLS, CORAN_MODES } from "../../lib/rules.js";
+import { RULES, MODES, ATTACHED, CORAN_RULES, CORAN_TOOLS, CORAN_MODES, CORRECTION } from "../../lib/rules.js";
 import { explain, findVerses } from "../../lib/coran.js";
 import { allTexts } from "../../lib/knowledge.js";
 import { safeDb, now } from "../../lib/db.js";
@@ -211,14 +211,14 @@ export async function onRequestPost({ request, env }) {
   const maxTokens = !coran ? 2000 : depth === "express" ? 1000 : depth === "approfondi" ? 3500 : 1800;
   const system = coran
     ? [
-        { type: "text", text: CORAN_RULES, cache_control: { type: "ephemeral" } },
+        { type: "text", text: CORAN_RULES + "\n\n" + CORRECTION, cache_control: { type: "ephemeral" } },
         { type: "text", text: CORAN_MODES[depth] },
         ...(attachedBlock ? [{ type: "text", text: attachedBlock }] : []),
         ...(mode ? [{ type: "text", text: mode }] : []),
       ]
     : [
         // Les règles et les textes sont mis en cache : ils coûtent beaucoup moins cher à partir du 2e message.
-        { type: "text", text: RULES + "\n\n" + (await knowledge(env)), cache_control: { type: "ephemeral" } },
+        { type: "text", text: RULES + "\n\n" + CORRECTION + "\n\n" + (await knowledge(env)), cache_control: { type: "ephemeral" } },
         ...(attachedBlock ? [{ type: "text", text: attachedBlock }] : []),
         ...(mode ? [{ type: "text", text: mode }] : []),
       ];
