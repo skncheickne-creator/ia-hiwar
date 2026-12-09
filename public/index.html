@@ -697,7 +697,9 @@ class WebAudioPlayer extends EventTarget {
     const req=this._req;
     try{
       if(!this._buf){ const ab=await (await fetch(this._url)).arrayBuffer(); const buf=await new Promise((ok,ko)=>actx.decodeAudioData(ab,ok,ko)); if(req!==this._req) return; this._buf=buf; }
-      if(actx.state==="suspended") await actx.resume();
+      // Sur iPhone, le son peut être « suspendu » ou « interrompu » : on le relance, et sinon on prévient.
+      if(actx.state!=="running"){ try{ await Promise.race([actx.resume(), new Promise(r=>setTimeout(r,800))]); }catch{} }
+      if(actx.state!=="running") throw new Error("audio-suspended");
     }catch(err){ if(req===this._req) this._emit("error"); throw err; }
     if(req!==this._req || !this.paused) return;
     if(this._offset>=this._buf.duration) this._offset=0;
@@ -804,7 +806,10 @@ let unlocked=false;
 function silentWav(){ const n=800,b=new ArrayBuffer(44+n),v=new DataView(b),s=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
   s(0,"RIFF");v.setUint32(4,36+n,true);s(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);s(36,"data");v.setUint32(40,n,true);for(let i=0;i<n;i++)v.setUint8(44+i,128);
   return URL.createObjectURL(new Blob([b],{type:"audio/wav"})); }
-function unlockAudio(){ if(unlocked) return; unlocked=true; realAudio=false; player.src=silentWav(); player.play().catch(()=>{}); }
+function unlockAudio(){
+  // Web Audio (iPhone) : un son muet joué tout de suite, pendant le toucher, débloque le son pour la suite.
+  if(useWebAudio){ ensureCtx(); try{ const b=actx.createBuffer(1,1,22050), n=actx.createBufferSource(); n.buffer=b; n.connect(actx.destination); n.start(0); }catch{} return; }
+  if(unlocked) return; unlocked=true; realAudio=false; player.src=silentWav(); player.play().catch(()=>{}); }
 
 // Pause / Reprendre / Arrêter la voix du professeur pendant qu'il parle.
 let realAudio=false, voicePaused=false;
@@ -816,7 +821,7 @@ function voiceCtl(state){ // "playing", "paused" ou null
   $("voicePause").querySelector("span").textContent = state==="playing" ? "Pause" : "Reprendre";
 }
 player.addEventListener("playing",()=>{ if(realAudio){ voicePaused=false; voiceCtl("playing"); setStatus("Le professeur parle…"); } });
-player.addEventListener("pause",()=>{ if(realAudio && !player.ended && player.currentTime>0 && !recorder && voicePaused){ voiceCtl("paused"); setStatus("Voix en pause : touche « Reprendre », ou parle."); } else voiceCtl(null); });
+player.addEventListener("pause",()=>{ if(realAudio && !player.ended && (player.currentTime>0 || useWebAudio) && !recorder && voicePaused){ voiceCtl("paused"); setStatus("Voix en pause : touche « Reprendre », ou parle."); } else voiceCtl(null); });
 player.addEventListener("ended",()=>{ voiceCtl(null); if(realAudio && !recorder) idleStatus(); });
 $("voicePause").onclick=()=>{ if(player.paused){ voicePaused=false; player.play().catch(()=>{}); } else { voicePaused=true; player.pause(); } };
 $("voiceStop").onclick=()=>{ voicePaused=false; player.pause(); try{ player.currentTime=0; }catch{} voiceCtl(null); idleStatus(); };
@@ -866,8 +871,11 @@ function goHome(){
 function backHome(){ try{ if(history.state && history.state.chat){ history.back(); return; } }catch{} goHome(); }
 function lock(on){ busy=on; $("mic").disabled=on; $("attach").disabled=on; $("sendBtn").disabled=on; document.querySelectorAll("[data-say]").forEach(b=>b.disabled=on); }
 
-function idleStatus(){ if(voicePaused && !$("playctl").hidden) return setStatus("Voix en pause : touche « Reprendre », ou parle."); setStatus(handsFree ? "Touche le micro et parle : j'envoie dès que tu te tais." : "À toi : touche le micro pour répondre."); }
-function ensureCtx(){ try{ actx = actx || new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume(); }catch{ actx=null; } }
+let soundCut=false; const SOUND_CUT="Le son du téléphone est coupé : touche « Réécouter » pour entendre le professeur.";
+function idleStatus(){ if(soundCut){ soundCut=false; return setStatus(SOUND_CUT); } if(voicePaused && !$("playctl").hidden) return setStatus("Voix en pause : touche « Reprendre », ou parle."); setStatus(handsFree ? "Touche le micro et parle : j'envoie dès que tu te tais." : "À toi : touche le micro pour répondre."); }
+function ensureCtx(){ try{ actx = actx || new (window.AudioContext||window.webkitAudioContext)(); if(actx.state!=="running") actx.resume().catch(()=>{}); }catch{ actx=null; } }
+// Chaque toucher relance le son s'il a été coupé (iPhone : appel, autre appli, écran verrouillé…).
+if(useWebAudio) for(const ev of ["touchend","click","keydown"]) document.addEventListener(ev,()=>{ if(!actx || actx.state!=="running") ensureCtx(); },{capture:true,passive:true});
 
 /* --- audios enregistrés --- */
 const audioCache = new Map();
@@ -960,7 +968,7 @@ async function speakReply(m, text, messageId){
     const slow=el("button","mini","Plus lentement"); slow.type="button"; slow.onclick=()=>{unlockAudio(); stopRec(false); play(url,true)};
     tools.append(again,slow);
     const ok = await playToEnd(url);
-    if(!ok && player.paused && !recorder && !voicePaused && $("playctl").hidden) setStatus("Touche « Réécouter » pour entendre le professeur.");
+    if(!ok && player.paused && !recorder && !voicePaused && $("playctl").hidden){ soundCut = useWebAudio && !!actx && actx.state!=="running"; setStatus(soundCut ? SOUND_CUT : "Touche « Réécouter » pour entendre le professeur."); }
     return ok;
   }catch(err){ if(err.message!=="401") tools.append(el("span","known",err.message)); return false; }
 }
