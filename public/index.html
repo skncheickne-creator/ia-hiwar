@@ -309,6 +309,26 @@ h2{font-weight:600}
 body.chatting .step{display:none}
 /* Sur l'accueil, la discussion en cours n'est pas affichée : seulement le bouton « Reprendre ». */
 body:not(.chatting) #msgs{display:none}
+/* « Écouter d'abord » : pendant que le professeur parle, sa bulle ne montre qu'un rond qui respire. */
+.msg.hush > :not(.speaking){display:none!important}
+.speaking{display:flex;align-items:center;gap:14px;padding:6px 4px 4px;min-width:200px}
+.orb{position:relative;width:46px;height:46px;flex:none}
+.orb i{position:absolute;inset:0;border-radius:50%;background:var(--gold)}
+.orb i:nth-child(1){animation:orb 1.6s ease-in-out infinite}
+.orb i:nth-child(2),.orb i:nth-child(3){background:none;border:2px solid var(--gold);animation:ring 1.6s ease-out infinite}
+.orb i:nth-child(3){animation-delay:.8s}
+.speaking .lbl{display:flex;flex-direction:column;gap:1px}
+.speaking .lbl b{font-family:var(--ar);font-size:18px;font-weight:600;color:var(--ink)}
+.speaking .lbl small{font-size:13px;color:var(--muted)}
+body.voice-paused .orb i{animation-play-state:paused}
+@keyframes orb{0%,100%{transform:scale(.62)}50%{transform:scale(.9)}}
+@keyframes ring{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+@media (prefers-reduced-motion:reduce){.orb i{animation:none!important}.orb i:nth-child(1){transform:scale(.8)}}
+/* Puis le texte se déroule. */
+.msg.unroll .body{animation:unroll .9s ease-out both}
+.msg.unroll .fr,.msg.unroll .meta{animation:fadein .6s ease-out .5s both}
+@keyframes unroll{from{clip-path:inset(0 0 100% 0);opacity:.2}to{clip-path:inset(0 0 0 0);opacity:1}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -389,6 +409,7 @@ body:not(.chatting) #msgs{display:none}
     <div><h2>Ton professeur</h2></div>
     <div class="voices" id="voices"></div>
     <div class="switchrow"><span>Mains libres : le micro se rouvre après chaque réponse</span><button class="side" type="button" data-hf aria-pressed="true">Oui</button></div>
+    <div class="switchrow"><span>Écouter d'abord : le texte s'affiche quand le professeur a fini de parler</span><button class="side" type="button" data-listen aria-pressed="true">Oui</button></div>
     <div><h2>Vitesse de parole</h2></div>
     <div class="speeds" id="speeds"></div>
     <div><h2>Avant d'envoyer ma voix</h2></div>
@@ -560,6 +581,7 @@ body:not(.chatting) #msgs{display:none}
     <div class="opts" id="teacherMenu" hidden>
       <div class="voices" id="teacherGrid"></div>
       <div class="switchrow"><span>Mains libres : le micro se rouvre après chaque réponse</span><button class="side" type="button" data-hf aria-pressed="true">Oui</button></div>
+      <div class="switchrow"><span>Écouter d'abord : le texte s'affiche quand le professeur a fini de parler</span><button class="side" type="button" data-listen aria-pressed="true">Oui</button></div>
     </div>
   </div>
 </div>
@@ -788,7 +810,7 @@ function unlockAudio(){ if(unlocked) return; unlocked=true; realAudio=false; pla
 let realAudio=false, voicePaused=false;
 const PAUSE_ICON='<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>', PLAY_ICON='<path d="M7 4.5v15l13-7.5z"/>';
 function voiceCtl(state){ // "playing", "paused" ou null
-  $("playctl").hidden = !state;
+  $("playctl").hidden = !state; document.body.classList.toggle("voice-paused", state==="paused");
   if(!state) return;
   $("voicePause").querySelector("svg").innerHTML = state==="playing" ? PAUSE_ICON : PLAY_ICON;
   $("voicePause").querySelector("span").textContent = state==="playing" ? "Pause" : "Reprendre";
@@ -883,7 +905,10 @@ async function send(text, extra={}){
     if(!d.text) throw new Error("Le professeur n'a pas su répondre cette fois. Renvoie ton message.");
     turns.push({role:"assistant",content:d.text});
     const m = addMsg("assistant", d.text);
+    hush(m);
     listenNext = await speakReply(m, d.text, d.assistantMessageId);
+    // Voix finie, arrêtée ou impossible : le texte s'affiche (sauf pendant une pause, il attend la fin).
+    if(!voicePaused) reveal();
   }catch(err){ if(err.message!=="401"){ turns.pop(); showError(err.message); } }
   finally{
     lock(false);
@@ -899,6 +924,27 @@ function playToEnd(url){
     play(url,false).then(()=>{ player.onpause=()=>{ if(!player.ended) done(false); }; }).catch(()=>done(false));
   });
 }
+
+// « Écouter d'abord » : la bulle du professeur reste cachée (un rond qui respire) pendant qu'il parle,
+// puis son texte se déroule quand il a fini, quand on arrête la voix, ou quand l'élève reprend la parole.
+let listenFirst = store.get("hiwar-listen") !== "0", hushed = null;
+function setListen(on){ listenFirst=on; store.set("hiwar-listen", on?"1":"0"); document.querySelectorAll("[data-listen]").forEach(b=>{ b.setAttribute("aria-pressed",String(on)); b.textContent=on?"Oui":"Non"; }); if(!on) reveal(); }
+document.querySelectorAll("[data-listen]").forEach(b=>b.onclick=()=>setListen(!listenFirst)); setListen(listenFirst);
+function hush(m){
+  if(!listenFirst) return;
+  reveal(); hushed=m; m.classList.add("hush");
+  const sp=el("div","speaking"); sp.setAttribute("role","status");
+  const orb=el("span","orb"); orb.setAttribute("aria-hidden","true"); orb.append(el("i"),el("i"),el("i"));
+  const lbl=el("span","lbl"); lbl.append(el("b","","اِسْتَمِعْ…"), el("small","","Écoute "+teacherOf().n+" : le texte s'affichera ensuite."));
+  lbl.querySelector("b").lang="ar"; sp.append(orb,lbl); m.prepend(sp);
+}
+function reveal(){
+  const m=hushed; hushed=null; if(!m) return;
+  m.querySelector(".speaking")?.remove(); m.classList.remove("hush"); m.classList.add("unroll");
+  m.closest(".row")?.scrollIntoView({block:"nearest",behavior:"smooth"});
+}
+player.addEventListener("ended",()=>{ if(realAudio) reveal(); }); // pas le petit son muet du début
+$("voiceStop").addEventListener("click",()=>reveal());
 
 // Lit la réponse (l'arabe seulement). Renvoie true si on peut rouvrir le micro ensuite.
 async function speakReply(m, text, messageId){
@@ -967,6 +1013,7 @@ function idleMic(){ clearTimeout(micIdle); micIdle=setTimeout(()=>{ if(!recorder
 document.addEventListener("visibilitychange",()=>{ if(document.hidden && !recorder) releaseMic(); });
 
 async function startRec(auto){
+  reveal();
   if(recorder || busy) return;
   if(!$("review").hidden) closeReview();
   if(!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder){ if(!auto) showError("Ton navigateur ne permet pas d'enregistrer. Écris ton message ou utilise un autre navigateur (Chrome, Safari)."); else idleStatus(); return; }
