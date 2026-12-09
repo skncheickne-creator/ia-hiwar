@@ -60,7 +60,7 @@ Les élèves, discussions et textes ajoutés dans l'app sont dans une base Cloud
 
 ## Textes par photo ou fichier
 
-- **Élève** : bouton **Ajouter un texte** → photo ou fichier (photo, PDF, Word, .txt, .md). Le texte sert de sujet à sa discussion : lecture, questions, explication des mots, traduction.
+- **Élève** : bouton **Ajouter un texte** → photo ou fichier (photo, PDF, Word, .txt, .md). Le texte sert de sujet à sa discussion : lecture, questions, explication des mots, traduction. La photo (en petit) ou le fichier apparaît dans la discussion, avec le texte lu ; le bouton image en haut de la discussion ouvre tous les médias envoyés. Ils sont gardés avec la discussion (table `media`).
 - **Professeur** : **Espace professeur → Textes** → photo ou fichier, relecture, puis **Enregistrer pour tous les élèves**. Ces textes s'ajoutent à ceux du dossier `textes` de GitHub.
 
 ### Réglages facultatifs

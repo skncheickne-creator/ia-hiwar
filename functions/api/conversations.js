@@ -32,7 +32,11 @@ export async function get({ request, env, params }) {
   const { results } = await d.prepare(
     "SELECT id, role, content, created_at, audio_id FROM messages WHERE conversation_id = ? ORDER BY id",
   ).bind(params.id).all();
+  const media = await d.prepare(
+    "SELECT id, kind, title, name, thumb, body, created_at FROM media WHERE conversation_id = ? ORDER BY created_at",
+  ).bind(params.id).all().then((r) => r.results || []).catch(() => []);
   return json({
+    media,
     conversation: {
       id: conv.id, title: conv.title, mode: conv.mode, updated_at: conv.updated_at, universe: conv.universe || "arabe",
       attached: conv.attached_body ? { title: conv.attached_title || "", body: conv.attached_body } : null,
@@ -68,6 +72,7 @@ export async function remove({ request, env, params }) {
   await d.batch([
     d.prepare("DELETE FROM audio WHERE id IN (SELECT audio_id FROM messages WHERE conversation_id = ? AND audio_id IS NOT NULL)").bind(params.id),
     d.prepare("DELETE FROM messages WHERE conversation_id = ?").bind(params.id),
+    d.prepare("DELETE FROM media WHERE conversation_id = ?").bind(params.id),
     d.prepare("DELETE FROM conversations WHERE id = ?").bind(params.id),
   ]);
   return json({ ok: true });

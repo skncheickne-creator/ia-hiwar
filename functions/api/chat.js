@@ -170,6 +170,14 @@ async function save(env, who, body, question, answer) {
     await d.prepare("UPDATE conversations SET attached_title = ?, attached_body = ? WHERE id = ?")
       .bind(String(att.title || "").slice(0, 120), att.body.slice(0, 20000), id).run();
   }
+  // Photo ou fichier envoyé avec ce message : gardé pour l'« espace médias » de la discussion.
+  const m = body.media && typeof body.media === "object" ? body.media : null;
+  if (m) {
+    const thumb = typeof m.thumb === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(m.thumb) && m.thumb.length < 400000 ? m.thumb : null;
+    await d.prepare("INSERT INTO media (id, conversation_id, kind, title, name, thumb, body, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+      .bind(crypto.randomUUID(), id, m.kind === "photo" ? "photo" : "file", String(m.title || "").slice(0, 120), String(m.name || "").slice(0, 120), thumb, att ? att.body.slice(0, 20000) : String(m.body || "").slice(0, 20000), t)
+      .run().catch((e) => console.log("Média non enregistré", e && e.message));
+  }
   const [u, a] = await d.batch([
     d.prepare("INSERT INTO messages (conversation_id, role, content, created_at) VALUES (?, 'user', ?, ?) RETURNING id").bind(id, question, t),
     d.prepare("INSERT INTO messages (conversation_id, role, content, created_at) VALUES (?, 'assistant', ?, ?) RETURNING id").bind(id, answer, t),
