@@ -668,6 +668,9 @@ function chatHead(){ $("chatTitle").textContent = teacherOf().n; $("chatSub").te
 const SPEEDS=[{v:0.9,l:"Lente"},{v:1,l:"Normale"},{v:1.15,l:"Rapide"},{v:1.3,l:"Très rapide"}];
 let voice = VOICES.some(x=>x.id===store.get("hiwar-voice")) ? store.get("hiwar-voice") : "cedar";
 let speed = SPEEDS.some(x=>String(x.v)===store.get("hiwar-speed")) ? Number(store.get("hiwar-speed")) : 1.15;
+// La vitesse est demandée à la voix elle-même (rythme), pour garder une voix naturelle sur tous les téléphones.
+const PACE = {0.9:"lent", 1:"normal", 1.15:"rapide", 1.3:"tres-rapide"};
+const pace = ()=> PACE[speed] || "normal";
 const teacherGender = ()=> teacherOf().g;
 function renderSettings(){
   for(const vb of [$("voices"),$("teacherGrid")]){ vb.replaceChildren();
@@ -678,7 +681,7 @@ function renderSettings(){
   document.querySelectorAll("#msgs .row.ai .av").forEach(a=>a.innerHTML=faceSvg(teacherOf()));
   const sb=$("speeds"); sb.replaceChildren();
   for(const x of SPEEDS){ const b=el("button",null,x.l); b.type="button"; b.setAttribute("aria-pressed",String(x.v===speed));
-    b.onclick=()=>{ speed=x.v; store.set("hiwar-speed",String(speed)); player.playbackRate=speed; renderSettings(); }; sb.append(b); }
+    b.onclick=()=>{ speed=x.v; store.set("hiwar-speed",String(speed)); renderSettings(); }; sb.append(b); }
 }
 // Un seul panneau ouvert à la fois (voix, discussions, espace professeur).
 const PANELS={settings:"openSettings",history:"openHistory",teacher:"openTeacher"};
@@ -855,8 +858,8 @@ $("voiceStop").onclick=()=>{ voicePaused=false; player.pause(); try{ player.curr
 function play(url, slow){
   realAudio=true; voicePaused=false;
   player.src=url; try{ player.preservesPitch = true; }catch{}
-  // Web Audio ne garde pas la hauteur de la voix quand on ralentit : on ralentit un peu moins.
-  player.defaultPlaybackRate = player.playbackRate = slow ? (useWebAudio ? 0.85 : 0.75) : speed;
+  // Le rythme est déjà dans la voix ; « slow » ne sert plus que de secours (la hauteur de voix baisse un peu).
+  player.defaultPlaybackRate = player.playbackRate = slow ? 0.85 : 1;
   return player.play();
 }
 
@@ -986,13 +989,17 @@ async function speakReply(m, text, messageId){
   setStatus("Le professeur parle…");
   const tools=m.querySelector(".tools") || m.appendChild(el("div","tools"));
   try{
-    const r = await api("/api/speak",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({text,voice})});
+    const r = await api("/api/speak",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({text,voice,pace:pace()})});
     if(r.status===204) return true; // pas d'arabe à lire
     if(!r.ok){ const d=await r.json().catch(()=>({})); throw new Error(d.error||"Voix indisponible."); }
     const voiceBlob = await r.blob(); const url = URL.createObjectURL(voiceBlob);
     uploadAudio(messageId, voiceBlob);
     const again=el("button","mini","Réécouter"); again.type="button"; again.onclick=()=>{unlockAudio(); stopRec(false); play(url,false)};
-    const slow=el("button","mini","Plus lentement"); slow.type="button"; slow.onclick=()=>{unlockAudio(); stopRec(false); play(url,true)};
+    // « Plus lentement » : la voix redit la réponse lentement et distinctement (voix naturelle), gardée pour la suite.
+    let slowUrl=null;
+    const slow=el("button","mini","Plus lentement"); slow.type="button"; slow.onclick=async()=>{ unlockAudio(); stopRec(false); slow.disabled=true;
+      try{ if(!slowUrl){ const r2=await api("/api/speak",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({text,voice,pace:"tres-lent"})}); if(r2.status!==200) throw new Error("voix"); slowUrl=URL.createObjectURL(await r2.blob()); } await play(slowUrl,false); }
+      catch(err){ if(err.message!=="401") play(url,true); } finally{ slow.disabled=false; } };
     tools.append(again,slow);
     const ok = await playToEnd(url);
     if(!ok && player.paused && !recorder && !voicePaused && $("playctl").hidden){ soundCut = useWebAudio && !!actx && actx.state!=="running"; setStatus(soundCut ? SOUND_CUT : "Touche « Réécouter » pour entendre le professeur."); }
@@ -1339,7 +1346,7 @@ function renderMessages(container, messages, viewer, media=[]){
         if(stored) return fetchAudio(stored);
         if(local) return local;
         // Pas encore d'audio gardé : on refabrique la voix, et on la garde pour la prochaine fois.
-        const r=await api("/api/speak",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({text:m.content,voice})});
+        const r=await api("/api/speak",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({text:m.content,voice,pace:pace()})});
         if(r.status!==200) throw new Error("Voix indisponible.");
         const b=await r.blob(); const url=URL.createObjectURL(b);
         if(!viewer) uploadAudio(m.id, b);
@@ -1464,7 +1471,7 @@ $("sample").onclick=async()=>{
   unlockAudio(); const btn=$("sample"); btn.disabled=true; $("sampleMsg").textContent="Préparation…";
   const g=teacherGender();
   const text = g==="f" ? "السَّلَامُ عَلَيْكُمْ، أَنَا مُعَلِّمَتُكَ. كَيْفَ حَالُكَ ٱلْيَوْمَ؟" : "السَّلَامُ عَلَيْكُمْ، أَنَا مُعَلِّمُكَ. كَيْفَ حَالُكَ ٱلْيَوْمَ؟";
-  try{ const r=await api("/api/speak",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({text,voice})});
+  try{ const r=await api("/api/speak",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({text,voice,pace:pace()})});
     if(!r.ok){ const d=await r.json().catch(()=>({})); throw new Error(d.error||"Voix indisponible."); }
     await play(URL.createObjectURL(await r.blob()),false); $("sampleMsg").textContent="";
   }catch(err){ if(err.message!=="401") $("sampleMsg").textContent=err.message; }

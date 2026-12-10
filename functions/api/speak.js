@@ -7,7 +7,34 @@ const VOICES = ["cedar", "marin", "ash", "onyx", "verse", "coral", "sage", "shim
 const STYLE =
   "Tu es un professeur d'arabe chaleureux qui discute avec un élève, comme une vraie personne et non comme un robot. " +
   "Parle avec un débit naturel de conversation, ni lent ni pressé, avec une intonation vivante, des pauses naturelles et un ton souriant et encourageant. " +
-  "Lis l'arabe en arabe classique (fuṣḥā) en prononçant toutes les voyelles et toutes les lettres correctement.";
+  "Lis l'arabe en arabe classique (fuṣḥā) en prononçant toutes les voyelles et toutes les lettres correctement. " +
+  "Tout le texte est en arabe : prononce-le uniquement en arabe, avec un accent arabe, jamais avec une prononciation française. " +
+  "Les noms de lettres (كَافٌ، تَاءٌ، بَاءٌ…) se disent en arabe.";
+
+// Rythme choisi par l'élève (réglage « Vitesse de parole ») : la voix parle elle-même plus vite ou plus
+// lentement, ce qui garde une voix naturelle (accélérer le son la rendrait aiguë).
+const PACE = {
+  "tres-lent": "Rythme : lent et très distinct, en articulant chaque mot avec de petites pauses, pour un élève débutant.",
+  lent: "Rythme : un peu plus lent qu'une conversation normale, bien articulé.",
+  normal: "",
+  rapide: "Rythme : vif et fluide, un peu plus rapide qu'une conversation normale.",
+  "tres-rapide": "Rythme : rapide, comme un locuteur natif qui parle vite, tout en restant clair.",
+};
+
+// Lettres isolées (ex. la racine « ك - ت - ب ») : on écrit le nom arabe de chaque lettre,
+// sinon la voix les épelle parfois à la française.
+const LETTER_NAMES = {
+  "ا": "أَلِفٌ", "ى": "أَلِفٌ", "ء": "هَمْزَةٌ", "أ": "هَمْزَةٌ", "إ": "هَمْزَةٌ", "ؤ": "هَمْزَةٌ", "ئ": "هَمْزَةٌ", "آ": "هَمْزَةٌ",
+  "ب": "بَاءٌ", "ت": "تَاءٌ", "ة": "تَاءٌ", "ث": "ثَاءٌ", "ج": "جِيمٌ", "ح": "حَاءٌ", "خ": "خَاءٌ", "د": "دَالٌ", "ذ": "ذَالٌ",
+  "ر": "رَاءٌ", "ز": "زَايٌ", "س": "سِينٌ", "ش": "شِينٌ", "ص": "صَادٌ", "ض": "ضَادٌ", "ط": "طَاءٌ", "ظ": "ظَاءٌ",
+  "ع": "عَيْنٌ", "غ": "غَيْنٌ", "ف": "فَاءٌ", "ق": "قَافٌ", "ك": "كَافٌ", "ل": "لَامٌ", "م": "مِيمٌ", "ن": "نُونٌ",
+  "ه": "هَاءٌ", "و": "وَاوٌ", "ي": "يَاءٌ",
+};
+const LT = "[\u0621-\u063A\u0641-\u064A]", HR = "[\u064B-\u0652\u0670]*";
+const ISOLATED = new RegExp(`(?<![\u0621-\u063A\u0641-\u064A\u064B-\u0652\u0670])${LT}${HR}(?:(?:\\s*[-–—ـ،,/.]\\s*|\\s+)${LT}${HR}){1,5}(?![\u0621-\u063A\u0641-\u064A\u064B-\u0652\u0670])`, "g");
+export function spellLetters(t) {
+  return t.replace(ISOLATED, (m) => (m.match(/[\u0621-\u063A\u0641-\u064A]/g) || []).map((c) => LETTER_NAMES[c] || c).join("، "));
+}
 
 // Ne garde que l'arabe : l'aide en français reste affichée à l'écran mais n'est pas lue.
 const AR = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
@@ -129,10 +156,10 @@ export async function onRequestPost({ request, env }) {
     fetch((env.OPENAI_BASE || "https://api.openai.com") + "/v1/audio/speech", {
       method: "POST",
       headers: { authorization: `Bearer ${env.OPENAI_API_KEY}`, "content-type": "application/json" },
-      body: JSON.stringify({ model: env.TTS_MODEL || "gpt-4o-mini-tts", voice, input, instructions: STYLE, response_format: "mp3" }),
+      body: JSON.stringify({ model: env.TTS_MODEL || "gpt-4o-mini-tts", voice, input, instructions: STYLE + (PACE[body.pace] ? " " + PACE[body.pace] : ""), response_format: "mp3" }),
     });
 
-  const pieces = chunks(noRepeat(text)).slice(0, 6);
+  const pieces = chunks(noRepeat(spellLetters(text))).slice(0, 6);
   const results = await Promise.all(pieces.map(speakOne));
   const bad = results.find((r) => !r.ok);
   if (bad) {
