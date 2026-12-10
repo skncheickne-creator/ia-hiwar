@@ -675,9 +675,6 @@ function chatHead(){ $("chatTitle").textContent = teacherOf().n; $("chatSub").te
 const SPEEDS=[{v:0.9,l:"Lente"},{v:1,l:"Normale"},{v:1.15,l:"Rapide"},{v:1.3,l:"Très rapide"}];
 let voice = VOICES.some(x=>x.id===store.get("hiwar-voice")) ? store.get("hiwar-voice") : "cedar";
 let speed = SPEEDS.some(x=>String(x.v)===store.get("hiwar-speed")) ? Number(store.get("hiwar-speed")) : 1.15;
-// La vitesse est demandée à la voix elle-même (rythme), pour garder une voix naturelle sur tous les téléphones.
-const PACE = {0.9:"lent", 1:"normal", 1.15:"rapide", 1.3:"tres-rapide"};
-const pace = ()=> PACE[speed] || "normal";
 const teacherGender = ()=> teacherOf().g;
 function renderSettings(){
   for(const vb of [$("voices"),$("teacherGrid")]){ vb.replaceChildren();
@@ -688,7 +685,7 @@ function renderSettings(){
   document.querySelectorAll("#msgs .row.ai .av").forEach(a=>a.innerHTML=faceSvg(teacherOf()));
   const sb=$("speeds"); sb.replaceChildren();
   for(const x of SPEEDS){ const b=el("button",null,x.l); b.type="button"; b.setAttribute("aria-pressed",String(x.v===speed));
-    b.onclick=()=>{ speed=x.v; store.set("hiwar-speed",String(speed)); renderSettings(); }; sb.append(b); }
+    b.onclick=()=>{ speed=x.v; store.set("hiwar-speed",String(speed)); if(!player.paused && realAudio) player.playbackRate=speed; renderSettings(); }; sb.append(b); }
 }
 // Un seul panneau ouvert à la fois (voix, discussions, espace professeur).
 const PANELS={settings:"openSettings",history:"openHistory",teacher:"openTeacher"};
@@ -712,20 +709,52 @@ let handsFree = store.get("hiwar-hf") !== "0";
 // Sur iPhone, la voix du professeur passe par Web Audio au lieu d'un lecteur <audio> :
 // le lecteur <audio> coupe le micro, et l'iPhone (surtout l'appli sur l'écran d'accueil)
 // redemande alors l'autorisation. Web Audio laisse le micro ouvert.
+// Change la vitesse d'une voix sans la rendre aiguë ou grave (méthode WSOLA : on recolle de petits
+// morceaux du son, choisis pour s'enchaîner sans à-coup). Utilisé sur iPhone, où le son passe par Web Audio.
+function stretchBuffer(buf, rate){
+  const sr=buf.sampleRate, N=Math.round(sr*0.032)&~1, Hs=N>>1, Ha=Hs*rate, tol=Math.round(sr*0.012);
+  const step=Math.max(1,Math.round(sr/6000)), dstep=Math.max(1,step>>1);
+  const inp=buf.getChannelData(0), len=inp.length;
+  const frames=Math.max(1,Math.floor((len-N-tol)/Ha));
+  const outLen=frames*Hs+N, out=new Float32Array(outLen), win=new Float32Array(N);
+  for(let i=0;i<N;i++) win[i]=0.5-0.5*Math.cos(2*Math.PI*i/N);
+  let prev=0;
+  for(let k=0;k<frames;k++){
+    const ideal=Math.round(k*Ha); let best=ideal;
+    if(k>0){
+      const nat=prev+Hs; let bestC=-Infinity;
+      for(let d=-tol; d<=tol; d+=dstep){
+        const a=ideal+d; if(a<0||a+N>len) continue;
+        let c=0; for(let i=0;i<N;i+=step) c+=inp[a+i]*inp[nat+i];
+        if(c>bestC){ bestC=c; best=a; }
+      }
+    }
+    if(best+N>len) best=len-N;
+    const o=k*Hs; for(let i=0;i<N;i++) out[o+i]+=inp[best+i]*win[i];
+    prev=best;
+  }
+  const res=actx.createBuffer(buf.numberOfChannels, outLen, sr);
+  for(let c=0;c<buf.numberOfChannels;c++) res.copyToChannel(out,c);
+  return res;
+}
 class WebAudioPlayer extends EventTarget {
-  constructor(){ super(); this._url=""; this._buf=null; this._node=null; this._offset=0; this._start=0; this._req=0;
-    this.paused=true; this.ended=false; this.playbackRate=1; this.defaultPlaybackRate=1; this.preservesPitch=true;
+  constructor(){ super(); this._url=""; this._buf=null; this._node=null; this._offset=0; this._start=0; this._req=0; this._rate=1; this._st=null;
+    this.paused=true; this.ended=false; this.defaultPlaybackRate=1; this.preservesPitch=true;
     this.onended=null; this.onpause=null; this.onerror=null; }
   get src(){ return this._url; }
   set src(u){ this._stopNode(); this._req++; this._url=u; this._buf=null; this._offset=0; this.ended=false; this.paused=true; }
-  get currentTime(){ return this.paused||!actx ? this._offset : this._offset + (actx.currentTime - this._start)*this.playbackRate; }
+  // Vitesse : changeable pendant la lecture ; la voix garde sa hauteur (son recollé, joué à vitesse normale).
+  get playbackRate(){ return this._rate; }
+  set playbackRate(r){ r=Number(r)||1; if(r===this._rate) return; const on=!this.paused; if(on){ this._offset=this.currentTime; this._stopNode(); } this._rate=r; if(on) this._begin(); }
+  _sound(){ if(this._rate===1) return this._buf; if(!this._st || this._st.rate!==this._rate || this._st.src!==this._buf) this._st={rate:this._rate, src:this._buf, buf:stretchBuffer(this._buf,this._rate)}; return this._st.buf; }
+  get currentTime(){ return this.paused||!actx ? this._offset : this._offset + (actx.currentTime - this._start)*this._rate; }
   set currentTime(t){ const on=!this.paused; if(on) this._stopNode(); this._offset=Math.max(0,t||0); if(on) this._begin(); }
   _emit(t){ const h=this["on"+t]; if(h){ try{ h(); }catch{} } this.dispatchEvent(new Event(t)); }
   _stopNode(){ const n=this._node; this._node=null; if(n){ n.onended=null; try{ n.stop(); }catch{} } }
   _begin(){
-    const n=actx.createBufferSource(); n.buffer=this._buf; n.playbackRate.value=this.playbackRate; n.connect(actx.destination);
+    const n=actx.createBufferSource(); n.buffer=this._sound(); n.connect(actx.destination);
     n.onended=()=>{ if(this._node!==n) return; this._node=null; this.paused=true; this.ended=true; this._offset=0; this._emit("ended"); };
-    this._start=actx.currentTime; n.start(0, Math.min(this._offset, this._buf.duration)); this._node=n;
+    this._start=actx.currentTime; n.start(0, Math.min(this._offset/this._rate, n.buffer.duration)); this._node=n;
   }
   async play(){
     ensureCtx(); if(!actx) throw new Error("audio");
@@ -865,8 +894,8 @@ $("voiceStop").onclick=()=>{ voicePaused=false; player.pause(); try{ player.curr
 function play(url, slow){
   realAudio=true; voicePaused=false;
   player.src=url; try{ player.preservesPitch = true; }catch{}
-  // Le rythme est déjà dans la voix ; « slow » ne sert plus que de secours (la hauteur de voix baisse un peu).
-  player.defaultPlaybackRate = player.playbackRate = slow ? 0.85 : 1;
+  // Vitesse choisie, sans changer la hauteur de la voix (lecteur classique : preservesPitch ; iPhone : son recollé).
+  player.defaultPlaybackRate = player.playbackRate = slow ? 0.75 : speed;
   return player.play();
 }
 
@@ -996,17 +1025,13 @@ async function speakReply(m, text, messageId){
   setStatus("Le professeur parle…");
   const tools=m.querySelector(".tools") || m.appendChild(el("div","tools"));
   try{
-    const r = await api("/api/speak",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({text,voice,pace:pace()})});
+    const r = await api("/api/speak",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({text,voice})});
     if(r.status===204) return true; // pas d'arabe à lire
     if(!r.ok){ const d=await r.json().catch(()=>({})); throw new Error(d.error||"Voix indisponible."); }
     const voiceBlob = await r.blob(); const url = URL.createObjectURL(voiceBlob);
     uploadAudio(messageId, voiceBlob);
     const again=el("button","mini","Réécouter"); again.type="button"; again.onclick=()=>{unlockAudio(); stopRec(false); play(url,false)};
-    // « Plus lentement » : la voix redit la réponse lentement et distinctement (voix naturelle), gardée pour la suite.
-    let slowUrl=null;
-    const slow=el("button","mini","Plus lentement"); slow.type="button"; slow.onclick=async()=>{ unlockAudio(); stopRec(false); slow.disabled=true;
-      try{ if(!slowUrl){ const r2=await api("/api/speak",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({text,voice,pace:"tres-lent"})}); if(r2.status!==200) throw new Error("voix"); slowUrl=URL.createObjectURL(await r2.blob()); } await play(slowUrl,false); }
-      catch(err){ if(err.message!=="401") play(url,true); } finally{ slow.disabled=false; } };
+    const slow=el("button","mini","Plus lentement"); slow.type="button"; slow.onclick=()=>{unlockAudio(); stopRec(false); play(url,true)};
     tools.append(again,slow);
     const ok = await playToEnd(url);
     if(!ok && player.paused && !recorder && !voicePaused && $("playctl").hidden){ soundCut = useWebAudio && !!actx && actx.state!=="running"; setStatus(soundCut ? SOUND_CUT : "Touche « Réécouter » pour entendre le professeur."); }
@@ -1353,7 +1378,7 @@ function renderMessages(container, messages, viewer, media=[]){
         if(stored) return fetchAudio(stored);
         if(local) return local;
         // Pas encore d'audio gardé : on refabrique la voix, et on la garde pour la prochaine fois.
-        const r=await api("/api/speak",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({text:m.content,voice,pace:pace()})});
+        const r=await api("/api/speak",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({text:m.content,voice})});
         if(r.status!==200) throw new Error("Voix indisponible.");
         const b=await r.blob(); const url=URL.createObjectURL(b);
         if(!viewer) uploadAudio(m.id, b);
@@ -1478,7 +1503,7 @@ $("sample").onclick=async()=>{
   unlockAudio(); const btn=$("sample"); btn.disabled=true; $("sampleMsg").textContent="Préparation…";
   const g=teacherGender();
   const text = g==="f" ? "السَّلَامُ عَلَيْكُمْ، أَنَا مُعَلِّمَتُكَ. كَيْفَ حَالُكَ ٱلْيَوْمَ؟" : "السَّلَامُ عَلَيْكُمْ، أَنَا مُعَلِّمُكَ. كَيْفَ حَالُكَ ٱلْيَوْمَ؟";
-  try{ const r=await api("/api/speak",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({text,voice,pace:pace()})});
+  try{ const r=await api("/api/speak",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({text,voice})});
     if(!r.ok){ const d=await r.json().catch(()=>({})); throw new Error(d.error||"Voix indisponible."); }
     await play(URL.createObjectURL(await r.blob()),false); $("sampleMsg").textContent="";
   }catch(err){ if(err.message!=="401") $("sampleMsg").textContent=err.message; }
