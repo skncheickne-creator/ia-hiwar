@@ -349,6 +349,13 @@ body.voice-paused .orb i{animation-play-state:paused}
 .mview .big{width:100%;border-radius:12px}
 .mview .s{font-size:13px;color:var(--muted)}
 .mview .txt{font-family:var(--ar);font-size:18px;line-height:2;white-space:pre-wrap;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+/* Espace professeur : des encadrés bien séparés. */
+#tStudents,#tStudent,#tTexts{display:flex;flex-direction:column;gap:16px}
+.pickrow{display:flex;gap:8px;flex-wrap:wrap}
+.pickrow button{flex:1 1 140px}
+#textList li,#studentConvs li:not(.item){background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px}
+#textList li:first-child,#studentConvs li:not(.item):first-child{margin-top:0}
+#tStudents .codebox{margin:0}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -410,7 +417,7 @@ body.voice-paused .orb i{animation-play-state:paused}
 
     <div id="tTexts" hidden>
       <p class="notice">Les textes ajoutés ici sont connus du professeur pour tous les élèves, en plus de ceux de GitHub.</p>
-      <div class="pick">
+      <div class="pickrow">
         <button class="primary" type="button" data-pick="photo" data-target="teacher">Prendre une photo</button>
         <button class="side" type="button" data-pick="file" data-target="teacher">Choisir un fichier</button>
       </div>
