@@ -26,7 +26,9 @@
 
 سَارَ جَيْشُ أَبْرَهَةَ نَحْوَ مَكَّةَ.
 
-أَخَذَ الْجَيْشُ إِبِلَ عَبْدِ الْمُطَّلِبِ.
+لَمَّا وَصَلَ الْجَيْشُ قُرْبَ مَكَّةَ، أَخَذَ إِبِلَ أَهْلِ مَكَّةَ غَنِيمَةً.
+
+وَأَخَذَ الْجَيْشُ مِئَتَيْ بَعِيرٍ لِعَبْدِ الْمُطَّلِبِ، بِغَيْرِ إِذْنِهِ.
 
 عَبْدُ الْمُطَّلِبِ جَدُّ النَّبِيِّ ﷺ.
 
@@ -80,7 +82,9 @@ Abraha voulait détruire la Ka'ba.
 
 L'armée d'Abraha marcha vers la Mecque.
 
-L'armée prit les chameaux de 'Abd al-Muttalib.
+Quand l'armée arriva près de La Mecque, elle s'empara des chameaux des Mecquois comme butin.
+
+L'armée prit ainsi deux cents chameaux à 'Abd al-Muttalib, sans sa permission.
 
 'Abd al-Muttalib était le grand-père du Prophète ﷺ.
 
