@@ -148,7 +148,27 @@ async function knowledge(env) {
 }
 
 // Enregistre l'échange dans la discussion de l'élève (la crée si besoin). Renvoie l'identifiant de la discussion.
-async function save(env, who, body, question, answer) {
+// Les fautes corrigées arrivent en fin de réponse, une par ligne :
+// @@ERREUR: ce que l'élève a dit || la forme correcte || la raison en arabe || la raison en français
+// Elles sont retirées du texte (ni affichées ni lues) et rangées dans le carnet d'erreurs.
+const clip = (x, n) => String(x || "").replace(/^[«"“\s]+|[»"”\s.،]+$/g, "").slice(0, n);
+export function takeErrors(text) {
+  const found = [];
+  text = text.replace(/^[ \t]*@@\s*ERREUR\s*:?(.*)$/gim, (m, rest) => {
+    const [wrong, right, reason, reasonFr] = rest.split("||");
+    if (clip(wrong, 200) && clip(right, 200)) found.push({ wrong: clip(wrong, 200), right: clip(right, 200), reason: clip(reason, 300), reason_fr: clip(reasonFr, 300) });
+    return "";
+  }).replace(/\n{3,}/g, "\n\n").trim();
+  if (!found.length) {
+    // Secours : la correction suit le modèle « لَا نَقُولُ … بَلْ نَقُولُ … لِأَنَّ … ».
+    const re = /لَ?ا\s*نَ?قُ?و?لُ?\s*:?\s*«?([^»،\n]{1,120}?)»?\s*[،,]?\s*بَ?لْ?\s*نَ?قُ?و?لُ?\s*:?\s*«?([^»،.\n]{1,120}?)»?\s*(?:[،,]\s*(لِ?أَ?نَّ?[^.\n]{1,200}))?[.\n]/g;
+    let m;
+    while ((m = re.exec(text)) && found.length < 2) found.push({ wrong: clip(m[1], 200), right: clip(m[2], 200), reason: clip(m[3], 300), reason_fr: "" });
+  }
+  return { text, errors: found.slice(0, 2) };
+}
+
+async function save(env, who, body, question, answer, errs = []) {
   if (who.role !== "student" && who.role !== "teacher") return {};
   const owner = who.role === "teacher" ? "teacher" : who.id;
   const d = await safeDb(env);
@@ -182,6 +202,8 @@ async function save(env, who, body, question, answer) {
     d.prepare("INSERT INTO messages (conversation_id, role, content, created_at) VALUES (?, 'user', ?, ?) RETURNING id").bind(id, question, t),
     d.prepare("INSERT INTO messages (conversation_id, role, content, created_at) VALUES (?, 'assistant', ?, ?) RETURNING id").bind(id, answer, t),
     d.prepare("UPDATE conversations SET updated_at = ? WHERE id = ?").bind(t, id),
+    ...errs.map((e) => d.prepare("INSERT INTO errors (id, owner, conversation_id, universe, voice, wrong, right_form, reason, reason_fr, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+      .bind(crypto.randomUUID(), owner, id, body.universe === "coran" ? "coran" : "arabe", typeof body.voice === "string" ? body.voice.slice(0, 20) : null, e.wrong, e.right, e.reason, e.reason_fr, t)),
   ]);
   return {
     conversationId: id,
@@ -274,6 +296,8 @@ export async function onRequestPost({ request, env }) {
   }
 
   let text = (data.content || []).filter((b) => b.type === "text").map((b) => b.text).join("").trim();
+  const taken = takeErrors(text);
+  text = taken.text;
   if (text) text = await fixTranslation(env, model, text, data.stop_reason === "max_tokens");
   if (!text) {
     console.log("Réponse vide de Claude", data.stop_reason, JSON.stringify(data.usage));
@@ -281,9 +305,9 @@ export async function onRequestPost({ request, env }) {
   }
   let saved = {};
   try {
-    saved = await save(env, who, body, messages[messages.length - 1].content, text);
+    saved = await save(env, who, body, messages[messages.length - 1].content, text, taken.errors);
   } catch (err) {
     console.log("Discussion non enregistrée", err && err.message);
   }
-  return json({ text, ...saved });
+  return json({ text, errors: taken.errors, ...saved });
 }
