@@ -1,0 +1,169 @@
+// Appel en temps réel (univers « Parler arabe ») : le professeur répond à la voix, du tac au tac.
+// Le serveur donne au téléphone une clé d'appel de courte durée (la vraie clé OpenAI ne quitte jamais le serveur),
+// compte les minutes d'appel (limite par jour), puis traduit et enregistre chaque échange à l'écrit.
+import { identify, json } from "../../lib/auth.js";
+import { safeDb, now, sha256 } from "../../lib/db.js";
+import { RULES, MODES, CORRECTION } from "../../lib/rules.js";
+import { missionPrompt, MISSIONS } from "../../lib/missions.js";
+import { NAMES, callClaude, knowledge, save } from "./chat.js";
+
+const VOICES = ["cedar", "marin", "ash", "onyx", "verse", "coral", "sage", "shimmer"];
+
+// Clé du compteur de minutes : un par personne (ou par appareil en visite) et par jour.
+async function usageKey(request, who) {
+  const day = new Date().toISOString().slice(0, 10);
+  if (who.role === "student") return { key: day + ":" + who.id, guest: false };
+  if (who.role === "teacher") return { key: day + ":teacher", guest: false };
+  const ip = request.headers.get("cf-connecting-ip") || "local";
+  return { key: day + ":v:" + (await sha256(ip)).slice(0, 16), guest: true };
+}
+function limitSeconds(env, guest) {
+  const v = guest ? env.VISIT_CALL_MINUTES : env.CALL_MINUTES;
+  const n = v === undefined || v === "" ? (guest ? 3 : 20) : Number(v);
+  return Math.max(0, n) * 60;
+}
+async function used(d, key) {
+  const r = await d.prepare("SELECT seconds FROM call_usage WHERE key = ?").bind(key).first().catch(() => null);
+  return r ? r.seconds : 0;
+}
+
+const LIVE = `MODE APPEL EN DIRECT (très important, prioritaire sur les règles de format écrit ci-dessus) :
+- Tu parles à voix haute avec l'élève, comme au téléphone. Parle UNIQUEMENT en arabe simple, clair et entièrement vocalisé (fuṣḥā), à un rythme naturel.
+- Réponses COURTES : une à trois phrases, puis laisse parler l'élève. Une seule question à la fois.
+- Ne dis JAMAIS de traduction française : elle s'affichera à l'écrit après l'appel. Seulement si l'élève est vraiment bloqué, tu peux dire un ou deux mots en français.
+- Pas de ligne « @@ », pas de liste, pas de titre : tout ce que tu écris est prononcé.
+- Corrections : deux fautes au plus par tour, sur le modèle « لَا نَقُولُ … بَلْ نَقُولُ … » avec une raison très courte, puis dis que c'est rangé dans son carnet d'erreurs (en variant la formule), puis continue la conversation.
+- Commence l'appel par une courte salutation et une question simple pour lancer la conversation.`;
+
+const LIVE_MISSION = `Fin de mission pendant l'appel : annonce les quatre notes à voix haute, en arabe (exemple : « ٱلْمُهِمَّةُ: أَرْبَعَةٌ مِنْ خَمْسَةٍ، ٱلنَّحْوُ: ثَلَاثَةٌ مِنْ خَمْسَةٍ، ٱلتَّصْرِيفُ: أَرْبَعَةٌ مِنْ خَمْسَةٍ، ٱلطَّلَاقَةُ: خَمْسَةٌ مِنْ خَمْسَةٍ؛ ٱلْمَجْمُوعُ سِتَّةَ عَشَرَ مِنْ عِشْرِينَ »), la mention, puis un conseil. N'écris pas la ligne @@MISSION_NOTE.`;
+
+export async function session({ request, env }) {
+  const who = await identify(request, env);
+  if (who instanceof Response) return who;
+  if (!env.OPENAI_API_KEY) return json({ error: "La clé OPENAI_API_KEY n'est pas configurée dans Cloudflare." }, 500);
+  const body = await request.json().catch(() => ({}));
+  const d = await safeDb(env);
+  const { key, guest } = await usageKey(request, who);
+  const limit = limitSeconds(env, guest);
+  const spent = d ? await used(d, key) : 0;
+  if (!limit) return json({ error: "L'appel en direct n'est pas disponible pour le moment." }, 403);
+  if (spent >= limit) {
+    return json({ error: `Tu as utilisé tes ${Math.round(limit / 60)} minutes d'appel d'aujourd'hui. Continue la discussion en mode normal, ou reviens demain !`, limit: true }, 429);
+  }
+  const voice = VOICES.includes(body.voice) ? body.voice : "cedar";
+  const mission = /^mission-(\d{1,2})$/.test(String(body.mode || "")) ? Number(String(body.mode).slice(8)) : 0;
+  const recent = Array.isArray(body.recent) ? body.recent.slice(-8).map((t) => `${t.role === "user" ? "Élève" : "Professeur"} : ${String(t.content || "").slice(0, 400)}`).join("\n") : "";
+  const instructions = [
+    RULES, CORRECTION, await knowledge(env),
+    MODES[body.mode] || "",
+    mission ? missionPrompt(mission).replace(/- Puis écris tout à la fin[\s\S]*$/, "") + "\n" + LIVE_MISSION : "",
+    body.teacher === "f" ? "Tu es une professeure (femme) : quand tu parles de toi en arabe, utilise le féminin." : "",
+    NAMES[voice] ? `Tu t'appelles ${NAMES[voice]}.` : "",
+    recent ? "Début de la discussion avant l'appel (pour le contexte) :\n" + recent : "",
+    LIVE,
+  ].filter(Boolean).join("\n\n");
+
+  const res = await fetch((env.OPENAI_BASE || "https://api.openai.com") + "/v1/realtime/client_secrets", {
+    method: "POST",
+    headers: { authorization: `Bearer ${env.OPENAI_API_KEY}`, "content-type": "application/json" },
+    body: JSON.stringify({
+      expires_after: { anchor: "created_at", seconds: 120 },
+      session: {
+        type: "realtime",
+        model: env.REALTIME_MODEL || "gpt-realtime-2.1-mini",
+        instructions,
+        audio: {
+          input: {
+            transcription: { model: env.REALTIME_TRANSCRIBE_MODEL || "gpt-4o-transcribe", language: "ar" },
+            turn_detection: { type: "semantic_vad", eagerness: "auto" },
+          },
+          output: { voice },
+        },
+      },
+    }),
+  });
+  if (!res.ok) {
+    console.log("Erreur appel en direct", res.status, await res.text());
+    return json({ error: "L'appel en direct n'est pas disponible pour le moment. Continue en mode normal." }, 502);
+  }
+  const s = await res.json();
+  return json({ key: s.value, model: env.REALTIME_MODEL || "gpt-realtime-2.1-mini", remaining: limit - spent, limit });
+}
+
+// Le téléphone signale les secondes d'appel écoulées (pendant l'appel et en raccrochant).
+export async function usage({ request, env }) {
+  const who = await identify(request, env);
+  if (who instanceof Response) return who;
+  const body = await request.json().catch(() => ({}));
+  const sec = Math.max(0, Math.min(600, Math.round(Number(body.seconds) || 0)));
+  const d = await safeDb(env);
+  if (!d || !sec) return json({ ok: true });
+  const { key, guest } = await usageKey(request, who);
+  await d.prepare("INSERT INTO call_usage (key, seconds) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET seconds = seconds + ?").bind(key, sec, sec).run();
+  const limit = limitSeconds(env, guest);
+  return json({ remaining: Math.max(0, limit - (await used(d, key))) });
+}
+
+// Un échange de l'appel : traduction française, fautes corrigées, note de mission, puis enregistrement.
+function parseJson(t) {
+  const a = t.indexOf("{"), b = t.lastIndexOf("}");
+  try { return JSON.parse(t.slice(a, b + 1)); } catch { return null; }
+}
+const clip = (x, n) => String(x || "").trim().slice(0, n);
+export async function turn({ request, env }) {
+  const who = await identify(request, env);
+  if (who instanceof Response) return who;
+  const body = await request.json().catch(() => ({}));
+  const question = clip(body.question, 2000) || "…";
+  const answer = clip(body.answer, 4000);
+  if (!answer) return json({ error: "Rien à enregistrer." }, 400);
+  const mission = /^mission-(\d{1,2})$/.test(String(body.mode || "")) ? Number(String(body.mode).slice(8)) : 0;
+  const model = env.CLAUDE_MODEL || "claude-haiku-5-5";
+  let info = null;
+  try {
+    const res = await callClaude(env, {
+      model,
+      max_tokens: 1500,
+      output_config: { effort: "low" },
+      ...(/haiku/.test(model) ? { thinking: { type: "disabled" } } : {}),
+      system:
+        "Tu reçois un échange oral d'un cours d'arabe : ce que l'élève a dit, puis la réponse orale du professeur (en arabe). " +
+        "Réponds UNIQUEMENT par un objet JSON, sans autre texte :\n" +
+        '{"fr": "traduction française fidèle et complète de la réponse du professeur, sans rien ajouter (jamais d\'anglais)", ' +
+        '"erreurs": [{"faux": "ce que l\'élève a dit de faux", "juste": "la forme correcte", "raison": "la raison en arabe simple", "raison_fr": "la raison en français"}], ' +
+        '"note": null}\n' +
+        "Dans « erreurs », mets seulement les fautes que le professeur a explicitement corrigées dans sa réponse (deux au plus), sinon une liste vide. " +
+        (mission ? 'Si le professeur annonce les notes de fin de mission, remplace null par {"mission": n, "grammaire": n, "conjugaison": n, "aisance": n} (chaque note sur 5).' : "Laisse « note » à null."),
+      messages: [{ role: "user", content: `Élève : ${question}\n\nProfesseur : ${answer}` }],
+    });
+    if (res.ok) {
+      const d = await res.json();
+      info = parseJson((d.content || []).filter((b) => b.type === "text").map((b) => b.text).join(""));
+    }
+  } catch (e) {
+    console.log("Traduction de l'appel impossible", e && e.message);
+  }
+  const fr = info && typeof info.fr === "string" ? info.fr.replace(/\s*\n+\s*/g, " ").trim() : "";
+  const text = answer + (fr ? "\n" + fr : "");
+  const errors = (info && Array.isArray(info.erreurs) ? info.erreurs : []).slice(0, 2)
+    .map((e) => ({ wrong: clip(e.faux, 200), right: clip(e.juste, 200), reason: clip(e.raison, 300), reason_fr: clip(e.raison_fr, 300) }))
+    .filter((e) => e.wrong && e.right);
+  let score = null;
+  if (mission && info && info.note && typeof info.note === "object") {
+    const n = (k) => Math.max(0, Math.min(5, Math.round(Number(info.note[k]) || 0)));
+    score = { mission: n("mission"), grammaire: n("grammaire"), conjugaison: n("conjugaison"), aisance: n("aisance") };
+    score.total = score.mission + score.grammaire + score.conjugaison + score.aisance;
+  }
+  let saved = {};
+  try {
+    saved = await save(env, who, { ...body, universe: "arabe" }, question, text, errors);
+    if (score && saved.conversationId) {
+      const d = await safeDb(env);
+      if (d) await d.prepare("INSERT INTO missions_done (id, owner, mission, conversation_id, created_at, score, detail) VALUES (?, ?, ?, ?, ?, ?, ?)")
+        .bind(crypto.randomUUID(), who.role === "teacher" ? "teacher" : who.id, mission, saved.conversationId, now(), score.total, JSON.stringify(score)).run();
+    }
+  } catch (e) {
+    console.log("Échange d'appel non enregistré", e && e.message);
+  }
+  return json({ text, errors, missionDone: score ? mission : 0, missionScore: score, ...saved });
+}

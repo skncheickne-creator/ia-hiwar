@@ -421,6 +421,24 @@ body.voice-paused .orb i{animation-play-state:paused}
 #addStudent #newName{flex:1 1 100%}
 .dur{flex:1 1 120px;width:auto}
 #addStudent .primary{flex:1 1 150px}
+/* Appel en direct : une boule et des ondes, rien d'autre. */
+.call{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;
+  padding:calc(18px + env(safe-area-inset-top,0px)) 20px calc(26px + env(safe-area-inset-bottom,0px));
+  background:radial-gradient(120% 80% at 50% 40%,#1E3561 0%,#122242 45%,#0A1426 100%);color:#F2E8D8}
+.call-top{width:100%;max-width:520px;display:flex;justify-content:space-between;font-size:14px;color:#D9D2C3;font-family:var(--title)}
+.call-top b{font-weight:600;color:#fff}
+.orbwrap{flex:1;display:grid;place-items:center;width:100%}
+#orb{width:min(86vw,420px);height:min(86vw,420px)}
+.call-status{margin:0;font-family:var(--title);font-size:18px;font-weight:600;text-align:center;min-height:26px}
+.call-hint{margin:0;max-width:340px;text-align:center;font-size:13px;color:#B9C3D6}
+.call-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.cbtn{border-radius:999px;padding:14px 22px;font-size:15px;font-weight:600;border:1px solid rgba(242,232,216,.35);background:rgba(242,232,216,.08);color:#F2E8D8}
+.cbtn[aria-pressed="true"]{background:#F2E8D8;color:#0A1426}
+.cbtn.end{background:#C0453A;border-color:#C0453A;color:#fff;min-width:160px}
+.callbtn{color:var(--gold);border-color:var(--gold)}
+.starter.callstart{border:1.5px solid var(--gold)}
+.starter.callstart .ar svg{width:18px;height:18px;vertical-align:-3px;margin-left:6px}
+body.incall{overflow:hidden}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -599,6 +617,7 @@ body.voice-paused .orb i{animation-play-state:paused}
       <details class="pick" id="pick">
         <summary><span class="pick-t"><b lang="ar" dir="rtl">اِضْغَطْ هُنَا لِتَخْتَارَ جُمْلَةً</b><small>Touche ici pour choisir une phrase</small></span><span class="chev" aria-hidden="true"></span></summary>
       <div class="starters" id="startArabe">
+        <button type="button" class="starter callstart" id="startCall"><span class="ar" lang="ar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg> اِتَّصِلْ بِٱلْأُسْتَاذِ</span><span class="fr">Appel en direct : parle avec le professeur du tac au tac</span></button>
         <button type="button" class="starter" data-mode="libre" data-say="أُرِيدُ أَنْ أَتَكَلَّمَ مَعَكَ بِٱلْعَرَبِيَّةِ."><span class="ar" lang="ar">أُرِيدُ أَنْ أَتَكَلَّمَ مَعَكَ بِٱلْعَرَبِيَّةِ</span><span class="fr">Je veux discuter en arabe avec toi</span></button>
         <button type="button" class="starter" data-say="اِسْأَلْنِي أَسْئِلَةً عَنْ نَصٍّ."><span class="ar" lang="ar">اِسْأَلْنِي أَسْئِلَةً عَنْ نَصٍّ</span><span class="fr">Pose-moi des questions sur un texte</span></button>
         <button type="button" class="starter" data-say="أُرِيدُ أَنْ أُرَاجِعَ كَلِمَاتِ ٱلنُّصُوصِ."><span class="ar" lang="ar">أُرِيدُ أَنْ أُرَاجِعَ كَلِمَاتِ ٱلنُّصُوصِ</span><span class="fr">Je veux réviser les mots des textes</span></button>
@@ -658,6 +677,7 @@ body.voice-paused .orb i{animation-play-state:paused}
           <textarea id="box" rows="1" dir="auto" lang="ar" placeholder="اُكْتُبْ أَوْ تَكَلَّمْ…" aria-label="Écrire un message"></textarea>
           <button type="button" class="langbtn" id="langBtn" aria-label="Langue dans laquelle tu parles : arabe">AR</button>
         </div>
+        <button class="round callbtn" id="callBtn" type="button" aria-label="Appel en direct avec le professeur" data-universe="arabe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></button>
         <button class="mic" id="mic" type="button" aria-label="Parler">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
         </button>
@@ -667,6 +687,16 @@ body.voice-paused .orb i{animation-play-state:paused}
       </form>
     </div>
   </main>
+</div>
+<div class="call" id="call" hidden role="dialog" aria-modal="true" aria-label="Appel en direct">
+  <div class="call-top"><span>Appel en direct</span><span><b id="callTimer">00:00</b> <span id="callLeft"></span></span></div>
+  <div class="orbwrap"><canvas id="orb" width="640" height="640" aria-hidden="true"></canvas></div>
+  <p class="call-status" id="callStatus" role="status" aria-live="polite">Connexion…</p>
+  <p class="call-hint">Parle quand tu veux, tu peux même couper la parole. Le texte de l'appel s'écrira ensuite dans la discussion.</p>
+  <div class="call-btns">
+    <button type="button" class="cbtn" id="callMute" aria-pressed="false">Couper mon micro</button>
+    <button type="button" class="cbtn end" id="callEnd">Raccrocher</button>
+  </div>
 </div>
 <div class="sheet-bg" id="sheetBg" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
@@ -1257,6 +1287,7 @@ function setUniverse(u, keepChat){
   $("uArabe").setAttribute("aria-selected",String(u==="arabe")); $("uCoran").setAttribute("aria-selected",String(u==="coran"));
   $("startArabe").hidden = u!=="arabe"; $("startCoran").hidden = u!=="coran";
   document.querySelectorAll('[data-universe="coran"]').forEach(b=>b.hidden = u!=="coran");
+  document.querySelectorAll('[data-universe="arabe"]').forEach(b=>b.hidden = u!=="arabe");
 }
 $("uArabe").onclick=()=>setUniverse("arabe"); $("uCoran").onclick=()=>setUniverse("coran");
 setUniverse(universe, true);
@@ -1444,6 +1475,140 @@ function missionSuccess(n, score){
   const other=el("button","side","Choisir une autre mission"); other.type="button"; other.onclick=openMissions; btns.append(other);
   c.append(btns); $("msgs").append(c); c.scrollIntoView({block:"nearest",behavior:"smooth"});
 }
+
+/* --- appel en direct (temps réel) --- */
+// Une boule au milieu avec des ondes qui bougent au rythme des voix ; le texte de l'appel s'écrit ensuite dans la discussion.
+const CALL = { pc:null, dc:null, audio:null, on:false, t0:0, reported:0, remaining:0, tick:null, raf:null,
+  slots:[], slotOf:{}, taken:0, respAt:{}, chain:Promise.resolve(), speaking:false, listening:false, remoteAn:null, localAn:null, level:0, phase:0, muted:false };
+const fmt = (s)=> String(Math.floor(s/60)).padStart(2,"0")+":"+String(Math.floor(s%60)).padStart(2,"0");
+function callStatus(t){ $("callStatus").textContent=t; }
+function analyserFor(stream){ try{ ensureCtx(); const src=actx.createMediaStreamSource(stream); const an=actx.createAnalyser(); an.fftSize=512; src.connect(an); return an; }catch{ return null; } }
+function levelOf(an){ if(!an) return 0; const d=new Uint8Array(an.fftSize); an.getByteTimeDomainData(d); let s=0; for(const v of d){ const x=(v-128)/128; s+=x*x; } return Math.min(1, Math.sqrt(s/d.length)*4); }
+function drawOrb(){
+  const cv=$("orb"), g=cv.getContext("2d"), W=cv.width, H=cv.height, cx=W/2, cy=H/2;
+  const remote=levelOf(CALL.remoteAn), local=CALL.muted?0:levelOf(CALL.localAn);
+  // Sans mesure du son (certains téléphones), on anime selon l'état annoncé par l'appel.
+  const target = Math.max(remote, local*0.8, CALL.speaking?0.35+0.15*Math.sin(CALL.phase*7):0, CALL.listening?0.2:0);
+  CALL.level += (target-CALL.level)*0.18; CALL.phase += 0.016 + CALL.level*0.03;
+  const lv=CALL.level, teacher = CALL.speaking || remote>local;
+  const col = teacher ? [201,168,106] : [159,192,233];
+  g.clearRect(0,0,W,H);
+  const base=W*0.17;
+  for(let k=3;k>=1;k--){ // ondes
+    const r=base*(1+0.26*k)+lv*W*0.035*k;
+    g.beginPath();
+    for(let a=0;a<=Math.PI*2+0.01;a+=Math.PI/90){
+      const w = Math.sin(a*(3+k)+CALL.phase*(1.6+k*0.4))*lv*W*0.022*k + Math.sin(a*2-CALL.phase*1.3)*W*0.006;
+      const x=cx+Math.cos(a)*(r+w), y=cy+Math.sin(a)*(r+w); a===0?g.moveTo(x,y):g.lineTo(x,y);
+    }
+    g.strokeStyle=`rgba(${col},${0.55-0.14*k})`; g.lineWidth=W*0.006; g.stroke();
+  }
+  const R=base*(1+lv*0.35);
+  const grd=g.createRadialGradient(cx-R*0.35,cy-R*0.4,R*0.1,cx,cy,R);
+  grd.addColorStop(0,`rgba(${col.map(c=>Math.min(255,c+50))},1)`); grd.addColorStop(1,`rgba(${col.map(c=>c*0.55|0)},1)`);
+  g.beginPath(); g.arc(cx,cy,R,0,Math.PI*2); g.fillStyle=grd; g.shadowColor=`rgba(${col},.6)`; g.shadowBlur=W*0.08*(0.4+lv); g.fill(); g.shadowBlur=0;
+  CALL.raf=requestAnimationFrame(drawOrb);
+}
+function report(final){
+  if(!CALL.t0) return;
+  const s=Math.floor((Date.now()-CALL.t0)/1000) - CALL.reported; if(s<=0) return;
+  CALL.reported+=s;
+  const body=JSON.stringify({seconds:s});
+  if(final && navigator.sendBeacon){ try{ api("/api/realtime/usage",{method:"POST",headers:{"content-type":"application/json"},body,keepalive:true}).catch(()=>{}); return; }catch{} }
+  api("/api/realtime/usage",{method:"POST",headers:{"content-type":"application/json"},body}).catch(()=>{});
+}
+// Un échange fini : on l'enregistre (traduit) et on l'écrit dans la discussion, dans l'ordre.
+// Les paroles de l'élève sont rangées par tour (« slots ») ; une réponse prend les tours dits avant elle,
+// en attendant (3 s au plus) que leur transcription arrive.
+function saveTurn(answer, n){
+  CALL.chain = CALL.chain.then(async()=>{
+    const end = Math.min(n ?? CALL.slots.length, CALL.slots.length);
+    for(let i=0; i<30 && CALL.slots.slice(CALL.taken,end).some(x=>x===null); i++) await new Promise(r=>setTimeout(r,100));
+    const question = CALL.slots.slice(CALL.taken,end).filter(Boolean).join(" ").trim(); CALL.taken=Math.max(CALL.taken,end);
+    try{
+      const d=await apiJson("/api/realtime/turn",{method:"POST",headers:{"content-type":"application/json"},
+        body:JSON.stringify({question, answer, conversationId, voice, teacher:teacherGender(), mode, universe:"arabe"})});
+      if(d.conversationId) conversationId=d.conversationId;
+      if(question){ turns.push({role:"user",content:question}); addMsg("user",question); }
+      turns.push({role:"assistant",content:d.text}); addMsg("assistant",d.text);
+      noteErrors(d.errors); if(d.missionDone) missionSuccess(d.missionDone, d.missionScore);
+    }catch(err){ if(question) addMsg("user",question); addMsg("assistant",answer); }
+  });
+}
+function onEvent(e){
+  let m; try{ m=JSON.parse(e.data); }catch{ return; }
+  switch(m.type){
+    case "input_audio_buffer.committed": CALL.slotOf[m.item_id]=CALL.slots.length; CALL.slots.push(null); break;
+    case "conversation.item.input_audio_transcription.completed": {
+      const t=(m.transcript||"").trim(); if(m.item_id in CALL.slotOf) CALL.slots[CALL.slotOf[m.item_id]]=t; else if(t) CALL.slots.push(t); break; }
+    case "conversation.item.input_audio_transcription.failed": if(m.item_id in CALL.slotOf) CALL.slots[CALL.slotOf[m.item_id]]=""; break;
+    case "response.created": if(m.response && m.response.id) CALL.respAt[m.response.id]=CALL.slots.length; break;
+    case "input_audio_buffer.speech_started": CALL.listening=true; callStatus("Je t'écoute…"); break;
+    case "input_audio_buffer.speech_stopped": CALL.listening=false; callStatus("…"); break;
+    case "output_audio_buffer.started": case "response.output_audio.delta": CALL.speaking=true; callStatus(teacherOf().n+" parle…"); break;
+    case "output_audio_buffer.stopped": case "output_audio_buffer.cleared": CALL.speaking=false; callStatus("À toi, parle quand tu veux."); break;
+    case "response.output_audio_transcript.done": case "response.audio_transcript.done":
+      if(m.transcript && m.transcript.trim()) saveTurn(m.transcript.trim(), CALL.respAt[m.response_id]); break;
+    case "error": console.log("Appel :", m.error); break;
+  }
+}
+async function startCall(){
+  if(CALL.on) return;
+  unlockAudio(); ensureCtx(); stopRec(false); player.pause(); reveal();
+  if(!document.body.classList.contains("chatting")){ if(universe!=="arabe") setUniverse("arabe"); newChat(); }
+  $("intro").hidden=true;
+  CALL.on=true; CALL.t0=0; CALL.reported=0; CALL.slots=[]; CALL.slotOf={}; CALL.taken=0; CALL.respAt={}; CALL.speaking=CALL.listening=false; CALL.muted=false;
+  $("callMute").setAttribute("aria-pressed","false"); $("callMute").textContent="Couper mon micro";
+  $("call").hidden=false; document.body.classList.add("incall"); callStatus("Connexion…"); $("callTimer").textContent="00:00"; $("callLeft").textContent="";
+  cancelAnimationFrame(CALL.raf); drawOrb();
+  try{
+    const s=await apiJson("/api/realtime/session",{method:"POST",headers:{"content-type":"application/json"},
+      body:JSON.stringify({voice, teacher:teacherGender(), mode, recent:turns.slice(-8)})});
+    CALL.remaining=s.remaining;
+    const mic=await getMic(); clearTimeout(micIdle);
+    CALL.localAn=analyserFor(mic);
+    const pc=new RTCPeerConnection(); CALL.pc=pc;
+    CALL.audio=new Audio(); CALL.audio.autoplay=true; CALL.audio.setAttribute("playsinline","");
+    pc.ontrack=(ev)=>{ CALL.audio.srcObject=ev.streams[0]; CALL.audio.play().catch(()=>{}); CALL.remoteAn=analyserFor(ev.streams[0]); };
+    for(const t of mic.getAudioTracks()) pc.addTrack(t, mic);
+    const dc=pc.createDataChannel("oai-events"); CALL.dc=dc;
+    dc.onmessage=onEvent;
+    dc.onopen=()=>{ dc.send(JSON.stringify({type:"response.create"})); };
+    pc.onconnectionstatechange=()=>{ if(["failed","disconnected"].includes(pc.connectionState) && CALL.on) endCall("La connexion a été coupée. Tu peux rappeler, ou continuer en mode normal."); };
+    const offer=await pc.createOffer(); await pc.setLocalDescription(offer);
+    const r=await fetch("https://api.openai.com/v1/realtime/calls",{method:"POST",body:offer.sdp,headers:{Authorization:"Bearer "+s.key,"Content-Type":"application/sdp"}});
+    if(!r.ok) throw new Error("L'appel n'a pas pu démarrer. Réessaie, ou continue en mode normal.");
+    await pc.setRemoteDescription({type:"answer", sdp:await r.text()});
+    if(!CALL.on){ pc.close(); return; }
+    CALL.t0=Date.now(); callStatus("Appel en cours…");
+    CALL.tick=setInterval(()=>{
+      const el_=Math.floor((Date.now()-CALL.t0)/1000), left=CALL.remaining-el_;
+      $("callTimer").textContent=fmt(el_);
+      $("callLeft").textContent = left<=120 ? "il reste "+fmt(Math.max(0,left)) : "";
+      if(el_>0 && el_%30===0) report(false);
+      if(left<=0) endCall("Tu as utilisé tes minutes d'appel d'aujourd'hui. Continue en mode normal, ou reviens demain !");
+    },1000);
+  }catch(err){
+    if(err.message==="401") return;
+    endCall(err.name==="NotAllowedError" ? MIC_HELP : (err.message||"L'appel n'a pas pu démarrer."));
+  }
+}
+function endCall(msg){
+  if(!CALL.on) return;
+  CALL.on=false; clearInterval(CALL.tick); report(true); CALL.t0=0;
+  try{ CALL.dc?.close(); }catch{} try{ CALL.pc?.close(); }catch{}
+  if(CALL.audio){ CALL.audio.pause(); CALL.audio.srcObject=null; }
+  CALL.pc=CALL.dc=null; CALL.remoteAn=null; CALL.localAn=null;
+  for(const t of (micStream?.getAudioTracks()||[])) t.enabled=true;
+  cancelAnimationFrame(CALL.raf);
+  $("call").hidden=true; document.body.classList.remove("incall"); idleMic();
+  if(msg) showError(msg); else idleStatus();
+}
+$("callEnd").onclick=()=>endCall();
+$("callMute").onclick=()=>{ CALL.muted=!CALL.muted; for(const t of (micStream?.getAudioTracks()||[])) t.enabled=!CALL.muted;
+  $("callMute").setAttribute("aria-pressed",String(CALL.muted)); $("callMute").textContent=CALL.muted?"Rallumer mon micro":"Couper mon micro"; };
+$("callBtn").onclick=startCall; $("startCall").onclick=startCall;
+document.addEventListener("visibilitychange",()=>{ if(document.hidden && CALL.on) endCall("L'appel s'est arrêté quand tu as quitté l'appli."); });
 
 /* --- carnet d'erreurs --- */
 // Les fautes corrigées par les professeurs (deux au plus par échange), avec l'heure, le professeur et l'univers.

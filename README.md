@@ -48,6 +48,16 @@ Les fichiers du Coran et des tafsirs sont préparés à chaque mise en ligne (`s
 - **Missions** (univers « Parler arabe ») : le bouton « Réaliser 1 mission Mutakallim » ouvre les 30 missions en trois niveaux (`lib/missions.js`). Le professeur présente la mission, fait parler l'élève, et la déclare réussie quand le critère est atteint ; le compteur « x / 30 » s'affiche sur le bouton.
 - **Carnet d'erreurs** : chaque faute corrigée (deux au plus par échange) est rangée avec l'heure, le professeur et l'univers. Bouton carnet en haut de chaque discussion, et dans le menu ☰ de l'accueil.
 
+## Appel en direct (temps réel)
+
+Dans « Parler arabe » : bouton **Appel en direct** (accueil) ou icône téléphone à côté du micro. Le professeur répond du tac au tac à la voix (modèle temps réel d'OpenAI) ; l'écran montre seulement une boule avec des ondes. Après chaque échange, le texte s'écrit dans la discussion (arabe + traduction française par Claude) et est enregistré ; carnet d'erreurs et missions fonctionnent aussi.
+
+| Variable | Par défaut | Rôle |
+| --- | --- | --- |
+| `CALL_MINUTES` | `20` | Minutes d'appel par jour et par élève (ou pour toi) |
+| `VISIT_CALL_MINUTES` | `3` | Minutes d'appel par jour en mode visite (`0` : pas d'appel en visite) |
+| `REALTIME_MODEL` | `gpt-realtime-2.1-mini` | Modèle de l'appel |
+
 ## Vérifier avant d'envoyer
 
 Après un enregistrement, la phrase transcrite s'affiche : l'élève peut la réécouter, la corriger, recommencer ou annuler avant de l'envoyer. Réglage dans **Voix → Avant d'envoyer ma voix** (« Envoi direct » pour envoyer sans vérifier). Pour une photo de texte, le bouton **Refaire** reprend la photo ; le texte n'est envoyé qu'avec la question suivante.

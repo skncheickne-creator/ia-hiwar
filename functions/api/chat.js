@@ -9,7 +9,7 @@ import { safeDb, now } from "../../lib/db.js";
 
 const MAX_TURNS = 30;
 // Prénom du professeur selon la voix choisie dans l'app.
-const NAMES = { cedar: "يُوسُف", marin: "مَرْيَم", ash: "بِلَال", onyx: "عُمَر", verse: "إِبْرَاهِيم", coral: "خَدِيجَة", sage: "عَائِشَة", shimmer: "فَاطِمَة" };
+export const NAMES = { cedar: "يُوسُف", marin: "مَرْيَم", ash: "بِلَال", onyx: "عُمَر", verse: "إِبْرَاهِيم", coral: "خَدِيجَة", sage: "عَائِشَة", shimmer: "فَاطِمَة" };
 const MAX_TOOL_ROUNDS = 3;
 
 // Exécute un outil demandé par le professeur (univers Coran).
@@ -32,7 +32,7 @@ async function runTool(env, name, input, depth) {
   }
 }
 
-async function callClaude(env, payload) {
+export async function callClaude(env, payload) {
   return fetch(env.ANTHROPIC_URL || "https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
@@ -142,7 +142,7 @@ function needsTool(lastUser, data) {
   return /اي(ه|ات)|سوره/.test(u) || /verset|sourate/i.test(lastUser) || /\d+\s*[:：]\s*\d+/.test(lastUser);
 }
 
-async function knowledge(env) {
+export async function knowledge(env) {
   const texts = await allTexts(env);
   if (!texts.length) return "Aucun texte n'a encore été ajouté. Converse avec des mots très fréquents du Coran.";
   return "Textes étudiés :\n\n" + texts.map((t) => `### ${t.title}\n${t.body}`).join("\n\n");
@@ -169,7 +169,7 @@ export function takeErrors(text) {
   return { text, errors: found.slice(0, 2) };
 }
 
-async function save(env, who, body, question, answer, errs = []) {
+export async function save(env, who, body, question, answer, errs = []) {
   if (who.role !== "student" && who.role !== "teacher") return {};
   const owner = who.role === "teacher" ? "teacher" : who.id;
   const d = await safeDb(env);
