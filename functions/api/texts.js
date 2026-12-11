@@ -12,6 +12,7 @@ export async function onRequestGet({ request, env }) {
     titles: texts.map((t) => t.title),
     role: who.role,
     name: who.name || "",
+    expires: who.expires || null,
     saving: (who.role === "student" || who.role === "teacher") && !!d,
     database: !!d,
   });

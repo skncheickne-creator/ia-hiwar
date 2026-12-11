@@ -29,7 +29,7 @@ export async function students({ request, env }) {
   const { d, stop } = await setup(request, env);
   if (stop) return stop;
   const { results } = await d.prepare(
-    `SELECT s.id, s.name, s.active, s.created_at,
+    `SELECT s.id, s.name, s.active, s.created_at, s.expires_at,
        (SELECT COUNT(*) FROM conversations c WHERE c.student_id = s.id) AS conversations,
        (SELECT MAX(c.updated_at) FROM conversations c WHERE c.student_id = s.id) AS last_activity
      FROM students s ORDER BY s.name COLLATE NOCASE`,
@@ -45,9 +45,10 @@ export async function addStudent({ request, env }) {
   if (!name) return json({ error: "Donne un prénom à l'élève." }, 400);
   const [code, hash] = await uniqueCode(d);
   const id = crypto.randomUUID();
-  await d.prepare("INSERT INTO students (id, name, code_hash, active, created_at) VALUES (?, ?, ?, 1, ?)")
-    .bind(id, name, hash, now()).run();
-  return json({ id, name, code });
+  const expires = addMonths(null, body.months);
+  await d.prepare("INSERT INTO students (id, name, code_hash, active, created_at, expires_at) VALUES (?, ?, ?, 1, ?, ?)")
+    .bind(id, name, hash, now(), expires).run();
+  return json({ id, name, code, expires });
 }
 
 export async function resetCode({ request, env, params }) {
@@ -58,6 +59,28 @@ export async function resetCode({ request, env, params }) {
   const [code, hash] = await uniqueCode(d);
   await d.prepare("UPDATE students SET code_hash = ? WHERE id = ?").bind(hash, params.id).run();
   return json({ id: params.id, name: st.name, code });
+}
+
+// Date de fin d'un accès : « months » mois après la date donnée (ou après aujourd'hui si elle est passée).
+// months = 0 (ou absent) : accès illimité.
+function addMonths(from, months) {
+  const m = Number(months) || 0;
+  if (m <= 0) return null;
+  const start = from && from > new Date().toISOString() ? new Date(from) : new Date();
+  start.setMonth(start.getMonth() + Math.min(m, 60));
+  return start.toISOString();
+}
+
+// Prolonger (ou rendre illimité) l'accès d'un élève. Son code ne change pas.
+export async function extend({ request, env, params }) {
+  const { d, stop } = await setup(request, env);
+  if (stop) return stop;
+  const body = await request.json().catch(() => ({}));
+  const st = await d.prepare("SELECT expires_at FROM students WHERE id = ?").bind(params.id).first();
+  if (!st) return json({ error: "Élève introuvable." }, 404);
+  const expires = Number(body.months) > 0 ? addMonths(st.expires_at, body.months) : null;
+  await d.prepare("UPDATE students SET expires_at = ? WHERE id = ?").bind(expires, params.id).run();
+  return json({ id: params.id, expires });
 }
 
 export async function setActive({ request, env, params }) {

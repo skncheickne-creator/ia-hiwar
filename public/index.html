@@ -413,6 +413,14 @@ body.voice-paused .orb i{animation-play-state:paused}
 .mdone .mcrit{font-size:12.5px}
 .mdone.retry{border-style:dashed}
 .mbtns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px}
+/* Codes à durée limitée. */
+.list li.item .acc{font-size:12.5px;color:var(--muted);margin-top:2px}
+.list li.item .acc.soon{color:var(--gold);font-weight:600}
+.list li.item .acc.over{color:#C0453A;font-weight:600}
+.mini.plus{border-color:var(--gold)}
+#addStudent #newName{flex:1 1 100%}
+.dur{flex:1 1 120px;width:auto}
+#addStudent .primary{flex:1 1 150px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -457,6 +465,9 @@ body.voice-paused .orb i{animation-play-state:paused}
     <div id="tStudents">
       <form class="inline" id="addStudent">
         <input id="newName" maxlength="60" placeholder="Prénom de l'élève" aria-label="Prénom de l'élève" autocomplete="off">
+        <select class="field dur" id="newDur" aria-label="Durée de l'accès">
+          <option value="1">1 mois</option><option value="3">3 mois</option><option value="6" selected>6 mois</option><option value="12">1 an</option><option value="0">Illimité</option>
+        </select>
         <button class="primary" type="submit">Créer son code</button>
       </form>
       <div class="codebox" id="codeBox" hidden></div>
@@ -854,8 +865,11 @@ async function api(path, opts={}){
   const res = await fetch(path, { ...opts, headers: { ...(opts.headers||{}), "x-hiwar-code": encodeURIComponent(code) } });
   if (res.status === 401) {
     // Pendant la saisie d'un nouveau code, on garde l'ancien : l'utilisateur peut revenir en arrière.
-    if (!$("gate").hidden) throw new Error("Code incorrect. Vérifie-le et réessaie.");
+    if (!$("gate").hidden){ const info=await res.clone().json().catch(()=>({})); throw new Error(info.expired ? info.error : "Code incorrect. Vérifie-le et réessaie."); }
     if (code === VISIT) { code=""; prevCode=""; showWelcome("La visite n'est pas possible pour le moment. Demande ton code sur WhatsApp."); throw new Error("401"); }
+    // Accès terminé : le code reste le même ; on le garde dans la case pour qu'il suffise de toucher « Entrer » après le renouvellement.
+    const info = await res.clone().json().catch(()=>({}));
+    if (info.expired) { const c=code; code=""; prevCode=""; showGate(info.error); $("code").value=c; throw new Error("401"); }
     store.del("hiwar-code"); code=""; prevCode="";
     showGate("Ce code n'est plus valable. Demande ton code à ton professeur."); throw new Error("401");
   }
@@ -930,9 +944,18 @@ async function loadTexts(){
   $("openHistory").hidden = !saving;
   $("openTeacher").hidden = role!=="teacher";
   $("notice").textContent =
-    role==="student" ? (saving ? `Tes discussions et ta voix sont enregistrées : ton professeur peut les lire et les écouter.` : "Tes discussions ne peuvent pas être enregistrées pour le moment.")
+    role==="student" ? (saving ? `Tes discussions et ta voix sont enregistrées : ton professeur peut les lire et les écouter.` : "Tes discussions ne peuvent pas être enregistrées pour le moment.") + accessLine(d.expires)
     : role==="teacher" ? (saving ? "Mode professeur : tes discussions sont enregistrées dans « Mes discussions »." : "Mode professeur : la base de données n'est pas encore reliée, tes discussions ne sont pas enregistrées.")
     : code===VISIT ? "Mode visite : cette discussion n'est pas enregistrée." : "Mode invité : cette discussion n'est pas enregistrée.";
+}
+
+// Date de fin d'accès d'un code (null = illimité).
+const longDate = (iso)=>{ try{ return new Date(iso).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}); }catch{ return ""; } };
+const daysLeft = (iso)=> Math.ceil((new Date(iso) - new Date())/86400000);
+function accessLine(exp){
+  if(!exp) return "";
+  const n=daysLeft(exp);
+  return n<=15 ? ` Attention : ton accès se termine dans ${n} jour${n>1?"s":""} (le ${longDate(exp)}). Pour le renouveler, écris-nous sur WhatsApp.` : ` Ton accès est valable jusqu'au ${longDate(exp)}.`;
 }
 
 /* --- audio : déverrouillage pour iPhone (un son silencieux joué pendant le geste) --- */
@@ -1627,7 +1650,7 @@ function tError(e){ if(e && e.message==="401") return; $("tErr").hidden=!e; $("t
 function showCode(d, verb){
   const b=$("codeBox"); b.hidden=false; b.replaceChildren(
     el("span",null,`Code ${verb} de ${d.name} :`), el("span","code",d.code),
-    el("span","notice","Note-le et donne-le à l'élève : il ne sera plus affiché. Tu pourras en créer un nouveau si besoin."));
+    el("span","notice",(d.expires!==undefined ? (d.expires ? "Accès valable jusqu'au "+longDate(d.expires)+". " : "Accès illimité. ") : "")+"Note-le et donne-le à l'élève : il ne sera plus affiché. Tu pourras en créer un nouveau si besoin."));
 }
 let currentStudent=null;
 async function loadStudents(){
@@ -1638,13 +1661,18 @@ async function loadStudents(){
     for(const st of d.students){
       const li=el("li","item"); const main=el("button","main"); main.type="button"; main.setAttribute("aria-label","Voir les discussions de "+st.name);
       main.append(el("span","t",st.name+(st.active?"":" (désactivé)")), el("span","s",`${st.conversations} discussion${st.conversations>1?"s":""}${st.last_activity?" · dernière le "+when(st.last_activity):""}`));
+      const n = st.expires_at ? daysLeft(st.expires_at) : null;
+      main.append(el("span","acc"+(n===null?"":n<=0?" over":n<=15?" soon":""), n===null ? "Accès illimité" : n<=0 ? "Accès terminé le "+longDate(st.expires_at) : "Accès jusqu'au "+longDate(st.expires_at)+(n<=15?" · plus que "+n+" jour"+(n>1?"s":""):"")));
       main.onclick=()=>openStudent(st);
       const acts=el("div","acts");
       const nc=el("button","mini","Nouveau code"); nc.type="button";
       nc.onclick=async()=>{ if(nc.dataset.armed!=="1"){ nc.dataset.armed="1"; nc.textContent="L'ancien code ne marchera plus : confirmer"; return; } try{ showCode(await apiJson(`/api/teacher/students/${st.id}/code`,{method:"POST"}),"nouveau"); loadStudents(); }catch(e){ tError(e); } };
       const ac=el("button","mini"+(st.active?" danger":""), st.active?"Désactiver":"Réactiver"); ac.type="button";
       ac.onclick=async()=>{ try{ await apiJson(`/api/teacher/students/${st.id}/active`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({active:!st.active})}); loadStudents(); }catch(e){ tError(e); } };
-      acts.append(nc,ac); li.append(main,acts); ul.append(li);
+      // Prolonger l'accès (l'élève garde son code). Si l'accès est terminé, on repart d'aujourd'hui.
+      const ext=(months,label)=>{ const b=el("button","mini plus",label); b.type="button";
+        b.onclick=async()=>{ try{ const r=await apiJson(`/api/teacher/students/${st.id}/extend`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({months})}); tError(null); loadStudents(); setTimeout(()=>{ const box=$("codeBox"); box.hidden=false; box.replaceChildren(el("span",null,st.name+" : "+(r.expires?"accès prolongé jusqu'au "+longDate(r.expires):"accès illimité")+". Son code ne change pas.")); },50); }catch(e){ tError(e); } }; return b; };
+      acts.append(ext(6,"+ 6 mois"), ext(12,"+ 1 an"), nc, ac); li.append(main,acts); ul.append(li);
     }
   }catch(e){ tError(e); }
 }
@@ -1691,7 +1719,7 @@ $("tabStudents").onclick=loadStudents; $("tabTexts").onclick=loadTeacherTexts;
 $("backStudents").onclick=loadStudents;
 $("backStudent").onclick=()=>{ try{ if(history.state && history.state.view){ history.back(); return; } }catch{} leaveViewing(); };
 $("addStudent").addEventListener("submit",async(e)=>{ e.preventDefault(); const name=$("newName").value.trim(); if(!name) return;
-  try{ showCode(await apiJson("/api/teacher/students",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name})}),"personnel"); $("newName").value=""; loadStudents(); }catch(err){ tError(err); } });
+  try{ showCode(await apiJson("/api/teacher/students",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name,months:Number($("newDur").value)})}),"personnel"); $("newName").value=""; loadStudents(); }catch(err){ tError(err); } });
 $("textForm").addEventListener("submit",async(e)=>{ e.preventDefault();
   try{ await apiJson("/api/teacher/texts",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({title:$("tTitle").value,body:$("tBody").value})});
     $("textForm").hidden=true; $("tBody").value=""; $("tTitle").value=""; loadTeacherTexts(); loadTexts(); }catch(err){ tError(err); } });
