@@ -405,6 +405,17 @@ body.voice-paused .orb i{animation-play-state:paused}
 .starter.mission{border:1.5px solid var(--gold);position:relative;background:linear-gradient(135deg,var(--surface),var(--accent-soft))}
 .starter .mcount{align-self:flex-start;margin-top:4px;font-size:12px;font-weight:600;color:#16253F;background:var(--gold);border-radius:999px;padding:2px 9px}
 .mboard{max-width:100%}
+.kfilter{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}
+.kfilter button{background:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;color:inherit}
+.kfilter button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#1F365C;font-weight:600}
+.kcard{display:flex;flex-direction:column;align-items:stretch;gap:2px;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:9px 12px;color:var(--ink);margin-bottom:6px}
+.kcard b{font-family:var(--ar);font-size:18px;font-weight:600;line-height:1.6;text-align:right}
+.kcard .kt{font-size:14px;font-weight:600}
+.kcard small{font-size:12px;color:var(--muted);line-height:1.35}
+.kcard .klvl{align-self:flex-start;font-size:11px;font-weight:600;border:1px solid var(--gold);color:var(--gold);border-radius:999px;padding:0 8px}
+.msg.me.ktext{max-width:92%}
+.ktext .kh{font-size:12.5px;opacity:.85;margin-bottom:4px}
+.ktext .kbody{font-family:var(--ar);font-size:19px;line-height:1.9;white-space:pre-wrap}
 .mlvl{margin:14px 0 6px;font-family:var(--title);font-size:13px;font-weight:600;color:var(--gold)}
 .mgrid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
 .mcard{display:flex;align-items:center;gap:8px;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px;color:var(--ink)}
@@ -650,6 +661,7 @@ body.incall{overflow:hidden}
         <button type="button" class="starter" data-say="أُرِيدُ أَنْ أُرَاجِعَ كَلِمَاتِ ٱلنُّصُوصِ."><span class="ar" lang="ar">أُرِيدُ أَنْ أُرَاجِعَ كَلِمَاتِ ٱلنُّصُوصِ</span><span class="fr">Je veux réviser les mots des textes</span></button>
         <button type="button" class="starter" data-say="اُحْكِ لِي قِصَّةَ صَحَابِيٍّ."><span class="ar" lang="ar">اُحْكِ لِي قِصَّةَ صَحَابِيٍّ</span><span class="fr">Raconte-moi une histoire de compagnon</span></button>
         <button type="button" class="starter mission" id="startMission"><span class="ar" lang="ar">أُنْجِزُ مُهِمَّةً مِنْ مُهِمَّاتِ ٱلْمُتَكَلِّمِ</span><span class="fr">Réaliser 1 mission Mutakallim parmi les 30 missions</span><span class="mcount" id="missionCount">0 / 30</span></button>
+        <button type="button" class="starter mission" id="startKalima"><span class="ar" lang="ar">أَدْرُسُ نَصًّا كَلِمَةً كَلِمَةً</span><span class="fr">Étudier un texte mot par mot (intermédiaire, avancé)</span></button>
       </div>
       <div id="startCoran" hidden>
         <div class="starters">
@@ -1369,6 +1381,7 @@ $("chatWho").onclick=()=>openSheet("teacherMenu");
 $("chatMedia").onclick=()=>{ renderMediaSheet(); openSheet("mediaMenu"); };
 $("chatErrors").onclick=openErrors;
 $("startMission").onclick=openMissions;
+$("startKalima").onclick=openKalima;
 $("openErrorsHome").onclick=openErrors;
 // Menu à trois traits de l'accueil.
 function menuOpen(on){ $("menu").hidden=!on; $("menuBtn").setAttribute("aria-expanded",String(on)); }
@@ -1484,6 +1497,53 @@ async function openMissions(){
   }
   row.append(m); $("msgs").append(row); window.scrollTo(0,0);
   $("chatSub").textContent="Missions Mutakallim";
+}
+/* --- textes Kalima : étude mot par mot --- */
+let kalimaCache=null, kalimaLevel="all";
+const KTYPE={actualite:"Actualité · أَخْبَار", poesie:"Poésie antéislamique · شِعْر جَاهِلِيّ"};
+async function openKalima(){
+  unlockAudio(); ensureCtx(); stopRec(false);
+  newChat(); $("intro").hidden=true;
+  try{ kalimaCache = kalimaCache || (await apiJson("/api/kalima")).texts; }catch(err){ return showError(err.message); }
+  const row=el("div","row ai"); const av=el("span","av"); av.innerHTML=faceSvg(teacherOf()); row.append(av);
+  const m=el("div","msg ai mboard");
+  const hi=el("div","body","اِخْتَرْ نَصًّا، وَنَدْرُسُهُ مَعًا كَلِمَةً كَلِمَةً."); hi.dir="rtl"; hi.lang="ar";
+  m.append(hi, el("div","fr","Choisis un texte : nous l'étudierons ensemble, mot par mot et expression par expression."));
+  const f=el("div","kfilter"); const list=el("div");
+  const draw=()=>{
+    f.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.l===kalimaLevel)));
+    list.replaceChildren();
+    for(const type of ["actualite","poesie"]){
+      const items=kalimaCache.filter(x=>x.type===type && (kalimaLevel==="all"||x.niveau===kalimaLevel));
+      if(!items.length) continue;
+      list.append(el("h4","mlvl",KTYPE[type]));
+      for(const x of items){
+        const c=el("button","kcard"); c.type="button";
+        const ar=el("b","",x.titre_ar); ar.lang="ar"; ar.dir="rtl";
+        c.append(ar, el("span","kt",x.titre_fr), el("small","",[x.auteur, x.resume].filter(Boolean).join(" — ")), el("span","klvl",x.niveau==="avance"?"Avancé":"Intermédiaire"));
+        c.onclick=()=>startKalima(x,row); list.append(c);
+      }
+    }
+  };
+  for(const [l,label] of [["all","Tous"],["intermediaire","Intermédiaire"],["avance","Avancé"]]){
+    const b=el("button","",label); b.type="button"; b.dataset.l=l; b.onclick=()=>{ kalimaLevel=l; draw(); }; f.append(b);
+  }
+  draw(); m.append(f,list); row.append(m); $("msgs").append(row); window.scrollTo(0,0);
+  $("chatSub").textContent="Étude de texte";
+}
+async function startKalima(x, board){
+  let t; try{ t=await apiJson("/api/kalima/"+encodeURIComponent(x.id)); }catch(err){ return showError(err.message); }
+  board?.remove(); chatHead();
+  const title="Kalima · "+t.titre_fr;
+  setAttached({title, body:t.texte}); $("attached").hidden=true;
+  // Le texte apparaît dans la discussion (et dans l'espace médias), pour le suivre pendant l'étude.
+  const md={kind:"file", title, name:t.titre_ar, thumb:null, body:t.texte, created_at:new Date().toISOString()};
+  dropPending(); mediaList.push(md); pendingMedia=md;
+  const mm=el("div","msg me ktext");
+  mm.append(el("div","kh",(t.type==="poesie"?"Poème":"Texte")+" · "+t.titre_fr+(t.auteur?" — "+t.auteur:"")));
+  const tb=el("div","kbody",t.texte.replace(/\s*⁂\s*/g,"\n      ")); // un hémistiche par ligne tb.dir="rtl"; tb.lang="ar"; mm.append(tb);
+  const r=el("div","row me"); r.append(mm); $("msgs").append(r); pendingNode=r;
+  send(t.type==="poesie" ? "لِنَدْرُسْ هَذِهِ ٱلْأَبْيَاتَ كَلِمَةً كَلِمَةً." : "لِنَدْرُسْ هَذَا ٱلنَّصَّ كَلِمَةً كَلِمَةً.");
 }
 function startMission(x, board){
   board?.remove(); mode="mission-"+x.n; chatHead();

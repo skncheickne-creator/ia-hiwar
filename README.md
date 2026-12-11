@@ -113,3 +113,10 @@ Depuis décembre 2026, la voix utilise le modèle temps réel d'OpenAI (`VOICE_M
 - Le texte arabe est lu tel quel ; si la voix « répond » au lieu de lire (vérifié avec sa transcription), elle recommence une fois.
 - Le son est rendu en WAV 16 kHz. Omar (onyx) prend la voix « echo ».
 - En secours, l'ancienne voix (gpt-4o-mini-tts) est utilisée jusqu'au 6 janvier 2027. `VOICE_ENGINE=speech` force l'ancienne voix.
+
+## Textes Kalima (intermédiaire et avancé)
+
+Dossier `kalima/` (`actualite/`, `poemes/`), un fichier Markdown par texte avec un en-tête (`id`, `type`, `niveau`, `titre_ar`, `titre_fr`, `poete` ou `rubrique`), une section `## Texte` ou `## Vers`, et les exercices d'iʿrāb corrigés.
+Rassemblés à chaque mise en ligne par `scripts/build-kalima.mjs` dans `lib/kalima.js`.
+Ces textes ne sont pas dans les connaissances permanentes du professeur (elles seraient trop longues) : l'élève choisit un texte (« Étudier un texte mot par mot »), et seul ce texte, avec ses corrigés, est donné au professeur, qui l'étudie phrase par phrase, mot par mot et expression par expression.
+Pour ajouter un texte : déposer un fichier du même modèle dans `kalima/actualite/` ou `kalima/poemes/`.

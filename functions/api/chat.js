@@ -2,7 +2,8 @@
 import { identify, json } from "../../lib/auth.js";
 import { plain } from "../../lib/arabic.js";
 import { missionPrompt, readScore } from "../../lib/missions.js";
-import { RULES, MODES, ATTACHED, CORAN_RULES, CORAN_TOOLS, CORAN_MODES, CORRECTION } from "../../lib/rules.js";
+import { kalimaFor } from "./kalima.js";
+import { RULES, MODES, ATTACHED, KALIMA_STUDY, CORAN_RULES, CORAN_TOOLS, CORAN_MODES, CORRECTION } from "../../lib/rules.js";
 import { explain, findVerses } from "../../lib/coran.js";
 import { allTexts } from "../../lib/knowledge.js";
 import { safeDb, now } from "../../lib/db.js";
@@ -234,7 +235,12 @@ export async function onRequestPost({ request, env }) {
   if (!messages.length || messages[messages.length - 1].role !== "user") return json({ error: "Le dernier message doit venir de l'élève." }, 400);
 
   const att = body.attached && typeof body.attached.body === "string" && body.attached.body.trim() ? body.attached : null;
-  const attachedBlock = att ? `${ATTACHED}\n\nTitre : ${String(att.title || "Texte de l'élève").slice(0, 120)}\n${att.body.slice(0, 15000)}` : "";
+  // Texte Kalima choisi par l'élève : le professeur reçoit le texte complet (avec les corrigés d'iʿrāb) et l'étudie mot par mot.
+  const kal = att ? kalimaFor(att.title) : null;
+  const attachedBlock = kal
+    ? `${KALIMA_STUDY}\n\nNiveau : ${kal.niveau === "avance" ? "avancé" : "intermédiaire"}\n${kal.auteur ? (kal.type === "poesie" ? "Poète : " : "Rubrique : ") + kal.auteur + "\n" : ""}\n${kal.body}`
+    : att ? `${ATTACHED}\n\nTitre : ${String(att.title || "Texte de l'élève").slice(0, 120)}\n${att.body.slice(0, 15000)}` : "";
+  const attPart = attachedBlock ? [{ type: "text", text: attachedBlock, ...(kal ? { cache_control: { type: "ephemeral" } } : {}) }] : [];
   const missionN = /^mission-(\d{1,2})$/.test(String(body.mode || "")) ? Number(String(body.mode).slice(8)) : 0;
   const mode = (MODES[body.mode] ? "\n\n" + MODES[body.mode] : "") + (missionN ? "\n\n" + missionPrompt(missionN) : "") +
     (body.teacher === "f" ? "\n\nTu es une professeure (femme) : quand tu parles de toi en arabe, utilise le féminin (مُعَلِّمَتُكَ، أَنَا سَعِيدَةٌ…)." : "") +
@@ -250,13 +256,13 @@ export async function onRequestPost({ request, env }) {
     ? [
         { type: "text", text: CORAN_RULES + "\n\n" + CORRECTION, cache_control: { type: "ephemeral" } },
         { type: "text", text: CORAN_MODES[depth] },
-        ...(attachedBlock ? [{ type: "text", text: attachedBlock }] : []),
+        ...attPart,
         ...(mode ? [{ type: "text", text: mode }] : []),
       ]
     : [
         // Les règles et les textes sont mis en cache : ils coûtent beaucoup moins cher à partir du 2e message.
         { type: "text", text: RULES + "\n\n" + CORRECTION + "\n\n" + (await knowledge(env)), cache_control: { type: "ephemeral" } },
-        ...(attachedBlock ? [{ type: "text", text: attachedBlock }] : []),
+        ...attPart,
         ...(mode ? [{ type: "text", text: mode }] : []),
       ];
   // Rappel placé en dernier : c'est ce que le modèle lit juste avant d'écrire.
