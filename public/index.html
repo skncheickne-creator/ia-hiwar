@@ -30,7 +30,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:15px;line-height:1.5}
-.wrap{max-width:720px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;gap:16px;
+.wrap{max-width:720px;margin:0 auto;min-height:100%;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;gap:16px;
   padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .brand{display:flex;align-items:baseline;gap:10px}
@@ -121,7 +121,7 @@ body.viewing::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-ar
 body.viewing #tConvMsgs{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .mini{background:none;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px}
 .err{align-self:center;color:var(--danger);font-size:14px;text-align:center;max-width:90%}
-.dock{position:sticky;bottom:0;background:var(--bg);display:flex;flex-direction:column;gap:6px;align-items:stretch;
+.dock{position:sticky;bottom:0;margin-top:auto;background:var(--bg);display:flex;flex-direction:column;gap:6px;align-items:stretch;
   padding:8px 0 calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
 .quick{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 /* Raccourcis : une seule ligne qu'on fait glisser. */
@@ -289,6 +289,10 @@ h2{font-weight:600}
 .doodle{flex:none;width:72px;height:56px;margin-left:auto;margin-top:6px;fill:none;stroke:var(--gold);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .step3{margin:14px 0 0}
 .step3{margin-bottom:8px}
+#intro.await{display:none}
+#intro.reveal > .step, #intro.reveal > .pick, #intro.reveal > .cmode-wrap{animation:stepin .45s ease-out both}
+#intro.reveal > .step3{animation-delay:.35s}
+@keyframes stepin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .step3 .doodle{width:76px;height:108px;margin:2px 2px 0 auto}
 @media (prefers-reduced-motion:no-preference){
   .doodle path{stroke-dasharray:200;stroke-dashoffset:200;animation:draw 1s ease-out forwards}
@@ -669,7 +673,7 @@ body.incall{overflow:hidden}
           </div>
           <p class="cmode-hint" id="cmodeHint"></p>
         </div>
-      <div class="step step3"><span class="step-n">3</span><div class="step-t"><b lang="ar" dir="rtl">اَلْخُطْوَةُ ٣ : تَكَلَّمْ</b><small>Étape 3 : parle (touche le micro)</small></div><svg class="doodle" viewBox="0 0 84 120" aria-hidden="true"><path d="M8 10c18-6 38-2 50 12c10 12 10 30 6 48c-3 14-5 28-5 44"/><path d="M50 104.5L59 114L68.5 105"/></svg></div>
+      <div class="step step3"><span class="step-n">3</span><div class="step-t"><b lang="ar" dir="rtl" id="step3Ar">اَلْخُطْوَةُ ٣ : تَكَلَّمْ أَوِ ٱتَّصِلْ</b><small id="step3Fr">Étape 3 : parle (micro) ou appelle (téléphone)</small></div><svg class="doodle" viewBox="0 0 84 120" aria-hidden="true"><path d="M8 10c18-6 38-2 50 12c10 12 10 30 6 48c-3 14-5 28-5 44"/><path d="M50 104.5L59 114L68.5 105"/></svg></div>
     </div>
     <div class="msgs" id="msgs" aria-live="polite"></div>
 
@@ -1087,7 +1091,7 @@ function started(on){
 function goHome(){
   stopRec(false); player.pause(); if(!$("review").hidden) closeReview();
   document.body.classList.remove("chatting");
-  $("intro").hidden=false; $("quick").hidden=true;
+  $("intro").hidden=false; $("quick").hidden=true; awaitChoice();
   $("resume").hidden = !turns.length; $("pick").open=false;
   idleStatus(); window.scrollTo(0,0);
 }
@@ -1324,9 +1328,21 @@ function setUniverse(u, keepChat){
   $("startArabe").hidden = u!=="arabe"; $("startCoran").hidden = u!=="coran";
   document.querySelectorAll('[data-universe="coran"]').forEach(b=>b.hidden = u!=="coran");
   document.querySelectorAll('[data-universe="arabe"]').forEach(b=>b.hidden = u!=="arabe");
+  // Étape 3 : on peut appeler seulement dans « Parler arabe ».
+  $("step3Ar").textContent = u==="arabe" ? "اَلْخُطْوَةُ ٣ : تَكَلَّمْ أَوِ ٱتَّصِلْ" : "اَلْخُطْوَةُ ٣ : تَكَلَّمْ";
+  $("step3Fr").textContent = u==="arabe" ? "Étape 3 : parle (micro) ou appelle (téléphone)" : "Étape 3 : parle (touche le micro)";
 }
-$("uArabe").onclick=()=>setUniverse("arabe"); $("uCoran").onclick=()=>setUniverse("coran");
-setUniverse(universe, true);
+// Accueil guidé, une étape à la fois : les étapes 2 et 3 n'apparaissent qu'après le choix du mode (étape 1).
+function awaitChoice(){
+  const i=$("intro"); i.classList.add("await"); i.classList.remove("reveal");
+  $("uArabe").setAttribute("aria-selected","false"); $("uCoran").setAttribute("aria-selected","false");
+}
+function chooseUniverse(u){
+  setUniverse(u);
+  const i=$("intro"); if(i.classList.contains("await")){ i.classList.remove("await"); i.classList.add("reveal"); }
+}
+$("uArabe").onclick=()=>chooseUniverse("arabe"); $("uCoran").onclick=()=>chooseUniverse("coran");
+setUniverse(universe, true); awaitChoice();
 
 /* --- vérifier avant d'envoyer --- */
 function setReview(on){ reviewOn=on; store.set("hiwar-review", on?"1":"0"); $("revOn").setAttribute("aria-pressed",String(on)); $("revOff").setAttribute("aria-pressed",String(!on)); }
