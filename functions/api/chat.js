@@ -153,11 +153,16 @@ export async function knowledge(env) {
 // @@ERREUR: ce que l'élève a dit || la forme correcte || la raison en arabe || la raison en français
 // Elles sont retirées du texte (ni affichées ni lues) et rangées dans le carnet d'erreurs.
 const clip = (x, n) => String(x || "").replace(/^[«"“\s]+|[»"”\s.،]+$/g, "").slice(0, n);
+// Faute de conjugaison : « CONJ أَعَادَ / ٱلْمُضَارِعُ » (le verbe à l'accompli, puis le temps de la forme correcte).
+export function readConj(x) {
+  const m = /CONJ\s*:?\s*([^/|\n]{1,40})\/([^|\n]{1,60})/i.exec(String(x || ""));
+  return m ? { conj_verb: clip(m[1], 40), conj_tense: clip(m[2], 60) } : {};
+}
 export function takeErrors(text) {
   const found = [];
   text = text.replace(/^[ \t]*@@\s*ERREUR\s*:?(.*)$/gim, (m, rest) => {
-    const [wrong, right, reason, reasonFr] = rest.split("||");
-    if (clip(wrong, 200) && clip(right, 200)) found.push({ wrong: clip(wrong, 200), right: clip(right, 200), reason: clip(reason, 300), reason_fr: clip(reasonFr, 300) });
+    const [wrong, right, reason, reasonFr, conj] = rest.split("||");
+    if (clip(wrong, 200) && clip(right, 200)) found.push({ wrong: clip(wrong, 200), right: clip(right, 200), reason: clip(reason, 300), reason_fr: clip(reasonFr, 300), ...readConj(conj) });
     return "";
   }).replace(/\n{3,}/g, "\n\n").trim();
   if (!found.length) {
@@ -166,7 +171,7 @@ export function takeErrors(text) {
     let m;
     while ((m = re.exec(text)) && found.length < 2) found.push({ wrong: clip(m[1], 200), right: clip(m[2], 200), reason: clip(m[3], 300), reason_fr: "" });
   }
-  return { text, errors: found.slice(0, 2) };
+  return { text, errors: found.slice(0, 2).map((e) => ({ id: crypto.randomUUID(), ...e })) };
 }
 
 export async function save(env, who, body, question, answer, errs = []) {
@@ -203,8 +208,8 @@ export async function save(env, who, body, question, answer, errs = []) {
     d.prepare("INSERT INTO messages (conversation_id, role, content, created_at) VALUES (?, 'user', ?, ?) RETURNING id").bind(id, question, t),
     d.prepare("INSERT INTO messages (conversation_id, role, content, created_at) VALUES (?, 'assistant', ?, ?) RETURNING id").bind(id, answer, t),
     d.prepare("UPDATE conversations SET updated_at = ? WHERE id = ?").bind(t, id),
-    ...errs.map((e) => d.prepare("INSERT INTO errors (id, owner, conversation_id, universe, voice, wrong, right_form, reason, reason_fr, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
-      .bind(crypto.randomUUID(), owner, id, body.universe === "coran" ? "coran" : "arabe", typeof body.voice === "string" ? body.voice.slice(0, 20) : null, e.wrong, e.right, e.reason, e.reason_fr, t)),
+    ...errs.map((e) => d.prepare("INSERT INTO errors (id, owner, conversation_id, universe, voice, wrong, right_form, reason, reason_fr, created_at, conj_verb, conj_tense) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+      .bind(e.id || crypto.randomUUID(), owner, id, body.universe === "coran" ? "coran" : "arabe", typeof body.voice === "string" ? body.voice.slice(0, 20) : null, e.wrong, e.right, e.reason, e.reason_fr, t, e.conj_verb || null, e.conj_tense || null)),
   ]);
   return {
     conversationId: id,

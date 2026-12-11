@@ -8,6 +8,7 @@ import * as conv from "../functions/api/conversations.js";
 import * as teacher from "../functions/api/teacher.js";
 import * as audio from "../functions/api/audio.js";
 import * as errors from "../functions/api/errors.js";
+import * as conj from "../functions/api/conj.js";
 import * as missions from "../functions/api/missions.js";
 import * as realtime from "../functions/api/realtime.js";
 import { json } from "../lib/auth.js";
@@ -26,6 +27,7 @@ const ROUTES = [
   ["POST", "/api/audio", audio.save],
   ["GET", "/api/audio/:id", audio.get],
   ["GET", "/api/errors", errors.list],
+  ["POST", "/api/conj", conj.table],
   ["GET", "/api/missions", missions.list],
   ["POST", "/api/realtime/session", realtime.session],
   ["POST", "/api/realtime/usage", realtime.usage],

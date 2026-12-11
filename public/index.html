@@ -376,6 +376,23 @@ body.voice-paused .orb i{animation-play-state:paused}
 .eline .right{color:var(--ink);font-weight:600;background:var(--accent-soft);border-radius:8px;padding:0 8px}
 .ecard .why{margin:0;font-family:var(--ar);font-size:16px;color:var(--ink)}
 .ecard .whyfr{margin:0;font-size:13.5px;color:var(--muted)}
+.ecard.focus{border-color:var(--gold);box-shadow:0 0 0 2px rgba(201,168,106,.35)}
+.etag{align-self:flex-start;font-size:11.5px;font-weight:600;letter-spacing:.02em;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:1px 9px}
+.efilter{display:flex;gap:8px;margin:0 0 12px}
+.efilter button{background:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;color:inherit}
+.efilter button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#1F365C;font-weight:600}
+.conj{margin-top:6px;border-top:1px dashed var(--line);padding-top:8px}
+.conj h4{margin:0 0 2px;font-family:var(--ar);font-size:18px;font-weight:600}
+.conj .cfr{margin:0 0 6px;font-size:12.5px;color:var(--muted)}
+.conj table{width:100%;border-collapse:collapse;font-family:var(--ar);font-size:18px}
+.conj td{padding:3px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.conj td.p{color:var(--muted);font-size:15px;white-space:nowrap}
+.conj td.t{font-family:var(--ui);font-size:12px;color:var(--muted);text-align:left;direction:ltr}
+.conj tr.hit td{background:var(--accent-soft)}
+.conj tr.hit td.f{font-weight:700}
+.tocarnet{display:flex;align-items:center;gap:8px;margin-top:10px;width:100%;justify-content:center;background:rgba(201,168,106,.18);border:1.5px solid var(--gold);color:var(--ink);border-radius:12px;padding:8px 12px;font-size:14px;font-weight:600}
+.tocarnet svg{width:18px;height:18px}
+.msg.unroll .tocarnet{animation:fadein .6s ease-out .8s both}
 .emeta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px;margin-top:4px}
 .eacts{display:flex;gap:6px}
 .chatbar .iconback{font-size:24px;line-height:1;padding:6px 4px 8px 0}
@@ -1101,7 +1118,7 @@ async function send(text, extra={}){
     if(!d.text) throw new Error("Le professeur n'a pas su répondre cette fois. Renvoie ton message.");
     turns.push({role:"assistant",content:d.text});
     const m = addMsg("assistant", d.text);
-    noteErrors(d.errors);
+    noteErrors(d.errors); carnetLink(m, d.errors);
     if(d.missionDone) setTimeout(()=>missionSuccess(d.missionDone, d.missionScore), 50);
     hush(m);
     listenNext = await speakReply(m, d.text, d.assistantMessageId);
@@ -1530,8 +1547,8 @@ function saveTurn(answer, n){
         body:JSON.stringify({question, answer, conversationId, voice, teacher:teacherGender(), mode, universe:"arabe"})});
       if(d.conversationId) conversationId=d.conversationId;
       if(question){ turns.push({role:"user",content:question}); addMsg("user",question); }
-      turns.push({role:"assistant",content:d.text}); addMsg("assistant",d.text);
-      noteErrors(d.errors); if(d.missionDone) missionSuccess(d.missionDone, d.missionScore);
+      turns.push({role:"assistant",content:d.text}); const am=addMsg("assistant",d.text);
+      noteErrors(d.errors); carnetLink(am, d.errors); if(d.missionDone) missionSuccess(d.missionDone, d.missionScore);
     }catch(err){ if(question) addMsg("user",question); addMsg("assistant",answer); }
   });
 }
@@ -1622,7 +1639,7 @@ function noteErrors(list){
   convErrors += list.length; errBadge(true);
   if(!savesErrors()){
     const all=localErrors(); const t=new Date().toISOString();
-    for(const e of list) all.unshift({...e, id:"l"+Math.random().toString(36).slice(2), voice, universe, created_at:t});
+    for(const e of list){ if(!e.id) e.id="l"+Math.random().toString(36).slice(2); all.unshift({...e, voice, universe, created_at:t}); }
     store.set("hiwar-errors", JSON.stringify(all.slice(0,200)));
   }
 }
@@ -1633,19 +1650,63 @@ function dayLabel(iso){
   const y=new Date(today); y.setDate(today.getDate()-1); if(k(d)===k(y)) return "Hier";
   try{ return d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}); }catch{ return ""; }
 }
-async function openErrors(){
+// Sous la réponse du professeur (visible quand il a fini de parler) : un bouton vers le carnet, sur les fautes de cet échange.
+function carnetLink(m, list){
+  if(!m || !list || !list.length) return;
+  const conj=list.some(e=>e.conj_verb);
+  const b=el("button","tocarnet"); b.type="button";
+  b.innerHTML=NOTE_ICON; b.append(el("span","", conj ? "Voir la conjugaison dans mon carnet" : (list.length>1 ? "Voir ces erreurs dans mon carnet" : "Voir cette erreur dans mon carnet")));
+  b.onclick=()=>openErrors(list.map(e=>e.id));
+  m.append(b);
+}
+const bareAr=(x)=>String(x||"").replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[ٱأإآ]/g,"ا");
+const conjCache={};
+async function showConj(e, box, btn){
+  if(box.firstChild){ box.hidden=!box.hidden; btn.textContent=box.hidden?"Voir la conjugaison":"Masquer la conjugaison"; return; }
+  btn.disabled=true; box.hidden=false; box.replaceChildren(el("p","cfr","Préparation du tableau de conjugaison…"));
+  try{
+    const k=e.conj_verb+"|"+e.conj_tense;
+    const d=conjCache[k] || (conjCache[k]=await apiJson("/api/conj",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({verb:e.conj_verb,tense:e.conj_tense})}));
+    const h=el("h4","",(d.verb||e.conj_verb)+" · "+(d.tense||e.conj_tense)); h.dir="rtl"; h.lang="ar";
+    const fr=el("p","cfr",[d.meaning?"« "+d.meaning+" »":"", d.tense_fr].filter(Boolean).join(" · "));
+    const tb=el("table"); tb.dir="rtl"; tb.lang="ar";
+    const words=bareAr(e.right).split(/\s+/);
+    for(const r of d.rows){
+      const tr=el("tr"); if(words.includes(bareAr(r.f))) tr.className="hit";
+      const t=el("td","t",r.fr||""); t.lang="fr";
+      tr.append(el("td","p",r.p), el("td","f",r.f), t); tb.append(tr);
+    }
+    box.replaceChildren(h, fr, tb); btn.textContent="Masquer la conjugaison";
+  }catch(err){ box.replaceChildren(el("p","err",err.message)); }
+  finally{ btn.disabled=false; }
+}
+let errFilter="all";
+async function openErrors(focus){
+  focus = Array.isArray(focus) ? focus : [];
+  if(focus.length) errFilter="all";
   openSheet("errorsMenu"); const box=$("errList"); box.replaceChildren(el("p","notice","Chargement…"));
   let list=[];
   try{ list = savesErrors() ? (await apiJson("/api/errors")).errors : localErrors(); }
   catch(err){ box.replaceChildren(el("p","err",err.message)); return; }
   box.replaceChildren();
   $("errIntro").textContent = list.length
-    ? (savesErrors() ? "Les fautes que tes professeurs t'ont corrigées. Relis-les, écoute la bonne forme, puis entraîne-toi à la redire." : "Mode visite : ce carnet est gardé seulement sur ce téléphone.")
+    ? (savesErrors() ? "Les fautes que tes professeurs t'ont corrigées. Relis-les, écoute la bonne forme, puis entraîne-toi à la redire. Pour une faute de conjugaison, ouvre le tableau du verbe." : "Mode visite : ce carnet est gardé seulement sur ce téléphone.")
     : "Ton carnet est vide pour l'instant. Quand un professeur corrige une faute, elle arrive ici.";
-  let day="";
+  const nConj=list.filter(e=>e.conj_verb).length;
+  if(nConj){
+    const f=el("div","efilter");
+    for(const [k,label] of [["all","Toutes ("+list.length+")"],["conj","Conjugaison · الصَّرْف ("+nConj+")"]]){
+      const b=el("button","",label); b.type="button"; b.setAttribute("aria-pressed",String(errFilter===k));
+      b.onclick=()=>{ errFilter=k; openErrors(); }; f.append(b);
+    }
+    box.append(f);
+  }
+  if(errFilter==="conj") list=list.filter(e=>e.conj_verb);
+  let day="", first=null;
   for(const e of list){
     const dl=dayLabel(e.created_at); if(dl!==day){ day=dl; box.append(el("h3","eday",dl)); }
     const c=el("div","ecard");
+    if(e.conj_verb) c.append(el("span","etag","Conjugaison · الصَّرْف"));
     const line=el("div","eline"); line.dir="rtl"; line.lang="ar";
     line.append(el("span","wrong",e.wrong), el("span","arrow","←"), el("span","right",e.right));
     c.append(line);
@@ -1658,8 +1719,18 @@ async function openErrors(){
     say.onclick=async()=>{ unlockAudio(); say.disabled=true; try{ const r=await api("/api/speak",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({text:e.right,voice})}); if(r.status===200) await play(URL.createObjectURL(await r.blob()),false); }catch{} finally{ say.disabled=false; } };
     const del=el("button","mini","Retirer"); del.type="button"; del.setAttribute("aria-label","Retirer cette erreur du carnet");
     del.onclick=async()=>{ try{ if(savesErrors()) await apiJson("/api/errors/"+encodeURIComponent(e.id),{method:"DELETE"}); else store.set("hiwar-errors",JSON.stringify(localErrors().filter(x=>x.id!==e.id))); c.remove(); }catch(err){ showError(err.message); } };
-    acts.append(say,del); meta.append(acts); c.append(meta); box.append(c);
+    acts.append(say,del); meta.append(acts); c.append(meta);
+    if(e.conj_verb){
+      const cb=el("button","mini","Voir la conjugaison"); cb.type="button";
+      const cbox=el("div","conj"); cbox.hidden=true;
+      cb.onclick=()=>showConj(e,cbox,cb);
+      acts.prepend(cb); c.append(cbox);
+      if(focus.includes(e.id)) showConj(e,cbox,cb);
+    }
+    if(focus.includes(e.id)){ c.classList.add("focus"); first=first||c; }
+    box.append(c);
   }
+  if(first) setTimeout(()=>first.scrollIntoView({block:"start",behavior:"smooth"}),150);
 }
 
 /* --- photos et fichiers envoyés dans la discussion --- */

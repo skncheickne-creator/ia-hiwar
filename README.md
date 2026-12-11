@@ -91,3 +91,10 @@ Les élèves, discussions et textes ajoutés dans l'app sont dans une base Cloud
 | `TTS_VOICE` | `cedar` | Voix par défaut (l’élève choisit son professeur dans l’app : Youssef, Maryam, Bilal, Omar, Ibrahim, Khadija, Aïcha ou Fatima, chacun avec sa voix et son visage dessiné) |
 
 Ces réglages facultatifs s'ajoutent au même endroit que les clés.
+
+## Boîte à outils du Sarf
+
+Quand un professeur corrige une faute de **conjugaison**, il la range dans le carnet d'erreurs avec le verbe et le temps (5e champ `CONJ verbe / temps` de la ligne cachée `@@ERREUR`).
+Dans le carnet, l'élève ouvre « Voir la conjugaison » : le tableau complet du verbe à ce temps, la bonne forme surlignée. Un filtre « Conjugaison » ne montre que ces fautes.
+Sous la réponse du professeur, un bouton mène directement au carnet, sur les fautes de cet échange.
+Le tableau est préparé une seule fois par verbe et par temps (`POST /api/conj`, modèle `CONJ_MODEL`, par défaut claude-sonnet-5-5), puis gardé pour tous les élèves.

@@ -148,9 +148,10 @@ export async function turn({ request, env }) {
         "Tu reçois un échange oral d'un cours d'arabe : ce que l'élève a dit, puis la réponse orale du professeur (en arabe). " +
         "Réponds UNIQUEMENT par un objet JSON, sans autre texte :\n" +
         '{"fr": "traduction française fidèle et complète de la réponse du professeur, sans rien ajouter (jamais d\'anglais)", ' +
-        '"erreurs": [{"faux": "ce que l\'élève a dit de faux", "juste": "la forme correcte", "raison": "la raison en arabe simple", "raison_fr": "la raison en français"}], ' +
+        '"erreurs": [{"faux": "ce que l\'élève a dit de faux", "juste": "la forme correcte", "raison": "la raison en arabe simple", "raison_fr": "la raison en français", "conj": null}], ' +
         '"note": null}\n' +
         "Dans « erreurs », mets seulement les fautes que le professeur a explicitement corrigées dans sa réponse (deux au plus), sinon une liste vide. " +
+        'Si une faute porte sur la conjugaison d\'un verbe, remplace son « conj » null par {"verbe": "le verbe à l\'accompli, 3e personne du masculin singulier, vocalisé", "temps": "ٱلْمَاضِي, ٱلْمُضَارِعُ, ٱلْأَمْرُ, ou la même chose suivie de ٱلْمَبْنِيُّ لِلْمَجْهُولِ (le temps de la forme correcte)"}. ' +
         (mission ? 'Si le professeur annonce les notes de fin de mission, remplace null par {"mission": n, "grammaire": n, "conjugaison": n, "aisance": n} (chaque note sur 5).' : "Laisse « note » à null."),
       messages: [{ role: "user", content: `Élève : ${question}\n\nProfesseur : ${answer}` }],
     });
@@ -164,7 +165,8 @@ export async function turn({ request, env }) {
   const fr = info && typeof info.fr === "string" ? info.fr.replace(/\s*\n+\s*/g, " ").trim() : "";
   const text = answer + (fr ? "\n" + fr : "");
   const errors = (info && Array.isArray(info.erreurs) ? info.erreurs : []).slice(0, 2)
-    .map((e) => ({ wrong: clip(e.faux, 200), right: clip(e.juste, 200), reason: clip(e.raison, 300), reason_fr: clip(e.raison_fr, 300) }))
+    .map((e) => ({ id: crypto.randomUUID(), wrong: clip(e.faux, 200), right: clip(e.juste, 200), reason: clip(e.raison, 300), reason_fr: clip(e.raison_fr, 300),
+      ...(e.conj && e.conj.verbe && e.conj.temps ? { conj_verb: clip(e.conj.verbe, 40), conj_tense: clip(e.conj.temps, 60) } : {}) }))
     .filter((e) => e.wrong && e.right);
   let score = null;
   if (mission && info && info.note && typeof info.note === "object") {

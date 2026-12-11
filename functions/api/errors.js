@@ -15,7 +15,7 @@ export async function list({ request, env }) {
   const { d, owner: o, stop } = await owner(request, env);
   if (stop) return stop;
   const { results } = await d.prepare(
-    `SELECT id, conversation_id, universe, voice, wrong, right_form AS "right", reason, reason_fr, created_at
+    `SELECT id, conversation_id, universe, voice, wrong, right_form AS "right", reason, reason_fr, created_at, conj_verb, conj_tense
      FROM errors WHERE owner = ? ORDER BY created_at DESC LIMIT 400`,
   ).bind(o).all();
   return json({ errors: results || [], saved: true });
