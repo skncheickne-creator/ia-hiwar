@@ -50,7 +50,10 @@ export async function session({ request, env }) {
   if (spent >= limit) {
     return json({ error: `Tu as utilisé tes ${Math.round(limit / 60)} minutes d'appel d'aujourd'hui. Continue la discussion en mode normal, ou reviens demain !`, limit: true }, 429);
   }
-  const voice = VOICES.includes(body.voice) ? body.voice : "cedar";
+  const teacher = VOICES.includes(body.voice) ? body.voice : "cedar";
+  // L'appel en direct n'a pas toutes les voix : Omar (onyx) y prend une autre voix d'homme.
+  const LIVE_VOICE = { onyx: "echo" };
+  const voice = LIVE_VOICE[teacher] || teacher;
   const mission = /^mission-(\d{1,2})$/.test(String(body.mode || "")) ? Number(String(body.mode).slice(8)) : 0;
   const recent = Array.isArray(body.recent) ? body.recent.slice(-8).map((t) => `${t.role === "user" ? "Élève" : "Professeur"} : ${String(t.content || "").slice(0, 400)}`).join("\n") : "";
   const instructions = [
@@ -58,7 +61,7 @@ export async function session({ request, env }) {
     MODES[body.mode] || "",
     mission ? missionPrompt(mission).replace(/- Puis écris tout à la fin[\s\S]*$/, "") + "\n" + LIVE_MISSION : "",
     body.teacher === "f" ? "Tu es une professeure (femme) : quand tu parles de toi en arabe, utilise le féminin." : "",
-    NAMES[voice] ? `Tu t'appelles ${NAMES[voice]}.` : "",
+    NAMES[teacher] ? `Tu t'appelles ${NAMES[teacher]}.` : "",
     recent ? "Début de la discussion avant l'appel (pour le contexte) :\n" + recent : "",
     LIVE,
   ].filter(Boolean).join("\n\n");
