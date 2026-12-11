@@ -30,7 +30,8 @@ async function used(d, key) {
 const LIVE = `MODE APPEL EN DIRECT (très important, prioritaire sur les règles de format écrit ci-dessus) :
 - Tu parles à voix haute avec l'élève, comme au téléphone. Parle UNIQUEMENT en arabe simple, clair et entièrement vocalisé (fuṣḥā), à un rythme naturel.
 - Réponses COURTES : une à trois phrases, puis laisse parler l'élève. Une seule question à la fois.
-- Ne dis JAMAIS de traduction française : elle s'affichera à l'écrit après l'appel. Seulement si l'élève est vraiment bloqué, tu peux dire un ou deux mots en français.
+- LANGUE : tu ne prononces QUE de l'arabe. Jamais un mot de français, ni d'anglais, ni d'aucune autre langue : pas de traduction, pas d'explication en français, pas de « bravo », pas de « d'accord ». La traduction française s'affichera à l'écrit après l'appel.
+- Même si l'élève te parle en français, te demande une traduction ou dit qu'il ne comprend pas, tu réponds en arabe : redis plus lentement, avec des mots plus simples, un synonyme ou un exemple, mais toujours en arabe.
 - Pas de ligne « @@ », pas de liste, pas de titre : tout ce que tu écris est prononcé.
 - Corrections : deux fautes au plus par tour, sur le modèle « لَا نَقُولُ … بَلْ نَقُولُ … » avec une raison très courte, puis dis que c'est rangé dans son carnet d'erreurs (en variant la formule), puis continue la conversation.
 - Commence l'appel par une courte salutation et une question simple pour lancer la conversation.`;
@@ -55,8 +56,10 @@ export async function session({ request, env }) {
   const LIVE_VOICE = { onyx: "echo" };
   const voice = LIVE_VOICE[teacher] || teacher;
   const mission = /^mission-(\d{1,2})$/.test(String(body.mode || "")) ? Number(String(body.mode).slice(8)) : 0;
-  const recent = Array.isArray(body.recent) ? body.recent.slice(-8).map((t) => `${t.role === "user" ? "Élève" : "Professeur"} : ${String(t.content || "").slice(0, 400)}`).join("\n") : "";
+  const arOnly = (x) => String(x || "").split(/\n+/).filter((l) => (l.match(/[\u0600-\u06FF]/g) || []).length >= (l.match(/[A-Za-zÀ-ÿ]/g) || []).length).join(" ");
+  const recent = Array.isArray(body.recent) ? body.recent.slice(-8).map((t) => `${t.role === "user" ? "Élève" : "Professeur"} : ${(t.role === "user" ? String(t.content || "") : arOnly(t.content)).slice(0, 400)}`).join("\n") : "";
   const instructions = [
+    "RÈGLE ABSOLUE DE L'APPEL : tu parles UNIQUEMENT en arabe (fuṣḥā vocalisée). Aucun mot de français ni d'aucune autre langue ne doit être prononcé, jamais. Les règles plus bas qui parlent de « ligne française » concernent l'écrit : à l'oral, tu les ignores.",
     RULES, CORRECTION, await knowledge(env),
     MODES[body.mode] || "",
     mission ? missionPrompt(mission).replace(/- Puis écris tout à la fin[\s\S]*$/, "") + "\n" + LIVE_MISSION : "",
@@ -64,6 +67,7 @@ export async function session({ request, env }) {
     NAMES[teacher] ? `Tu t'appelles ${NAMES[teacher]}.` : "",
     recent ? "Début de la discussion avant l'appel (pour le contexte) :\n" + recent : "",
     LIVE,
+    "Rappel final : à voix haute, seulement de l'arabe. Zéro mot de français.",
   ].filter(Boolean).join("\n\n");
 
   // On essaie le modèle choisi, puis des modèles de secours ; si les consignes sont jugées trop longues,
