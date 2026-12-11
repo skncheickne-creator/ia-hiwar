@@ -1,6 +1,6 @@
 // La bouche : lit la réponse du professeur à voix haute (OpenAI).
 import { identify, json } from "../../lib/auth.js";
-import { speakRealtime, toWav, likeness, LIVE_VOICE } from "../../lib/voice.js";
+import { speakRealtime, toWav, likeness, LIVE_VOICE, MAKHARIJ } from "../../lib/voice.js";
 
 // Voix proposées dans l'app (le reste est refusé).
 const VOICES = ["cedar", "marin", "ash", "onyx", "verse", "coral", "sage", "shimmer"];
@@ -10,7 +10,7 @@ const STYLE =
   "Parle avec un débit naturel de conversation, ni lent ni pressé, avec une intonation vivante, des pauses naturelles et un ton souriant et encourageant. " +
   "Lis l'arabe en arabe classique (fuṣḥā) en prononçant toutes les voyelles et toutes les lettres correctement. " +
   "Tout le texte est en arabe : prononce-le uniquement en arabe, avec un accent arabe, jamais avec une prononciation française. " +
-  "Les noms de lettres (كَافٌ، تَاءٌ، بَاءٌ…) se disent en arabe.";
+  "Les noms de lettres (كَافٌ، تَاءٌ، بَاءٌ…) se disent en arabe. " + MAKHARIJ;
 
 // Rythme choisi par l'élève (réglage « Vitesse de parole ») : la voix parle elle-même plus vite ou plus
 // lentement, ce qui garde une voix naturelle (accélérer le son la rendrait aiguë).

@@ -1,6 +1,7 @@
 // Appel en temps réel (univers « Parler arabe ») : le professeur répond à la voix, du tac au tac.
 // Le serveur donne au téléphone une clé d'appel de courte durée (la vraie clé OpenAI ne quitte jamais le serveur),
 // compte les minutes d'appel (limite par jour), puis traduit et enregistre chaque échange à l'écrit.
+import { MAKHARIJ } from "../../lib/voice.js";
 import { identify, json } from "../../lib/auth.js";
 import { safeDb, now, sha256 } from "../../lib/db.js";
 import { RULES, MODES, CORRECTION } from "../../lib/rules.js";
@@ -68,6 +69,7 @@ export async function session({ request, env }) {
     NAMES[teacher] ? `Tu t'appelles ${NAMES[teacher]}.` : "",
     recent ? "Début de la discussion avant l'appel (pour le contexte) :\n" + recent : "",
     LIVE,
+    MAKHARIJ,
     "Rappel final : à voix haute, seulement de l'arabe. Le français, uniquement si l'élève l'a demandé deux fois, et brièvement.",
   ].filter(Boolean).join("\n\n");
 
