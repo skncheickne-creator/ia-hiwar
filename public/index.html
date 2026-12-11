@@ -448,6 +448,8 @@ body.voice-paused .orb i{animation-play-state:paused}
 #orb{width:min(86vw,420px);height:min(86vw,420px)}
 .call-status{margin:0;font-family:var(--title);font-size:18px;font-weight:600;text-align:center;min-height:26px}
 .call-hint{margin:0;max-width:340px;text-align:center;font-size:13px;color:#B9C3D6}
+.call-net{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:340px;text-align:center;font-size:13.5px;color:#F2E8D8;background:rgba(201,168,106,.16);border:1px solid rgba(201,168,106,.6);border-radius:14px;padding:10px 14px}
+.call-net .mini{color:#1F365C;background:#C9A86A;border-color:#C9A86A;font-weight:600}
 .call-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 .cbtn{border-radius:999px;padding:14px 22px;font-size:15px;font-weight:600;border:1px solid rgba(242,232,216,.35);background:rgba(242,232,216,.08);color:#F2E8D8}
 .cbtn[aria-pressed="true"]{background:#F2E8D8;color:#0A1426}
@@ -709,6 +711,10 @@ body.incall{overflow:hidden}
   <div class="call-top"><span>Appel en direct</span><span><b id="callTimer">00:00</b> <span id="callLeft"></span></span></div>
   <div class="orbwrap"><canvas id="orb" width="640" height="640" aria-hidden="true"></canvas></div>
   <p class="call-status" id="callStatus" role="status" aria-live="polite">Connexion…</p>
+  <div class="call-net" id="callNet" hidden role="status">
+    <span id="callNetTxt">Réseau faible : ta voix peut arriver coupée.</span>
+    <button type="button" class="mini" id="callToNormal">Passer en messages vocaux</button>
+  </div>
   <p class="call-hint">Parle quand tu veux, tu peux même couper la parole. Le texte de l'appel s'écrira ensuite dans la discussion.</p>
   <div class="call-btns">
     <button type="button" class="cbtn" id="callMute" aria-pressed="false">Couper mon micro</button>
@@ -1220,7 +1226,7 @@ const MIC_HELP = /iPhone|iPad|iPod/.test(navigator.userAgent)
 async function getMic(){
   clearTimeout(micIdle);
   if(micStream && micStream.getAudioTracks().some(t=>t.readyState==="live")) return micStream;
-  micStream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+  micStream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
   return micStream;
 }
 function releaseMic(){ clearTimeout(micIdle); if(micStream){ micStream.getTracks().forEach(t=>t.stop()); micStream=null; } }
@@ -1496,7 +1502,8 @@ function missionSuccess(n, score){
 /* --- appel en direct (temps réel) --- */
 // Une boule au milieu avec des ondes qui bougent au rythme des voix ; le texte de l'appel s'écrit ensuite dans la discussion.
 const CALL = { pc:null, dc:null, audio:null, on:false, t0:0, reported:0, remaining:0, tick:null, raf:null,
-  slots:[], slotOf:{}, taken:0, respAt:{}, chain:Promise.resolve(), speaking:false, listening:false, remoteAn:null, localAn:null, level:0, phase:0, muted:false };
+  slots:[], slotOf:{}, taken:0, respAt:{}, chain:Promise.resolve(), speaking:false, listening:false, remoteAn:null, localAn:null, level:0, phase:0, muted:false,
+  retries:0, cut:null, stats:null, prev:null, bad:0, rejoin:false };
 const fmt = (s)=> String(Math.floor(s/60)).padStart(2,"0")+":"+String(Math.floor(s%60)).padStart(2,"0");
 function callStatus(t){ $("callStatus").textContent=t; }
 function analyserFor(stream){ try{ ensureCtx(); const src=actx.createMediaStreamSource(stream); const an=actx.createAnalyser(); an.fftSize=512; src.connect(an); return an; }catch{ return null; } }
@@ -1569,35 +1576,87 @@ function onEvent(e){
     case "error": console.log("Appel :", m.error); break;
   }
 }
+// Opus avec correction d'erreurs (FEC) : une partie des paquets perdus est reconstituée.
+const withFec = (sdp)=> sdp.replace(/a=fmtp:(\d+) ([^\r\n]*)/g,(m,pt,p)=> /useinbandfec/.test(p)||!new RegExp("a=rtpmap:"+pt+" opus","i").test(sdp) ? m : `a=fmtp:${pt} ${p};useinbandfec=1`);
+function netBanner(on, txt){ $("callNet").hidden=!on; if(txt) $("callNetTxt").textContent=txt; }
+// Qualité du réseau (toutes les 2 s) : paquets perdus et délai. Réseau faible plusieurs fois de suite → bandeau.
+async function watchNet(){
+  const pc=CALL.pc; if(!pc || !CALL.on) return;
+  try{
+    const st=await pc.getStats(); let lost=0, got=0, rtt=0, rLoss=0;
+    st.forEach(r=>{
+      if(r.type==="inbound-rtp" && r.kind==="audio"){ lost+=r.packetsLost||0; got+=r.packetsReceived||0; }
+      if(r.type==="remote-inbound-rtp" && r.kind==="audio"){ rLoss=Math.max(rLoss, r.fractionLost||0); }
+      if(r.type==="candidate-pair" && r.nominated && r.currentRoundTripTime) rtt=r.currentRoundTripTime;
+    });
+    const p=CALL.prev||{lost:0,got:0}; CALL.prev={lost,got};
+    const dl=lost-p.lost, dg=got-p.got, loss = dl+dg>0 ? dl/(dl+dg) : 0;
+    const weak = loss>0.06 || rLoss>0.06 || rtt>0.7;
+    CALL.bad = weak ? CALL.bad+1 : Math.max(0, CALL.bad-1);
+    if(CALL.bad>=2 && !CALL.cut) netBanner(true, "Réseau faible : ta voix peut arriver coupée et le professeur peut mal t'entendre. Les messages vocaux marchent mieux avec un réseau faible.");
+    else if(CALL.bad===0 && !CALL.cut) netBanner(false);
+  }catch{}
+}
+// Ouvre (ou rouvre) la ligne avec OpenAI. Le compteur et la discussion continuent.
+async function connectCall(){
+  const s=await apiJson("/api/realtime/session",{method:"POST",headers:{"content-type":"application/json"},
+    body:JSON.stringify({voice, teacher:teacherGender(), mode, recent:turns.slice(-8)})});
+  CALL.remaining=s.remaining + (CALL.t0 ? CALL.reported : 0); // le serveur a déjà compté ce qui a été déclaré
+  const mic=await getMic(); clearTimeout(micIdle);
+  for(const t of mic.getAudioTracks()) t.enabled=!CALL.muted;
+  CALL.localAn=analyserFor(mic);
+  const pc=new RTCPeerConnection(); CALL.pc=pc; CALL.prev=null; CALL.bad=0;
+  if(!CALL.audio){ CALL.audio=new Audio(); CALL.audio.autoplay=true; CALL.audio.setAttribute("playsinline",""); }
+  pc.ontrack=(ev)=>{ CALL.audio.srcObject=ev.streams[0]; CALL.audio.play().catch(()=>{}); CALL.remoteAn=analyserFor(ev.streams[0]); };
+  for(const t of mic.getAudioTracks()) pc.addTrack(t, mic);
+  const dc=pc.createDataChannel("oai-events"); CALL.dc=dc;
+  dc.onmessage=onEvent;
+  const rejoin=CALL.rejoin;
+  dc.onopen=()=>{ dc.send(JSON.stringify(rejoin
+    ? {type:"response.create", response:{instructions:"La ligne a été coupée quelques secondes à cause du réseau. Dis en une courte phrase arabe que la ligne a coupé, puis reprends exactement là où vous en étiez (sans saluer à nouveau) : redis brièvement ta dernière question."}}
+    : {type:"response.create"})); };
+  pc.onconnectionstatechange=()=>{
+    if(pc!==CALL.pc || !CALL.on) return;
+    const st=pc.connectionState;
+    if(st==="connected"){ clearTimeout(CALL.cut); CALL.cut=null; CALL.retries=0; netBanner(CALL.bad>=2); callStatus(CALL.speaking?teacherOf().n+" parle…":"À toi, parle quand tu veux."); }
+    // « disconnected » : souvent un passage à vide du réseau mobile, qui revient tout seul. On attend un peu.
+    if(st==="disconnected" && !CALL.cut){
+      callStatus("Réseau coupé… je garde la ligne"); netBanner(true, "Le réseau a coupé. J'attends qu'il revienne…");
+      CALL.cut=setTimeout(()=>{ CALL.cut=null; if(pc===CALL.pc && pc.connectionState!=="connected") reconnect(); }, 8000);
+    }
+    if(st==="failed"){ clearTimeout(CALL.cut); CALL.cut=null; reconnect(); }
+  };
+  const offer=await pc.createOffer(); offer.sdp=withFec(offer.sdp); await pc.setLocalDescription(offer);
+  const r=await fetch("https://api.openai.com/v1/realtime/calls",{method:"POST",body:offer.sdp,headers:{Authorization:"Bearer "+s.key,"Content-Type":"application/sdp"}});
+  if(!r.ok){ const t=await r.text().catch(()=>""); let m=t; try{ m=JSON.parse(t).error.message; }catch{} throw new Error("L'appel n'a pas pu démarrer. Réessaie, ou continue en mode normal. (détail : "+r.status+" "+String(m).slice(0,200)+")"); }
+  await pc.setRemoteDescription({type:"answer", sdp:withFec(await r.text())});
+  if(!CALL.on){ pc.close(); return; }
+}
+// La ligne est perdue : on la rouvre automatiquement (3 essais), sans perdre le fil de la discussion.
+async function reconnect(){
+  if(!CALL.on) return;
+  if(CALL.retries>=3){ endCall("Le réseau est trop faible pour l'appel en direct. Continue avec les messages vocaux (touche le micro) : ils marchent même avec un réseau faible."); return; }
+  CALL.retries++; CALL.rejoin=true; CALL.speaking=CALL.listening=false;
+  callStatus("Je te reconnecte…"); netBanner(true, "Le réseau a coupé. Reconnexion en cours ("+CALL.retries+"/3)…");
+  const old=CALL.pc; CALL.pc=null; try{ CALL.dc?.close(); }catch{} try{ old?.close(); }catch{}
+  try{ await new Promise(r=>setTimeout(r, 800*CALL.retries)); if(CALL.on) await connectCall(); }
+  catch(err){ if(err.message==="401") return; if(/minutes d'appel/.test(err.message)) return endCall(err.message); setTimeout(reconnect, 1500); }
+}
 async function startCall(){
   if(CALL.on) return;
   unlockAudio(); ensureCtx(); stopRec(false); player.pause(); reveal();
   if(!document.body.classList.contains("chatting")){ if(universe!=="arabe") setUniverse("arabe"); newChat(); }
   $("intro").hidden=true;
   CALL.on=true; CALL.t0=0; CALL.reported=0; CALL.slots=[]; CALL.slotOf={}; CALL.taken=0; CALL.respAt={}; CALL.speaking=CALL.listening=false; CALL.muted=false;
+  CALL.retries=0; CALL.rejoin=false; clearTimeout(CALL.cut); CALL.cut=null; netBanner(false);
   $("callMute").setAttribute("aria-pressed","false"); $("callMute").textContent="Couper mon micro";
   $("call").hidden=false; document.body.classList.add("incall"); callStatus("Connexion…"); $("callTimer").textContent="00:00"; $("callLeft").textContent="";
   cancelAnimationFrame(CALL.raf); drawOrb();
   try{
-    const s=await apiJson("/api/realtime/session",{method:"POST",headers:{"content-type":"application/json"},
-      body:JSON.stringify({voice, teacher:teacherGender(), mode, recent:turns.slice(-8)})});
-    CALL.remaining=s.remaining;
-    const mic=await getMic(); clearTimeout(micIdle);
-    CALL.localAn=analyserFor(mic);
-    const pc=new RTCPeerConnection(); CALL.pc=pc;
-    CALL.audio=new Audio(); CALL.audio.autoplay=true; CALL.audio.setAttribute("playsinline","");
-    pc.ontrack=(ev)=>{ CALL.audio.srcObject=ev.streams[0]; CALL.audio.play().catch(()=>{}); CALL.remoteAn=analyserFor(ev.streams[0]); };
-    for(const t of mic.getAudioTracks()) pc.addTrack(t, mic);
-    const dc=pc.createDataChannel("oai-events"); CALL.dc=dc;
-    dc.onmessage=onEvent;
-    dc.onopen=()=>{ dc.send(JSON.stringify({type:"response.create"})); };
-    pc.onconnectionstatechange=()=>{ if(["failed","disconnected"].includes(pc.connectionState) && CALL.on) endCall("La connexion a été coupée. Tu peux rappeler, ou continuer en mode normal."); };
-    const offer=await pc.createOffer(); await pc.setLocalDescription(offer);
-    const r=await fetch("https://api.openai.com/v1/realtime/calls",{method:"POST",body:offer.sdp,headers:{Authorization:"Bearer "+s.key,"Content-Type":"application/sdp"}});
-    if(!r.ok){ const t=await r.text().catch(()=>""); let m=t; try{ m=JSON.parse(t).error.message; }catch{} throw new Error("L'appel n'a pas pu démarrer. Réessaie, ou continue en mode normal. (détail : "+r.status+" "+String(m).slice(0,200)+")"); }
-    await pc.setRemoteDescription({type:"answer", sdp:await r.text()});
-    if(!CALL.on){ pc.close(); return; }
+    await connectCall();
+    if(!CALL.on) return;
     CALL.t0=Date.now(); callStatus("Appel en cours…");
+    clearInterval(CALL.stats); CALL.stats=setInterval(watchNet, 2000);
     CALL.tick=setInterval(()=>{
       const el_=Math.floor((Date.now()-CALL.t0)/1000), left=CALL.remaining-el_;
       $("callTimer").textContent=fmt(el_);
@@ -1612,7 +1671,7 @@ async function startCall(){
 }
 function endCall(msg){
   if(!CALL.on) return;
-  CALL.on=false; clearInterval(CALL.tick); report(true); CALL.t0=0;
+  CALL.on=false; clearInterval(CALL.tick); clearInterval(CALL.stats); clearTimeout(CALL.cut); CALL.cut=null; netBanner(false); report(true); CALL.t0=0;
   try{ CALL.dc?.close(); }catch{} try{ CALL.pc?.close(); }catch{}
   if(CALL.audio){ CALL.audio.pause(); CALL.audio.srcObject=null; }
   CALL.pc=CALL.dc=null; CALL.remoteAn=null; CALL.localAn=null;
@@ -1622,6 +1681,7 @@ function endCall(msg){
   if(msg) showError(msg); else idleStatus();
 }
 $("callEnd").onclick=()=>endCall();
+$("callToNormal").onclick=()=>{ endCall(); setStatus("Touche le micro, parle, puis touche à nouveau pour envoyer ton message vocal."); };
 $("callMute").onclick=()=>{ CALL.muted=!CALL.muted; for(const t of (micStream?.getAudioTracks()||[])) t.enabled=!CALL.muted;
   $("callMute").setAttribute("aria-pressed",String(CALL.muted)); $("callMute").textContent=CALL.muted?"Rallumer mon micro":"Couper mon micro"; };
 $("callBtn").onclick=startCall; $("startCall").onclick=startCall;

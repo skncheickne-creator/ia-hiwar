@@ -98,3 +98,9 @@ Quand un professeur corrige une faute de **conjugaison**, il la range dans le ca
 Dans le carnet, l'élève ouvre « Voir la conjugaison » : le tableau complet du verbe à ce temps, la bonne forme surlignée. Un filtre « Conjugaison » ne montre que ces fautes.
 Sous la réponse du professeur, un bouton mène directement au carnet, sur les fautes de cet échange.
 Le tableau est préparé une seule fois par verbe et par temps (`POST /api/conj`, modèle `CONJ_MODEL`, par défaut claude-sonnet-5-5), puis gardé pour tous les élèves.
+
+### Appel en direct et réseau faible
+
+- Coupure courte du réseau : la ligne est gardée 8 s, puis rouverte automatiquement (3 essais). Le professeur reprend là où vous en étiez, le minuteur continue.
+- Réseau faible (paquets perdus, délai) : un bandeau le signale et propose de passer aux messages vocaux.
+- Réduction du bruit de la rue (`REALTIME_NOISE`, par défaut near_field ; far_field si le téléphone est loin de la bouche) et un professeur qui attend un peu plus avant de répondre (`REALTIME_EAGERNESS`, par défaut low).

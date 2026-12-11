@@ -91,7 +91,9 @@ export async function session({ request, env }) {
           audio: {
             input: {
               transcription: { model: env.REALTIME_TRANSCRIBE_MODEL || "gpt-4o-transcribe", language: "ar" },
-              turn_detection: { type: "semantic_vad", eagerness: "auto" },
+              // Bruit de la rue : réduction de bruit, et le professeur attend un peu plus avant de répondre.
+              noise_reduction: { type: env.REALTIME_NOISE || "near_field" },
+              turn_detection: { type: "semantic_vad", eagerness: env.REALTIME_EAGERNESS || "low" },
             },
             output: { voice },
           },
