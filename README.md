@@ -118,5 +118,5 @@ Depuis décembre 2026, la voix utilise le modèle temps réel d'OpenAI (`VOICE_M
 
 Dossier `kalima/` (`actualite/`, `poemes/`), un fichier Markdown par texte avec un en-tête (`id`, `type`, `niveau`, `titre_ar`, `titre_fr`, `poete` ou `rubrique`), une section `## Texte` ou `## Vers`, et les exercices d'iʿrāb corrigés.
 Rassemblés à chaque mise en ligne par `scripts/build-kalima.mjs` dans `lib/kalima.js`.
-Ces textes ne sont pas dans les connaissances permanentes du professeur (elles seraient trop longues) : l'élève choisit un texte (« Étudier un texte mot par mot »), et seul ce texte, avec ses corrigés, est donné au professeur, qui l'étudie phrase par phrase, mot par mot et expression par expression.
+Le professeur connaît le texte seul (sans les exercices) et répond aux questions de l'élève, en soutien du cours. L'étude complète mot par mot est réservée au cours avec le professeur (présentiel ou visio) : l'appli ne la fait pas.
 Pour ajouter un texte : déposer un fichier du même modèle dans `kalima/actualite/` ou `kalima/poemes/`.

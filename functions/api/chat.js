@@ -2,9 +2,8 @@
 import { identify, json } from "../../lib/auth.js";
 import { plain } from "../../lib/arabic.js";
 import { missionPrompt, readScore } from "../../lib/missions.js";
-import { kalimaFor } from "./kalima.js";
 import { KALIMA } from "../../lib/kalima.js";
-import { RULES, MODES, ATTACHED, KALIMA_STUDY, CORAN_RULES, CORAN_TOOLS, CORAN_MODES, CORRECTION } from "../../lib/rules.js";
+import { RULES, MODES, ATTACHED, CORAN_RULES, CORAN_TOOLS, CORAN_MODES, CORRECTION } from "../../lib/rules.js";
 import { explain, findVerses } from "../../lib/coran.js";
 import { allTexts } from "../../lib/knowledge.js";
 import { safeDb, now } from "../../lib/db.js";
@@ -151,8 +150,9 @@ export async function knowledge(env) {
     : "Aucun texte n'a encore été ajouté. Converse avec des mots très fréquents du Coran.";
   // Textes Kalima : le texte seul (sans les exercices), pour que le professeur puisse en parler à tout moment.
   const kal = KALIMA.map((k) => `### ${k.titre_fr} (${k.titre_ar}) — ${k.type === "poesie" ? "poème antéislamique" : "actualité"}, niveau ${k.niveau === "avance" ? "avancé" : "intermédiaire"}${k.auteur ? ", " + k.auteur : ""}\n${k.resume}\n${k.texte}`).join("\n\n");
-  return base + "\n\nTextes Kalima (niveaux intermédiaire et avancé). Tu les connais aussi : si l'élève en parle, réponds normalement (sens, mots, poète, contexte). " +
-    "Pour une étude complète mot par mot, tu peux lui proposer le bouton « Étudier un texte mot par mot » sur l'accueil.\n\n" + kal;
+  return base + "\n\nTextes Kalima (niveaux intermédiaire et avancé), étudiés en classe avec le professeur (en présentiel ou en visio). " +
+    "Tu es un SOUTIEN à ce cours : si l'élève en parle, réponds normalement à ses questions (sens d'un mot ou d'un passage, poète, contexte), aide-le à réviser et à s'exprimer sur ces textes. " +
+    "Mais ne fais pas toi-même l'étude complète du texte mot par mot et expression par expression : elle est réservée au cours avec le professeur. Si l'élève te la demande, dis-lui gentiment qu'elle se fait en classe, et propose de l'aider sur un point précis.\n\n" + kal;
 }
 
 // Enregistre l'échange dans la discussion de l'élève (la crée si besoin). Renvoie l'identifiant de la discussion.
@@ -241,12 +241,8 @@ export async function onRequestPost({ request, env }) {
   if (!messages.length || messages[messages.length - 1].role !== "user") return json({ error: "Le dernier message doit venir de l'élève." }, 400);
 
   const att = body.attached && typeof body.attached.body === "string" && body.attached.body.trim() ? body.attached : null;
-  // Texte Kalima choisi par l'élève : le professeur reçoit le texte complet (avec les corrigés d'iʿrāb) et l'étudie mot par mot.
-  const kal = att ? kalimaFor(att.title) : null;
-  const attachedBlock = kal
-    ? `${KALIMA_STUDY}\n\nNiveau : ${kal.niveau === "avance" ? "avancé" : "intermédiaire"}\n${kal.auteur ? (kal.type === "poesie" ? "Poète : " : "Rubrique : ") + kal.auteur + "\n" : ""}\n${kal.body}`
-    : att ? `${ATTACHED}\n\nTitre : ${String(att.title || "Texte de l'élève").slice(0, 120)}\n${att.body.slice(0, 15000)}` : "";
-  const attPart = attachedBlock ? [{ type: "text", text: attachedBlock, ...(kal ? { cache_control: { type: "ephemeral" } } : {}) }] : [];
+  const attachedBlock = att ? `${ATTACHED}\n\nTitre : ${String(att.title || "Texte de l'élève").slice(0, 120)}\n${att.body.slice(0, 15000)}` : "";
+  const attPart = attachedBlock ? [{ type: "text", text: attachedBlock }] : [];
   const missionN = /^mission-(\d{1,2})$/.test(String(body.mode || "")) ? Number(String(body.mode).slice(8)) : 0;
   const mode = (MODES[body.mode] ? "\n\n" + MODES[body.mode] : "") + (missionN ? "\n\n" + missionPrompt(missionN) : "") +
     (body.teacher === "f" ? "\n\nTu es une professeure (femme) : quand tu parles de toi en arabe, utilise le féminin (مُعَلِّمَتُكَ، أَنَا سَعِيدَةٌ…)." : "") +
