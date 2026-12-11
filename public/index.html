@@ -1863,6 +1863,7 @@ async function showConj(e, box, btn){
 let errFilter="all";
 async function openErrors(focus){
   focus = Array.isArray(focus) ? focus : [];
+  convErrors=0; errBadge(); // consulté : la pastille disparaît
   if(focus.length) errFilter="all";
   openSheet("errorsMenu"); const box=$("errList"); box.replaceChildren(el("p","notice","Chargement…"));
   let list=[];

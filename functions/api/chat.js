@@ -3,6 +3,7 @@ import { identify, json } from "../../lib/auth.js";
 import { plain } from "../../lib/arabic.js";
 import { missionPrompt, readScore } from "../../lib/missions.js";
 import { kalimaFor } from "./kalima.js";
+import { KALIMA } from "../../lib/kalima.js";
 import { RULES, MODES, ATTACHED, KALIMA_STUDY, CORAN_RULES, CORAN_TOOLS, CORAN_MODES, CORRECTION } from "../../lib/rules.js";
 import { explain, findVerses } from "../../lib/coran.js";
 import { allTexts } from "../../lib/knowledge.js";
@@ -145,8 +146,13 @@ function needsTool(lastUser, data) {
 
 export async function knowledge(env) {
   const texts = await allTexts(env);
-  if (!texts.length) return "Aucun texte n'a encore été ajouté. Converse avec des mots très fréquents du Coran.";
-  return "Textes étudiés :\n\n" + texts.map((t) => `### ${t.title}\n${t.body}`).join("\n\n");
+  const base = texts.length
+    ? "Textes étudiés :\n\n" + texts.map((t) => `### ${t.title}\n${t.body}`).join("\n\n")
+    : "Aucun texte n'a encore été ajouté. Converse avec des mots très fréquents du Coran.";
+  // Textes Kalima : le texte seul (sans les exercices), pour que le professeur puisse en parler à tout moment.
+  const kal = KALIMA.map((k) => `### ${k.titre_fr} (${k.titre_ar}) — ${k.type === "poesie" ? "poème antéislamique" : "actualité"}, niveau ${k.niveau === "avance" ? "avancé" : "intermédiaire"}${k.auteur ? ", " + k.auteur : ""}\n${k.resume}\n${k.texte}`).join("\n\n");
+  return base + "\n\nTextes Kalima (niveaux intermédiaire et avancé). Tu les connais aussi : si l'élève en parle, réponds normalement (sens, mots, poète, contexte). " +
+    "Pour une étude complète mot par mot, tu peux lui proposer le bouton « Étudier un texte mot par mot » sur l'accueil.\n\n" + kal;
 }
 
 // Enregistre l'échange dans la discussion de l'élève (la crée si besoin). Renvoie l'identifiant de la discussion.
