@@ -448,6 +448,14 @@ body.voice-paused .orb i{animation-play-state:paused}
 #orb{width:min(86vw,420px);height:min(86vw,420px)}
 .call-status{margin:0;font-family:var(--title);font-size:18px;font-weight:600;text-align:center;min-height:26px}
 .call-hint{margin:0;max-width:340px;text-align:center;font-size:13px;color:#B9C3D6}
+.subs{width:100%;max-width:380px;max-height:30vh;overflow-y:auto;text-align:center;display:flex;flex-direction:column;gap:6px;padding:0 6px}
+.subs p{margin:0}
+.sub-me{font-size:13px;color:#9FC0E9}
+.sub-me::before{content:"Toi : ";font-weight:600}
+.sub-ar{font-family:var(--ar);font-size:21px;line-height:1.7;color:#FFFFFF}
+.sub-fr{font-size:14.5px;line-height:1.45;color:#F2E8D8;min-height:1.2em}
+.subs:not([hidden]) ~ .call-hint{display:none}
+.sub-fr.wait{color:#8C98AE;font-style:italic}
 .call-net{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:340px;text-align:center;font-size:13.5px;color:#F2E8D8;background:rgba(201,168,106,.16);border:1px solid rgba(201,168,106,.6);border-radius:14px;padding:10px 14px}
 .call-net .mini{color:#1F365C;background:#C9A86A;border-color:#C9A86A;font-weight:600}
 .call-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
@@ -711,11 +719,16 @@ body.incall{overflow:hidden}
   <div class="call-top"><span>Appel en direct</span><span><b id="callTimer">00:00</b> <span id="callLeft"></span></span></div>
   <div class="orbwrap"><canvas id="orb" width="640" height="640" aria-hidden="true"></canvas></div>
   <p class="call-status" id="callStatus" role="status" aria-live="polite">Connexion…</p>
+  <div class="subs" id="subs" hidden>
+    <p class="sub-me" id="subMe" hidden></p>
+    <p class="sub-ar" id="subAr" dir="rtl" lang="ar"></p>
+    <p class="sub-fr" id="subFr" lang="fr"></p>
+  </div>
   <div class="call-net" id="callNet" hidden role="status">
     <span id="callNetTxt">Réseau faible : ta voix peut arriver coupée.</span>
     <button type="button" class="mini" id="callToNormal">Passer en messages vocaux</button>
   </div>
-  <p class="call-hint">Parle quand tu veux, tu peux même couper la parole. Le texte de l'appel s'écrira ensuite dans la discussion.</p>
+  <p class="call-hint">Parle quand tu veux, tu peux même couper la parole. Le texte et sa traduction s'affichent ici, puis dans la discussion.</p>
   <div class="call-btns">
     <button type="button" class="cbtn" id="callMute" aria-pressed="false">Couper mon micro</button>
     <button type="button" class="cbtn end" id="callEnd">Raccrocher</button>
@@ -1502,8 +1515,9 @@ function missionSuccess(n, score){
 /* --- appel en direct (temps réel) --- */
 // Une boule au milieu avec des ondes qui bougent au rythme des voix ; le texte de l'appel s'écrit ensuite dans la discussion.
 const CALL = { pc:null, dc:null, audio:null, on:false, t0:0, reported:0, remaining:0, tick:null, raf:null,
-  slots:[], slotOf:{}, taken:0, respAt:{}, chain:Promise.resolve(), speaking:false, listening:false, remoteAn:null, localAn:null, level:0, phase:0, muted:false,
-  retries:0, cut:null, stats:null, prev:null, bad:0, rejoin:false };
+  chain:Promise.resolve(), speaking:false, listening:false, remoteAn:null, localAn:null, level:0, phase:0, muted:false,
+  retries:0, cut:null, stats:null, prev:null, bad:0, rejoin:false,
+  items:[], byId:{}, next:0, pump:null, live:{} };
 const fmt = (s)=> String(Math.floor(s/60)).padStart(2,"0")+":"+String(Math.floor(s%60)).padStart(2,"0");
 function callStatus(t){ $("callStatus").textContent=t; }
 function analyserFor(stream){ try{ ensureCtx(); const src=actx.createMediaStreamSource(stream); const an=actx.createAnalyser(); an.fftSize=512; src.connect(an); return an; }catch{ return null; } }
@@ -1541,38 +1555,81 @@ function report(final){
   if(final && navigator.sendBeacon){ try{ api("/api/realtime/usage",{method:"POST",headers:{"content-type":"application/json"},body,keepalive:true}).catch(()=>{}); return; }catch{} }
   api("/api/realtime/usage",{method:"POST",headers:{"content-type":"application/json"},body}).catch(()=>{});
 }
-// Un échange fini : on l'enregistre (traduit) et on l'écrit dans la discussion, dans l'ordre.
-// Les paroles de l'élève sont rangées par tour (« slots ») ; une réponse prend les tours dits avant elle,
-// en attendant (3 s au plus) que leur transcription arrive.
-function saveTurn(answer, n){
+// L'appel, dans l'ordre exact donné par OpenAI : chaque prise de parole (élève ou professeur) est un « élément ».
+// Une réponse du professeur est enregistrée avec tout ce que l'élève a dit juste avant elle, quand leurs textes sont prêts
+// (3 s d'attente au plus pour la transcription de l'élève). Puis la traduction s'affiche sous la boule et dans la discussion.
+function callItem(id, role, prev){
+  if(!id) return null;
+  if(CALL.byId[id]) return CALL.byId[id];
+  const it={id, role, text:null, at:0}; CALL.byId[id]=it;
+  const i = prev ? CALL.items.findIndex(x=>x.id===prev) : -1;
+  // On ne range jamais avant ce qui est déjà enregistré.
+  if(i>=0 && i+1>=CALL.next) CALL.items.splice(i+1,0,it); else CALL.items.push(it);
+  return it;
+}
+function pumpCall(){
+  const L=CALL.items; let j=CALL.next;
+  while(j<L.length && L[j].role==="user") j++;
+  if(j>=L.length) return;
+  const a=L[j]; if(a.text===null) return;
+  const users=L.slice(CALL.next,j);
+  if(users.some(u=>u.text===null) && Date.now()-a.at<3000) return;
+  CALL.next=j+1;
+  const question=users.map(u=>u.text||"").join(" ").trim();
+  if(a.text) saveTurn(question, a.text, a.id); else if(question) saveTurn(question, "", a.id);
+  pumpCall();
+}
+function saveTurn(question, answer, itemId){
   CALL.chain = CALL.chain.then(async()=>{
-    const end = Math.min(n ?? CALL.slots.length, CALL.slots.length);
-    for(let i=0; i<30 && CALL.slots.slice(CALL.taken,end).some(x=>x===null); i++) await new Promise(r=>setTimeout(r,100));
-    const question = CALL.slots.slice(CALL.taken,end).filter(Boolean).join(" ").trim(); CALL.taken=Math.max(CALL.taken,end);
+    if(!answer){ turns.push({role:"user",content:question}); addMsg("user",question); return; }
     try{
       const d=await apiJson("/api/realtime/turn",{method:"POST",headers:{"content-type":"application/json"},
-        body:JSON.stringify({question, answer, conversationId, voice, teacher:teacherGender(), mode, universe:"arabe"})});
+        body:JSON.stringify({question, answer, conversationId, voice, teacher:teacherGender(), mode, universe:"arabe", context:turns.slice(-6)})});
       if(d.conversationId) conversationId=d.conversationId;
       if(question){ turns.push({role:"user",content:question}); addMsg("user",question); }
       turns.push({role:"assistant",content:d.text}); const am=addMsg("assistant",d.text);
       noteErrors(d.errors); carnetLink(am, d.errors); if(d.missionDone) missionSuccess(d.missionDone, d.missionScore);
-    }catch(err){ if(question) addMsg("user",question); addMsg("assistant",answer); }
+      const fr=d.text.slice(answer.length).trim();
+      if(CALL.on && CALL.live.id===itemId){ $("subFr").textContent=fr; $("subFr").classList.remove("wait"); }
+    }catch(err){ if(question) addMsg("user",question); addMsg("assistant",answer); if(CALL.on && CALL.live.id===itemId){ $("subFr").textContent=""; $("subFr").classList.remove("wait"); } }
   });
+}
+// Sous-titres : ce que le professeur dit (arabe, au fil de sa voix), puis la traduction dès qu'elle est prête.
+function subTeacher(id, text, done){
+  if(CALL.live.id!==id){ CALL.live={id, text:""}; $("subFr").textContent=""; }
+  CALL.live.text = done ? text : CALL.live.text + text;
+  $("subs").hidden=false; $("subAr").textContent=CALL.live.text;
+  if(done){ $("subFr").textContent="traduction…"; $("subFr").classList.add("wait"); }
+  $("subs").scrollTop=$("subs").scrollHeight;
+}
+// « Toi : » montre ce que l'élève vient de dire (tous ses morceaux depuis la dernière réponse, dans l'ordre).
+function subMe(){
+  const L=CALL.items; let k=-1; for(let i=L.length-1;i>=0;i--) if(L[i].role==="assistant"){ k=i; break; }
+  let us=L.slice(k+1).filter(x=>x.role==="user" && x.text);
+  if(!us.length && k>=0){ let j=k-1; while(j>=0 && L[j].role==="user") j--; us=L.slice(j+1,k).filter(x=>x.text); }
+  const t=us.map(x=>x.text).join(" "); if(!t) return;
+  $("subs").hidden=false; $("subMe").hidden=false; $("subMe").textContent=t;
 }
 function onEvent(e){
   let m; try{ m=JSON.parse(e.data); }catch{ return; }
   switch(m.type){
-    case "input_audio_buffer.committed": CALL.slotOf[m.item_id]=CALL.slots.length; CALL.slots.push(null); break;
+    case "conversation.item.added": case "conversation.item.created":
+      if(m.item && m.item.type==="message" && (m.item.role==="user"||m.item.role==="assistant")) callItem(m.item.id, m.item.role, m.previous_item_id);
+      break;
+    case "input_audio_buffer.committed": callItem(m.item_id, "user", m.previous_item_id); break;
     case "conversation.item.input_audio_transcription.completed": {
-      const t=(m.transcript||"").trim(); if(m.item_id in CALL.slotOf) CALL.slots[CALL.slotOf[m.item_id]]=t; else if(t) CALL.slots.push(t); break; }
-    case "conversation.item.input_audio_transcription.failed": if(m.item_id in CALL.slotOf) CALL.slots[CALL.slotOf[m.item_id]]=""; break;
-    case "response.created": if(m.response && m.response.id) CALL.respAt[m.response.id]=CALL.slots.length; break;
+      const it=callItem(m.item_id,"user"); if(it){ it.text=(m.transcript||"").trim(); subMe(); } pumpCall(); break; }
+    case "conversation.item.input_audio_transcription.failed": { const it=callItem(m.item_id,"user"); if(it) it.text=""; pumpCall(); break; }
+    case "response.output_audio_transcript.delta": case "response.audio_transcript.delta":
+      if(m.item_id && m.delta) subTeacher(m.item_id, m.delta, false); break;
+    case "response.output_audio_transcript.done": case "response.audio_transcript.done": {
+      const it=callItem(m.item_id || ("r-"+m.response_id), "assistant");
+      if(it){ it.text=(m.transcript||"").trim(); it.at=Date.now(); if(it.text) subTeacher(it.id, it.text, true); }
+      pumpCall(); break; }
     case "input_audio_buffer.speech_started": CALL.listening=true; callStatus("Je t'écoute…"); break;
     case "input_audio_buffer.speech_stopped": CALL.listening=false; callStatus("…"); break;
     case "output_audio_buffer.started": case "response.output_audio.delta": CALL.speaking=true; callStatus(teacherOf().n+" parle…"); break;
     case "output_audio_buffer.stopped": case "output_audio_buffer.cleared": CALL.speaking=false; callStatus("À toi, parle quand tu veux."); break;
-    case "response.output_audio_transcript.done": case "response.audio_transcript.done":
-      if(m.transcript && m.transcript.trim()) saveTurn(m.transcript.trim(), CALL.respAt[m.response_id]); break;
     case "error": console.log("Appel :", m.error); break;
   }
 }
@@ -1647,7 +1704,9 @@ async function startCall(){
   unlockAudio(); ensureCtx(); stopRec(false); player.pause(); reveal();
   if(!document.body.classList.contains("chatting")){ if(universe!=="arabe") setUniverse("arabe"); newChat(); }
   $("intro").hidden=true;
-  CALL.on=true; CALL.t0=0; CALL.reported=0; CALL.slots=[]; CALL.slotOf={}; CALL.taken=0; CALL.respAt={}; CALL.speaking=CALL.listening=false; CALL.muted=false;
+  CALL.on=true; CALL.t0=0; CALL.reported=0; CALL.items=[]; CALL.byId={}; CALL.next=0; CALL.live={}; CALL.speaking=CALL.listening=false; CALL.muted=false;
+  $("subs").hidden=true; $("subMe").hidden=true; $("subAr").textContent=""; $("subFr").textContent="";
+  clearInterval(CALL.pump); CALL.pump=setInterval(pumpCall, 500);
   CALL.retries=0; CALL.rejoin=false; clearTimeout(CALL.cut); CALL.cut=null; netBanner(false);
   $("callMute").setAttribute("aria-pressed","false"); $("callMute").textContent="Couper mon micro";
   $("call").hidden=false; document.body.classList.add("incall"); callStatus("Connexion…"); $("callTimer").textContent="00:00"; $("callLeft").textContent="";
@@ -1671,7 +1730,8 @@ async function startCall(){
 }
 function endCall(msg){
   if(!CALL.on) return;
-  CALL.on=false; clearInterval(CALL.tick); clearInterval(CALL.stats); clearTimeout(CALL.cut); CALL.cut=null; netBanner(false); report(true); CALL.t0=0;
+  CALL.on=false; clearInterval(CALL.tick); clearInterval(CALL.stats); clearInterval(CALL.pump);
+  for(const it of CALL.items) if(it.text===null) it.text=""; CALL.items.forEach(it=>{ if(it.role==="assistant" && !it.at) it.at=1; }); pumpCall(); clearTimeout(CALL.cut); CALL.cut=null; netBanner(false); report(true); CALL.t0=0;
   try{ CALL.dc?.close(); }catch{} try{ CALL.pc?.close(); }catch{}
   if(CALL.audio){ CALL.audio.pause(); CALL.audio.srcObject=null; }
   CALL.pc=CALL.dc=null; CALL.remoteAn=null; CALL.localAn=null;

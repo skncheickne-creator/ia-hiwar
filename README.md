@@ -104,3 +104,5 @@ Le tableau est préparé une seule fois par verbe et par temps (`POST /api/conj`
 - Coupure courte du réseau : la ligne est gardée 8 s, puis rouverte automatiquement (3 essais). Le professeur reprend là où vous en étiez, le minuteur continue.
 - Réseau faible (paquets perdus, délai) : un bandeau le signale et propose de passer aux messages vocaux.
 - Réduction du bruit de la rue (`REALTIME_NOISE`, par défaut near_field ; far_field si le téléphone est loin de la bouche) et un professeur qui attend un peu plus avant de répondre (`REALTIME_EAGERNESS`, par défaut low).
+- Sous-titres pendant l'appel : l'arabe du professeur au fil de sa voix, sa traduction dès qu'elle est prête, et ce que l'appli a entendu de l'élève (« Toi : »).
+- Les échanges sont rangés dans l'ordre exact donné par OpenAI (éléments de la conversation), puis enregistrés. Traduction fidèle phrase par phrase avec le contexte des échanges précédents (`CALL_TEXT_MODEL`, par défaut claude-sonnet-5-5, Haiku en secours).

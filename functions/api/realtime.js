@@ -90,7 +90,10 @@ export async function session({ request, env }) {
           instructions: instr,
           audio: {
             input: {
-              transcription: { model: env.REALTIME_TRANSCRIBE_MODEL || "gpt-4o-transcribe", language: "ar" },
+              transcription: {
+                model: env.REALTIME_TRANSCRIBE_MODEL || "gpt-4o-transcribe", language: "ar",
+                prompt: "Un élève qui apprend l'arabe parle avec son professeur. Transcris exactement ce qu'il dit, en arabe, avec ses fautes, sans corriger.",
+              },
               // Bruit de la rue : réduction de bruit, et le professeur attend un peu plus avant de répondre.
               noise_reduction: { type: env.REALTIME_NOISE || "near_field" },
               turn_detection: { type: "semantic_vad", eagerness: env.REALTIME_EAGERNESS || "low" },
@@ -143,16 +146,20 @@ export async function turn({ request, env }) {
   const answer = clip(body.answer, 4000);
   if (!answer) return json({ error: "Rien à enregistrer." }, 400);
   const mission = /^mission-(\d{1,2})$/.test(String(body.mode || "")) ? Number(String(body.mode).slice(8)) : 0;
-  const model = env.CLAUDE_MODEL || "claude-haiku-5-5";
+  // Une traduction fidèle compte plus que la vitesse ici : Sonnet par défaut, Haiku en secours.
+  const models = [...new Set([env.CALL_TEXT_MODEL || "claude-sonnet-5-5", env.CLAUDE_MODEL || "claude-haiku-5-5"])];
+  const context = Array.isArray(body.context) ? body.context.slice(-6).map((t) => `${t.role === "user" ? "Élève" : "Professeur"} : ${clip(t.content, 300)}`).join("\n") : "";
   let info = null;
-  try {
+  for (const model of models) try {
     const res = await callClaude(env, {
       model,
       max_tokens: 1500,
       output_config: { effort: "low" },
       ...(/haiku/.test(model) ? { thinking: { type: "disabled" } } : {}),
       system:
-        "Tu reçois un échange oral d'un cours d'arabe : ce que l'élève a dit, puis la réponse orale du professeur (en arabe). " +
+        "Tu reçois un échange oral d'un cours d'arabe : ce que l'élève a dit (transcrit automatiquement, il peut y avoir des fautes de l'élève ou de transcription), puis la réponse orale du professeur (en arabe). " +
+        "La traduction doit être FIDÈLE, phrase par phrase, dans le même ordre : chaque phrase arabe a sa phrase française, sans rien résumer, sans rien ajouter, sans rien expliquer. " +
+        "Garde les noms propres (Muḥammad, Abū Bakr, La Mecque…). Si le professeur cite ou corrige une forme arabe (« لَا نَقُولُ … بَلْ نَقُولُ … »), écris-la en translittération entre guillemets. " +
         "Réponds UNIQUEMENT par un objet JSON, sans autre texte :\n" +
         '{"fr": "traduction française fidèle et complète de la réponse du professeur, sans rien ajouter (jamais d\'anglais)", ' +
         '"erreurs": [{"faux": "ce que l\'élève a dit de faux", "juste": "la forme correcte", "raison": "la raison en arabe simple", "raison_fr": "la raison en français", "conj": null}], ' +
@@ -160,12 +167,13 @@ export async function turn({ request, env }) {
         "Dans « erreurs », mets seulement les fautes que le professeur a explicitement corrigées dans sa réponse (deux au plus), sinon une liste vide. " +
         'Si une faute porte sur la conjugaison d\'un verbe, remplace son « conj » null par {"verbe": "le verbe à l\'accompli, 3e personne du masculin singulier, vocalisé", "temps": "ٱلْمَاضِي, ٱلْمُضَارِعُ, ٱلْأَمْرُ, ou la même chose suivie de ٱلْمَبْنِيُّ لِلْمَجْهُولِ (le temps de la forme correcte)"}. ' +
         (mission ? 'Si le professeur annonce les notes de fin de mission, remplace null par {"mission": n, "grammaire": n, "conjugaison": n, "aisance": n} (chaque note sur 5).' : "Laisse « note » à null."),
-      messages: [{ role: "user", content: `Élève : ${question}\n\nProfesseur : ${answer}` }],
+      messages: [{ role: "user", content: (context ? `Contexte (échanges précédents, à ne pas traduire) :\n${context}\n\n---\n` : "") + `Élève : ${question}\n\nProfesseur : ${answer}` }],
     });
     if (res.ok) {
       const d = await res.json();
       info = parseJson((d.content || []).filter((b) => b.type === "text").map((b) => b.text).join(""));
-    }
+      if (info && typeof info.fr === "string" && info.fr.trim()) break;
+    } else console.log("Traduction de l'appel refusée", model, res.status);
   } catch (e) {
     console.log("Traduction de l'appel impossible", e && e.message);
   }
