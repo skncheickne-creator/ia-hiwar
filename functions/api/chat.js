@@ -1,6 +1,7 @@
 // Le cerveau : envoie la conversation à Claude avec les règles et les textes étudiés.
 import { identify, json } from "../../lib/auth.js";
 import { plain } from "../../lib/arabic.js";
+import { missionPrompt } from "../../lib/missions.js";
 import { RULES, MODES, ATTACHED, CORAN_RULES, CORAN_TOOLS, CORAN_MODES, CORRECTION } from "../../lib/rules.js";
 import { explain, findVerses } from "../../lib/coran.js";
 import { allTexts } from "../../lib/knowledge.js";
@@ -229,7 +230,8 @@ export async function onRequestPost({ request, env }) {
 
   const att = body.attached && typeof body.attached.body === "string" && body.attached.body.trim() ? body.attached : null;
   const attachedBlock = att ? `${ATTACHED}\n\nTitre : ${String(att.title || "Texte de l'élève").slice(0, 120)}\n${att.body.slice(0, 15000)}` : "";
-  const mode = (MODES[body.mode] ? "\n\n" + MODES[body.mode] : "") +
+  const missionN = /^mission-(\d{1,2})$/.test(String(body.mode || "")) ? Number(String(body.mode).slice(8)) : 0;
+  const mode = (MODES[body.mode] ? "\n\n" + MODES[body.mode] : "") + (missionN ? "\n\n" + missionPrompt(missionN) : "") +
     (body.teacher === "f" ? "\n\nTu es une professeure (femme) : quand tu parles de toi en arabe, utilise le féminin (مُعَلِّمَتُكَ، أَنَا سَعِيدَةٌ…)." : "") +
     (NAMES[body.voice] ? `\n\nTu t'appelles ${NAMES[body.voice]}. Si l'élève te demande ton nom, ou quand tu te présentes au début de la discussion, dis-le en arabe.` : "");
   const model = env.CLAUDE_MODEL || "claude-haiku-5-5";
@@ -298,6 +300,9 @@ export async function onRequestPost({ request, env }) {
   let text = (data.content || []).filter((b) => b.type === "text").map((b) => b.text).join("").trim();
   const taken = takeErrors(text);
   text = taken.text;
+  // Mission réussie : la ligne cachée est retirée, et la réussite est notée.
+  const missionDone = !!missionN && /@@\s*MISSION_REUSSIE/i.test(text);
+  text = text.replace(/^[ \t]*@@\s*MISSION_REUSSIE.*$/gim, "").trim();
   if (text) text = await fixTranslation(env, model, text, data.stop_reason === "max_tokens");
   if (!text) {
     console.log("Réponse vide de Claude", data.stop_reason, JSON.stringify(data.usage));
@@ -306,8 +311,13 @@ export async function onRequestPost({ request, env }) {
   let saved = {};
   try {
     saved = await save(env, who, body, messages[messages.length - 1].content, text, taken.errors);
+    if (missionDone && saved.conversationId) {
+      const d = await safeDb(env);
+      if (d) await d.prepare("INSERT INTO missions_done (id, owner, mission, conversation_id, created_at) VALUES (?, ?, ?, ?, ?)")
+        .bind(crypto.randomUUID(), who.role === "teacher" ? "teacher" : who.id, missionN, saved.conversationId, now()).run();
+    }
   } catch (err) {
     console.log("Discussion non enregistrée", err && err.message);
   }
-  return json({ text, errors: taken.errors, ...saved });
+  return json({ text, errors: taken.errors, missionDone: missionDone ? missionN : 0, ...saved });
 }

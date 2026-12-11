@@ -43,6 +43,11 @@ Les fichiers du Coran et des tafsirs sont préparés à chaque mise en ligne (`s
 
 À l'ouverture, une page affiche la citation « لَا تَنْتَظِرْ أَنْ تَتَعَلَّمَ لِتَتَكَلَّمَ، بَلْ تَكَلَّمْ لِتَتَعَلَّمَ » avec une animation, puis trois boutons : **Recevoir un code** (message WhatsApp), **J'ai déjà mon code** et **Je veux seulement visiter** (sans code, discussions non enregistrées, limite par jour : `VISIT_LIMIT`). La citation reste ensuite en haut de l'accueil.
 
+## Missions Mutakallim et carnet d'erreurs
+
+- **Missions** (univers « Parler arabe ») : le bouton « Réaliser 1 mission Mutakallim » ouvre les 30 missions en trois niveaux (`lib/missions.js`). Le professeur présente la mission, fait parler l'élève, et la déclare réussie quand le critère est atteint ; le compteur « x / 30 » s'affiche sur le bouton.
+- **Carnet d'erreurs** : chaque faute corrigée (deux au plus par échange) est rangée avec l'heure, le professeur et l'univers. Bouton carnet en haut de chaque discussion, et dans le menu ☰ de l'accueil.
+
 ## Vérifier avant d'envoyer
 
 Après un enregistrement, la phrase transcrite s'affiche : l'élève peut la réécouter, la corriger, recommencer ou annuler avant de l'envoyer. Réglage dans **Voix → Avant d'envoyer ma voix** (« Envoi direct » pour envoyer sans vérifier). Pour une photo de texte, le bouton **Refaire** reprend la photo ; le texte n'est envoyé qu'avec la question suivante.
