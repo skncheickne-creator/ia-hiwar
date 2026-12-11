@@ -402,6 +402,17 @@ body.voice-paused .orb i{animation-play-state:paused}
 .mdone b{font-family:var(--title);font-size:16px;color:var(--ink)}
 .mdone span{font-size:13px;color:var(--muted)}
 .mdone .side{margin-top:6px}
+.mstats{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.mstats span{font-size:12.5px;font-weight:600;background:var(--bg);border:1px solid var(--gold);border-radius:999px;padding:3px 10px;color:var(--ink)}
+.mcard{position:relative}
+.mscore{margin-left:auto;flex:none;font:600 11.5px var(--title);color:var(--gold)}
+.mcard.tried{border-style:dashed}
+.mcard.tried .mscore{color:#C0453A}
+.mdone .mmention{font-size:15px;color:var(--ink)}
+.mdone .mmention span{font-family:var(--ar);font-size:18px;font-weight:600;color:var(--gold)}
+.mdone .mcrit{font-size:12.5px}
+.mdone.retry{border-style:dashed}
+.mbtns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -1038,7 +1049,7 @@ async function send(text, extra={}){
     turns.push({role:"assistant",content:d.text});
     const m = addMsg("assistant", d.text);
     noteErrors(d.errors);
-    if(d.missionDone) setTimeout(()=>missionSuccess(d.missionDone), 50);
+    if(d.missionDone) setTimeout(()=>missionSuccess(d.missionDone, d.missionScore), 50);
     hush(m);
     listenNext = await speakReply(m, d.text, d.assistantMessageId);
     // Voix finie, arrêtée ou impossible : le texte s'affiche (sauf pendant une pause, il attend la fin).
@@ -1330,36 +1341,53 @@ async function fileToText(file){
 }
 
 /* --- les 30 missions du Mutakallim (« Parler arabe ») --- */
-let missionsCache = null, missionsDone = [];
+// Chaque mission est notée sur 20 (4 critères sur 5). Réussie à partir de 10 ; on garde la meilleure note.
+let missionsCache = null, mScores = {};
 const LEVELS = {1:"Niveau 1 · Je parle de moi", 2:"Niveau 2 · Je raconte et j'explique", 3:"Niveau 3 · Je donne mon avis et je convaincs"};
 const missionN = ()=> /^mission-\d+$/.test(mode||"") ? Number(mode.slice(8)) : 0;
-function localDone(){ try{ return JSON.parse(store.get("hiwar-missions")||"[]"); }catch{ return []; } }
+const MENTION = (t)=> t>=18?["مُمْتَازٌ","Excellent"] : t>=15?["جَيِّدٌ جِدًّا","Très bien"] : t>=12?["جَيِّدٌ","Bien"] : t>=10?["مَقْبُولٌ","Passable"] : ["حَاوِلْ مَرَّةً أُخْرَى","À refaire"];
+const isDone = (n)=> n in mScores && (mScores[n]===null || mScores[n]>=10);
+function mStats(){
+  const done=Object.keys(mScores).map(Number).filter(isDone);
+  const noted=done.map(n=>mScores[n]).filter(x=>typeof x==="number");
+  const pts=noted.reduce((a,b)=>a+b,0);
+  return { done:done.length, pts, avg: noted.length ? Math.round(pts/noted.length*10)/10 : null };
+}
+function localScores(){
+  try{ const s=JSON.parse(store.get("hiwar-mscores")||"null"); if(s) return s;
+    const old=JSON.parse(store.get("hiwar-missions")||"[]"); return Object.fromEntries(old.map(n=>[n,null])); }catch{ return {}; }
+}
+function showCount(){ const st=mStats(); $("missionCount").textContent = st.done+" / 30 · "+st.pts+" pts"; }
 async function loadMissions(){
   try{
     const d=await apiJson("/api/missions"); missionsCache=d.missions;
-    missionsDone = d.saved ? d.done.map(x=>x.n) : localDone();
-  }catch{ missionsDone = localDone(); }
-  $("missionCount").textContent = missionsDone.length+" / 30";
-  return missionsCache;
+    mScores = d.saved ? Object.fromEntries(d.done.map(x=>[x.n,x.best])) : localScores();
+  }catch{ mScores = localScores(); }
+  showCount(); return missionsCache;
 }
 async function openMissions(){
   unlockAudio(); ensureCtx(); stopRec(false);
   newChat(); $("intro").hidden=true;
   const list = missionsCache || await loadMissions(); if(!list) return showError("Les missions ne sont pas disponibles. Réessaie.");
+  const st=mStats();
   const row=el("div","row ai"); const av=el("span","av"); av.innerHTML=faceSvg(teacherOf()); row.append(av);
   const m=el("div","msg ai mboard");
   const hi=el("div","body","اِخْتَرْ مُهِمَّتَكَ! تَكَلَّمْ، وَأَنَا أُسَاعِدُكَ حَتَّى تُنْجِزَهَا."); hi.dir="rtl"; hi.lang="ar";
-  m.append(hi, el("div","fr","Choisis ta mission ! Tu parles, et je t'aide jusqu'à ce que tu la réussisses. ("+missionsDone.length+" / 30 réussies)"));
+  m.append(hi, el("div","fr","Choisis ta mission ! Tu parles, et je t'aide jusqu'à ce que tu la réussisses. Chaque mission est notée sur 20."));
+  const sc=el("div","mstats");
+  sc.append(el("span","",""+st.done+" / 30 réussies"), el("span","",st.pts+" / 600 points"), el("span","", st.avg===null?"Moyenne : —":"Moyenne : "+String(st.avg).replace(".",",")+" / 20"));
+  m.append(sc);
   for(const lvl of [1,2,3]){
     m.append(el("h4","mlvl",LEVELS[lvl]));
     const g=el("div","mgrid2");
     for(const x of list.filter(y=>y.lvl===lvl)){
-      const done=missionsDone.includes(x.n);
-      const b=el("button","mcard"+(done?" done":"")); b.type="button"; b.title=x.task;
-      b.setAttribute("aria-label","Mission "+x.n+" : "+x.f+(done?" (réussie)":""));
+      const done=isDone(x.n), tried=(x.n in mScores) && !done, best=mScores[x.n];
+      const b=el("button","mcard"+(done?" done":tried?" tried":"")); b.type="button"; b.title=x.task;
+      b.setAttribute("aria-label","Mission "+x.n+" : "+x.f+(done?" (réussie"+(typeof best==="number"?", "+best+" sur 20":"")+")":tried?" (à refaire, "+best+" sur 20)":""));
       const num=el("span","mnum",done?"✓":String(x.n)); const tt=el("span","mtt"); const a=el("b","",x.t); a.lang="ar"; a.dir="rtl";
       tt.append(a, el("small","",x.f)); b.append(num,tt);
-      b.onclick=()=>{ row.remove(); mode="mission-"+x.n; chatHead(); send("أُرِيدُ أَنْ أُنْجِزَ ٱلْمُهِمَّةَ رَقْمَ "+String(x.n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d])+": "+x.t+"."); };
+      if(typeof best==="number") b.append(el("span","mscore",best+"/20"));
+      b.onclick=()=>startMission(x, row);
       g.append(b);
     }
     m.append(g);
@@ -1367,15 +1395,31 @@ async function openMissions(){
   row.append(m); $("msgs").append(row); window.scrollTo(0,0);
   $("chatSub").textContent="Missions Mutakallim";
 }
-function missionSuccess(n){
+function startMission(x, board){
+  board?.remove(); mode="mission-"+x.n; chatHead();
+  send("أُرِيدُ أَنْ أُنْجِزَ ٱلْمُهِمَّةَ رَقْمَ "+String(x.n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d])+": "+x.t+".");
+}
+function missionSuccess(n, score){
   if(!n) return;
-  if(!missionsDone.includes(n)){ missionsDone.push(n); if(role!=="student" && role!=="teacher") store.set("hiwar-missions",JSON.stringify(missionsDone)); }
-  $("missionCount").textContent = missionsDone.length+" / 30";
-  const x=(missionsCache||[]).find(y=>y.n===n);
-  const c=el("div","mdone"); c.setAttribute("role","status");
-  c.append(el("b","","Mission "+n+" réussie"+(x?" : "+x.f:"")+" !"), el("span","",missionsDone.length+" / 30 missions Mutakallim réussies"));
-  const again=el("button","side","Choisir une autre mission"); again.type="button"; again.onclick=openMissions; c.append(again);
-  $("msgs").append(c);
+  const total = score && typeof score.total==="number" ? score.total : null;
+  const prev = mScores[n];
+  if(!(n in mScores) || (total!==null && (prev===null || prev===undefined || total>prev))) mScores[n] = total;
+  if(role!=="student" && role!=="teacher") store.set("hiwar-mscores", JSON.stringify(mScores));
+  showCount();
+  const x=(missionsCache||[]).find(y=>y.n===n), ok = total===null || total>=10, st=mStats();
+  const c=el("div","mdone"+(ok?"":" retry")); c.setAttribute("role","status");
+  if(total===null) c.append(el("b","","Mission "+n+" réussie"+(x?" : "+x.f:"")+" !"));
+  else{
+    const [ar,fr]=MENTION(total);
+    c.append(el("b","",(ok?"Mission "+n+" réussie : ":"Mission "+n+" à refaire : ")+total+" / 20"));
+    const me=el("span","mmention"); const a=el("span","",ar); a.lang="ar"; me.append(a, document.createTextNode(" · "+fr)); c.append(me);
+    if(score.mission!=null) c.append(el("span","mcrit","Mission "+score.mission+"/5 · Grammaire "+score.grammaire+"/5 · Conjugaison "+score.conjugaison+"/5 · Aisance "+score.aisance+"/5"));
+  }
+  c.append(el("span","",st.done+" / 30 missions réussies · "+st.pts+" points"+(st.avg===null?"":" · moyenne "+String(st.avg).replace(".",",")+" / 20")));
+  const btns=el("div","mbtns");
+  if(x){ const again=el("button","side",ok?"Refaire pour améliorer ma note":"Refaire cette mission"); again.type="button"; again.onclick=()=>{ newChat(); $("intro").hidden=true; startMission(x); }; btns.append(again); }
+  const other=el("button","side","Choisir une autre mission"); other.type="button"; other.onclick=openMissions; btns.append(other);
+  c.append(btns); $("msgs").append(c); c.scrollIntoView({block:"nearest",behavior:"smooth"});
 }
 
 /* --- carnet d'erreurs --- */

@@ -1,7 +1,7 @@
 // Le cerveau : envoie la conversation à Claude avec les règles et les textes étudiés.
 import { identify, json } from "../../lib/auth.js";
 import { plain } from "../../lib/arabic.js";
-import { missionPrompt } from "../../lib/missions.js";
+import { missionPrompt, readScore } from "../../lib/missions.js";
 import { RULES, MODES, ATTACHED, CORAN_RULES, CORAN_TOOLS, CORAN_MODES, CORRECTION } from "../../lib/rules.js";
 import { explain, findVerses } from "../../lib/coran.js";
 import { allTexts } from "../../lib/knowledge.js";
@@ -300,9 +300,10 @@ export async function onRequestPost({ request, env }) {
   let text = (data.content || []).filter((b) => b.type === "text").map((b) => b.text).join("").trim();
   const taken = takeErrors(text);
   text = taken.text;
-  // Mission réussie : la ligne cachée est retirée, et la réussite est notée.
-  const missionDone = !!missionN && /@@\s*MISSION_REUSSIE/i.test(text);
-  text = text.replace(/^[ \t]*@@\s*MISSION_REUSSIE.*$/gim, "").trim();
+  // Fin de mission : la ligne de note cachée est retirée, et la note est comptée (barème sur 20).
+  const score = missionN ? readScore(text) : null;
+  const missionDone = !!score;
+  text = text.replace(/^[ \t]*@@\s*MISSION_(REUSSIE|NOTE).*$/gim, "").trim();
   if (text) text = await fixTranslation(env, model, text, data.stop_reason === "max_tokens");
   if (!text) {
     console.log("Réponse vide de Claude", data.stop_reason, JSON.stringify(data.usage));
@@ -313,11 +314,11 @@ export async function onRequestPost({ request, env }) {
     saved = await save(env, who, body, messages[messages.length - 1].content, text, taken.errors);
     if (missionDone && saved.conversationId) {
       const d = await safeDb(env);
-      if (d) await d.prepare("INSERT INTO missions_done (id, owner, mission, conversation_id, created_at) VALUES (?, ?, ?, ?, ?)")
-        .bind(crypto.randomUUID(), who.role === "teacher" ? "teacher" : who.id, missionN, saved.conversationId, now()).run();
+      if (d) await d.prepare("INSERT INTO missions_done (id, owner, mission, conversation_id, created_at, score, detail) VALUES (?, ?, ?, ?, ?, ?, ?)")
+        .bind(crypto.randomUUID(), who.role === "teacher" ? "teacher" : who.id, missionN, saved.conversationId, now(), score.total, JSON.stringify(score)).run();
     }
   } catch (err) {
     console.log("Discussion non enregistrée", err && err.message);
   }
-  return json({ text, errors: taken.errors, missionDone: missionDone ? missionN : 0, ...saved });
+  return json({ text, errors: taken.errors, missionDone: missionDone ? missionN : 0, missionScore: score, ...saved });
 }

@@ -12,9 +12,10 @@ export async function list({ request, env }) {
     const d = await safeDb(env);
     if (d) {
       saved = true;
-      const { results } = await d.prepare("SELECT mission, MIN(created_at) AS at FROM missions_done WHERE owner = ? GROUP BY mission")
+      // Meilleure note de chaque mission (une note manquante = ancienne réussite, comptée sans points).
+      const { results } = await d.prepare("SELECT mission, MAX(COALESCE(score, -1)) AS best, COUNT(*) AS tries, MIN(created_at) AS at FROM missions_done WHERE owner = ? GROUP BY mission")
         .bind(who.role === "teacher" ? "teacher" : who.id).all().catch(() => ({ results: [] }));
-      done = (results || []).map((r) => ({ n: r.mission, at: r.at }));
+      done = (results || []).map((r) => ({ n: r.mission, best: r.best < 0 ? null : r.best, tries: r.tries, at: r.at }));
     }
   }
   return json({ missions, done, saved });
