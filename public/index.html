@@ -905,7 +905,7 @@ async function api(path, opts={}){
   }
   return res;
 }
-async function apiJson(path, opts){ const r = await api(path, opts); const d = await r.json().catch(()=>({})); if(!r.ok) throw new Error(d.error || "Erreur réseau. Réessaie."); return d; }
+async function apiJson(path, opts){ const r = await api(path, opts); const d = await r.json().catch(()=>({})); if(!r.ok) throw new Error((d.error || "Erreur réseau. Réessaie.") + (d.detail ? " (détail : "+d.detail+")" : "")); return d; }
 
 /* --- accès --- */
 // Page d'accueil (citation + 3 boutons), affichée quand on n'a pas de code.
@@ -1577,7 +1577,7 @@ async function startCall(){
     pc.onconnectionstatechange=()=>{ if(["failed","disconnected"].includes(pc.connectionState) && CALL.on) endCall("La connexion a été coupée. Tu peux rappeler, ou continuer en mode normal."); };
     const offer=await pc.createOffer(); await pc.setLocalDescription(offer);
     const r=await fetch("https://api.openai.com/v1/realtime/calls",{method:"POST",body:offer.sdp,headers:{Authorization:"Bearer "+s.key,"Content-Type":"application/sdp"}});
-    if(!r.ok) throw new Error("L'appel n'a pas pu démarrer. Réessaie, ou continue en mode normal.");
+    if(!r.ok){ const t=await r.text().catch(()=>""); let m=t; try{ m=JSON.parse(t).error.message; }catch{} throw new Error("L'appel n'a pas pu démarrer. Réessaie, ou continue en mode normal. (détail : "+r.status+" "+String(m).slice(0,200)+")"); }
     await pc.setRemoteDescription({type:"answer", sdp:await r.text()});
     if(!CALL.on){ pc.close(); return; }
     CALL.t0=Date.now(); callStatus("Appel en cours…");

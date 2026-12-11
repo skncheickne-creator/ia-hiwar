@@ -63,31 +63,46 @@ export async function session({ request, env }) {
     LIVE,
   ].filter(Boolean).join("\n\n");
 
-  const res = await fetch((env.OPENAI_BASE || "https://api.openai.com") + "/v1/realtime/client_secrets", {
-    method: "POST",
-    headers: { authorization: `Bearer ${env.OPENAI_API_KEY}`, "content-type": "application/json" },
-    body: JSON.stringify({
-      expires_after: { anchor: "created_at", seconds: 120 },
-      session: {
-        type: "realtime",
-        model: env.REALTIME_MODEL || "gpt-realtime-2.1-mini",
-        instructions,
-        audio: {
-          input: {
-            transcription: { model: env.REALTIME_TRANSCRIBE_MODEL || "gpt-4o-transcribe", language: "ar" },
-            turn_detection: { type: "semantic_vad", eagerness: "auto" },
+  // On essaie le modèle choisi, puis des modèles de secours ; si les consignes sont jugées trop longues,
+  // on raccourcit les textes. Le détail de l'erreur d'OpenAI est renvoyé pour comprendre un refus.
+  const kn = await knowledge(env);
+  const shorter = instructions.replace(kn, kn.slice(0, 15000));
+  const models = [...new Set([env.REALTIME_MODEL || "gpt-realtime-2.1-mini", "gpt-realtime-mini", "gpt-realtime"])];
+  let detail = "", instr = instructions;
+  for (let i = 0; i < models.length + 1; i++) {
+    const model = models[Math.min(i, models.length - 1)];
+    const res = await fetch((env.OPENAI_BASE || "https://api.openai.com") + "/v1/realtime/client_secrets", {
+      method: "POST",
+      headers: { authorization: `Bearer ${env.OPENAI_API_KEY}`, "content-type": "application/json" },
+      body: JSON.stringify({
+        expires_after: { anchor: "created_at", seconds: 120 },
+        session: {
+          type: "realtime",
+          model,
+          instructions: instr,
+          audio: {
+            input: {
+              transcription: { model: env.REALTIME_TRANSCRIBE_MODEL || "gpt-4o-transcribe", language: "ar" },
+              turn_detection: { type: "semantic_vad", eagerness: "auto" },
+            },
+            output: { voice },
           },
-          output: { voice },
         },
-      },
-    }),
-  });
-  if (!res.ok) {
-    console.log("Erreur appel en direct", res.status, await res.text());
-    return json({ error: "L'appel en direct n'est pas disponible pour le moment. Continue en mode normal." }, 502);
+      }),
+    });
+    if (res.ok) {
+      const s = await res.json();
+      return json({ key: s.value, model, remaining: limit - spent, limit });
+    }
+    const raw = await res.text();
+    let msg = raw;
+    try { const e = JSON.parse(raw).error; msg = (e && (e.message || e.code)) || raw; } catch {}
+    detail = `${res.status} ${String(msg).slice(0, 300)}`;
+    console.log("Erreur appel en direct", model, detail);
+    if (res.status === 401 || res.status === 429) break; // clé refusée ou crédits / quota : inutile d'insister
+    if (/instruction|too long|maximum|context|length/i.test(msg) && instr === instructions) { instr = shorter; i--; continue; }
   }
-  const s = await res.json();
-  return json({ key: s.value, model: env.REALTIME_MODEL || "gpt-realtime-2.1-mini", remaining: limit - spent, limit });
+  return json({ error: "L'appel en direct n'a pas pu démarrer. Continue en mode normal.", detail }, 502);
 }
 
 // Le téléphone signale les secondes d'appel écoulées (pendant l'appel et en raccrochant).
