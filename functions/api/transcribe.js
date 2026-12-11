@@ -5,7 +5,8 @@ import { VOCAB } from "../../lib/texts.js";
 const BASE_PROMPT =
   "Élève débutant qui parle arabe classique, avec des mots du Coran et des textes étudiés. " +
   "Transcris EXACTEMENT ce que l'élève prononce, avec les voyelles (harakāt, tanwīn) telles qu'il les dit, même quand il fait une faute de grammaire ou de conjugaison : ne corrige jamais sa phrase. " +
-  "Distingue bien les lettres emphatiques : ض (ḍād) n'est ni د ni ب ; ظ n'est ni ذ ni ز ; ص n'est pas س ; ط n'est pas ت ; ق n'est pas ك ; ح n'est pas ه ; ع n'est pas أ.";
+  "Distingue bien les lettres emphatiques : ض (ḍād) n'est ni د ni ب ; ظ n'est ni ذ ni ز ; ص n'est pas س ; ط n'est pas ت ; ق n'est pas ك ; ح n'est pas ه ; ع n'est pas أ ; خ n'est ni ح ni ه ; غ n'est pas ر. " +
+  "Écris les fins de mots telles qu'elles sont prononcées : le tanwīn (ـًا avec son alif, ـٌ، ـٍ), la voyelle finale et le tāʾ marbūṭa (ة). Exemple : « khubzan » s'écrit « خُبْزًا ».";
 
 // Appelle OpenAI. Le nouveau modèle (gpt-transcribe) reçoit les mots attendus en « keywords » ;
 // les anciens modèles les reçoivent dans le « prompt ».

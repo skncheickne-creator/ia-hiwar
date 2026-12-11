@@ -238,6 +238,12 @@ export async function onRequestPost({ request, env }) {
     .map((m) => ({ role: m.role, content: m.content.slice(0, 2000) }))
     .slice(-MAX_TURNS);
   while (messages.length && messages[0].role !== "user") messages.shift();
+  // Message dicté à la voix : le professeur le sait, et ne corrige pas ce que la reconnaissance vocale a pu mal entendre.
+  const question = messages.length ? messages[messages.length - 1].content : "";
+  if (body.spoken && messages.length && messages[messages.length - 1].role === "user") {
+    const last = messages[messages.length - 1];
+    messages[messages.length - 1] = { ...last, content: "[message vocal] " + last.content };
+  }
   if (!messages.length || messages[messages.length - 1].role !== "user") return json({ error: "Le dernier message doit venir de l'élève." }, 400);
 
   const att = body.attached && typeof body.attached.body === "string" && body.attached.body.trim() ? body.attached : null;
@@ -270,7 +276,7 @@ export async function onRequestPost({ request, env }) {
   // Rappel placé en dernier : c'est ce que le modèle lit juste avant d'écrire.
   system.push({ type: "text", text: "LANGUE : tu écris uniquement en arabe et en français. Jamais un seul mot d'anglais, même pour traduire, même si les sources ou l'élève en utilisent. La dernière ligne est la traduction EN FRANÇAIS de tout ce que tu as dit en arabe." });
   const convo = [...messages];
-  const lastUser = String(messages[messages.length - 1].content || "");
+  const lastUser = String(question || "");
   let res, data, toolsUsed = false, forced = false, forceNow = false;
   for (let round = 0; ; round++) {
     const useTools = coran && round < MAX_TOOL_ROUNDS;
@@ -324,7 +330,7 @@ export async function onRequestPost({ request, env }) {
   }
   let saved = {};
   try {
-    saved = await save(env, who, body, messages[messages.length - 1].content, text, taken.errors);
+    saved = await save(env, who, body, question, text, taken.errors);
     if (missionDone && saved.conversationId) {
       const d = await safeDb(env);
       if (d) await d.prepare("INSERT INTO missions_done (id, owner, mission, conversation_id, created_at, score, detail) VALUES (?, ?, ?, ?, ?, ?, ?)")

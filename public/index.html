@@ -1134,7 +1134,7 @@ async function send(text, extra={}){
   lock(true); setStatus("Le professeur réfléchit…");
   let listenNext=false;
   try{
-    const d = await apiJson("/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:turns.slice(-30),mode,teacher:teacherGender(),voice,conversationId,attached,universe,coranMode,media:pendingMedia?{kind:pendingMedia.kind,title:pendingMedia.title,name:pendingMedia.name,thumb:pendingMedia.thumb}:null})});
+    const d = await apiJson("/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:turns.slice(-30),spoken:!!extra.recording,mode,teacher:teacherGender(),voice,conversationId,attached,universe,coranMode,media:pendingMedia?{kind:pendingMedia.kind,title:pendingMedia.title,name:pendingMedia.name,thumb:pendingMedia.thumb}:null})});
     if(d.conversationId) conversationId=d.conversationId;
     pendingMedia=null; pendingNode=null; // envoyé : gardé avec la discussion
     if(extra.recording){ const local = URL.createObjectURL(extra.recording); audioButton(userNode, "Ma voix", async()=>local); uploadAudio(d.userMessageId, extra.recording); }
