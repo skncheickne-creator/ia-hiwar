@@ -34,7 +34,7 @@ export async function save({ request, env }) {
   ).bind(messageId, owner).first();
   if (!msg) return json({ error: "Message introuvable." }, 404);
   if (msg.audio_id) return json({ id: msg.audio_id });
-  const allowed = msg.role === "assistant" ? ["audio/mpeg"] : USER_TYPES;
+  const allowed = msg.role === "assistant" ? ["audio/mpeg", "audio/wav"] : USER_TYPES;
   if (!allowed.includes(mime)) return json({ error: "Format audio non pris en charge." }, 415);
 
   const id = crypto.randomUUID();

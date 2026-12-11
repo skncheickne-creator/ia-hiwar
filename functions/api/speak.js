@@ -1,5 +1,6 @@
 // La bouche : lit la réponse du professeur à voix haute (OpenAI).
 import { identify, json } from "../../lib/auth.js";
+import { speakRealtime, toWav, likeness, LIVE_VOICE } from "../../lib/voice.js";
 
 // Voix proposées dans l'app (le reste est refusé).
 const VOICES = ["cedar", "marin", "ash", "onyx", "verse", "coral", "sage", "shimmer"];
@@ -152,14 +153,40 @@ export async function onRequestPost({ request, env }) {
   if (!text) return new Response(null, { status: 204 }); // rien en arabe : pas de son
 
   const voice = VOICES.includes(body.voice) ? body.voice : env.TTS_VOICE || "cedar";
+  const pieces = chunks(noRepeat(spellLetters(text))).slice(0, 6);
+
+  // Voix principale : le modèle temps réel (gpt-realtime-2.1-mini). Si elle n'a pas lu le texte tel quel
+  // (elle a répondu au lieu de lire), on recommence une fois. VOICE_ENGINE=speech garde l'ancienne voix.
+  if (env.VOICE_ENGINE !== "speech") {
+    try {
+      const rt = LIVE_VOICE[voice] || voice;
+      const one = async (input) => {
+        let best = null;
+        for (let i = 0; i < 2; i++) {
+          const r = await speakRealtime(env, input, rt, STYLE + (i ? " ATTENTION : la fois précédente, tu n'as pas lu le texte tel quel. Lis seulement le texte, mot pour mot." : ""));
+          const score = likeness(input, r.said);
+          if (!best || score > best.score) best = { ...r, score };
+          if (!r.said || score >= 0.6) break;
+          console.log("Voix : lecture infidèle, on recommence", score.toFixed(2), r.said.slice(0, 80));
+        }
+        return best.pcm;
+      };
+      const pcm = await Promise.all(pieces.map(one));
+      if (pcm.some((p) => p.length)) return new Response(toWav(pcm), { headers: { "content-type": "audio/wav", "cache-control": "no-store" } });
+      throw new Error("aucun son");
+    } catch (e) {
+      console.log("Voix temps réel indisponible", e && e.message);
+      if (Date.now() >= Date.UTC(2027, 0, 6)) return json({ error: "La voix du professeur n'est pas disponible. Lis sa réponse à l'écran." }, 502);
+    }
+  }
+
+  // Ancienne voix (gpt-4o-mini-tts), en secours jusqu'à son retrait le 6 janvier 2027.
   const speakOne = (input) =>
     fetch((env.OPENAI_BASE || "https://api.openai.com") + "/v1/audio/speech", {
       method: "POST",
       headers: { authorization: `Bearer ${env.OPENAI_API_KEY}`, "content-type": "application/json" },
       body: JSON.stringify({ model: env.TTS_MODEL || "gpt-4o-mini-tts", voice, input, instructions: STYLE + (PACE[body.pace] ? " " + PACE[body.pace] : ""), response_format: "mp3" }),
     });
-
-  const pieces = chunks(noRepeat(spellLetters(text))).slice(0, 6);
   const results = await Promise.all(pieces.map(speakOne));
   const bad = results.find((r) => !r.ok);
   if (bad) {

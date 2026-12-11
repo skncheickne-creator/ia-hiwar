@@ -106,3 +106,10 @@ Le tableau est préparé une seule fois par verbe et par temps (`POST /api/conj`
 - Réduction du bruit de la rue (`REALTIME_NOISE`, par défaut near_field ; far_field si le téléphone est loin de la bouche) et un professeur qui attend un peu plus avant de répondre (`REALTIME_EAGERNESS`, par défaut low).
 - Sous-titres pendant l'appel : l'arabe du professeur au fil de sa voix, sa traduction dès qu'elle est prête, et ce que l'appli a entendu de l'élève (« Toi : »).
 - Les échanges sont rangés dans l'ordre exact donné par OpenAI (éléments de la conversation), puis enregistrés. Traduction fidèle phrase par phrase avec le contexte des échanges précédents (`CALL_TEXT_MODEL`, par défaut claude-sonnet-5-5, Haiku en secours).
+
+## Voix des professeurs (lecture à voix haute)
+
+Depuis décembre 2026, la voix utilise le modèle temps réel d'OpenAI (`VOICE_MODEL`, par défaut gpt-realtime-2.1-mini) par WebSocket, car gpt-4o-mini-tts est retiré le 6 janvier 2027.
+- Le texte arabe est lu tel quel ; si la voix « répond » au lieu de lire (vérifié avec sa transcription), elle recommence une fois.
+- Le son est rendu en WAV 16 kHz. Omar (onyx) prend la voix « echo ».
+- En secours, l'ancienne voix (gpt-4o-mini-tts) est utilisée jusqu'au 6 janvier 2027. `VOICE_ENGINE=speech` force l'ancienne voix.
