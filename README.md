@@ -54,7 +54,7 @@ Dans « Parler arabe » : bouton **Appel en direct** (accueil) ou icône télép
 
 | Variable | Par défaut | Rôle |
 | --- | --- | --- |
-| `CALL_MINUTES` | `20` | Minutes d'appel par jour et par élève (ou pour toi) |
+| `CALL_MINUTES` | illimité | Minutes d'appel par jour et par élève (ou pour toi). Vide = illimité, `30` = 30 min, `0` = pas d'appel |
 | `VISIT_CALL_MINUTES` | `3` | Minutes d'appel par jour en mode visite (`0` : pas d'appel en visite) |
 | `REALTIME_MODEL` | `gpt-realtime-2.1-mini` | Modèle de l'appel |
 

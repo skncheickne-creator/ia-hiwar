@@ -1674,7 +1674,7 @@ async function watchNet(){
 async function connectCall(){
   const s=await apiJson("/api/realtime/session",{method:"POST",headers:{"content-type":"application/json"},
     body:JSON.stringify({voice, teacher:teacherGender(), mode, recent:turns.slice(-8)})});
-  CALL.remaining=s.remaining + (CALL.t0 ? CALL.reported : 0); // le serveur a déjà compté ce qui a été déclaré
+  CALL.remaining = s.remaining==null ? Infinity : s.remaining + (CALL.t0 ? CALL.reported : 0); // null = illimité ; le serveur a déjà compté ce qui a été déclaré
   const mic=await getMic(); clearTimeout(micIdle);
   for(const t of mic.getAudioTracks()) t.enabled=!CALL.muted;
   CALL.localAn=analyserFor(mic);

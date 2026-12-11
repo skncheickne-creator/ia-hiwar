@@ -18,11 +18,16 @@ async function usageKey(request, who) {
   const ip = request.headers.get("cf-connecting-ip") || "local";
   return { key: day + ":v:" + (await sha256(ip)).slice(0, 16), guest: true };
 }
+// Minutes d'appel par jour. Élèves et professeur : illimité par défaut (CALL_MINUTES=30 remet une limite, 0 coupe l'appel).
+// Visiteurs : 3 minutes par défaut (VISIT_CALL_MINUTES).
 function limitSeconds(env, guest) {
   const v = guest ? env.VISIT_CALL_MINUTES : env.CALL_MINUTES;
-  const n = v === undefined || v === "" ? (guest ? 3 : 20) : Number(v);
-  return Math.max(0, n) * 60;
+  if ((v === undefined || v === "") && !guest) return Infinity;
+  if (/^(illimit|unlimit|∞)/i.test(String(v || ""))) return Infinity;
+  const n = v === undefined || v === "" ? 3 : Number(v);
+  return Math.max(0, n || 0) * 60;
 }
+const left = (limit, spent) => (Number.isFinite(limit) ? Math.max(0, limit - spent) : null); // null = illimité
 async function used(d, key) {
   const r = await d.prepare("SELECT seconds FROM call_usage WHERE key = ?").bind(key).first().catch(() => null);
   return r ? r.seconds : 0;
@@ -108,7 +113,7 @@ export async function session({ request, env }) {
     });
     if (res.ok) {
       const s = await res.json();
-      return json({ key: s.value, model, remaining: limit - spent, limit });
+      return json({ key: s.value, model, remaining: left(limit, spent), limit: Number.isFinite(limit) ? limit : null });
     }
     const raw = await res.text();
     let msg = raw;
@@ -132,7 +137,7 @@ export async function usage({ request, env }) {
   const { key, guest } = await usageKey(request, who);
   await d.prepare("INSERT INTO call_usage (key, seconds) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET seconds = seconds + ?").bind(key, sec, sec).run();
   const limit = limitSeconds(env, guest);
-  return json({ remaining: Math.max(0, limit - (await used(d, key))) });
+  return json({ remaining: left(limit, await used(d, key)) });
 }
 
 // Un échange de l'appel : traduction française, fautes corrigées, note de mission, puis enregistrement.
