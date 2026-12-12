@@ -708,7 +708,7 @@ body.incall{overflow:hidden}
           <textarea id="box" rows="1" dir="auto" lang="ar" placeholder="اُكْتُبْ أَوْ تَكَلَّمْ…" aria-label="Écrire un message"></textarea>
           <button type="button" class="langbtn" id="langBtn" aria-label="Langue dans laquelle tu parles : arabe">AR</button>
         </div>
-        <button class="round callbtn" id="callBtn" type="button" aria-label="Appel en direct avec le professeur" data-universe="arabe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></button>
+        <button class="round callbtn" id="callBtn" type="button" aria-label="Appel en direct avec le professeur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></button>
         <button class="mic" id="mic" type="button" aria-label="Parler">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
         </button>
@@ -1328,9 +1328,6 @@ function setUniverse(u, keepChat){
   $("startArabe").hidden = u!=="arabe"; $("startCoran").hidden = u!=="coran";
   document.querySelectorAll('[data-universe="coran"]').forEach(b=>b.hidden = u!=="coran");
   document.querySelectorAll('[data-universe="arabe"]').forEach(b=>b.hidden = u!=="arabe");
-  // Étape 3 : on peut appeler seulement dans « Parler arabe ».
-  $("step3Ar").textContent = u==="arabe" ? "اَلْخُطْوَةُ ٣ : تَكَلَّمْ أَوِ ٱتَّصِلْ" : "اَلْخُطْوَةُ ٣ : تَكَلَّمْ";
-  $("step3Fr").textContent = u==="arabe" ? "Étape 3 : parle (micro) ou appelle (téléphone)" : "Étape 3 : parle (touche le micro)";
 }
 // Accueil guidé, une étape à la fois : les étapes 2 et 3 n'apparaissent qu'après le choix du mode (étape 1).
 function awaitChoice(){
@@ -1600,7 +1597,7 @@ function saveTurn(question, answer, itemId){
     if(!answer){ turns.push({role:"user",content:question}); addMsg("user",question); return; }
     try{
       const d=await apiJson("/api/realtime/turn",{method:"POST",headers:{"content-type":"application/json"},
-        body:JSON.stringify({question, answer, conversationId, voice, teacher:teacherGender(), mode, universe:"arabe", context:turns.slice(-6)})});
+        body:JSON.stringify({question, answer, conversationId, voice, teacher:teacherGender(), mode, universe, coranMode, context:turns.slice(-6)})});
       if(d.conversationId) conversationId=d.conversationId;
       if(question){ turns.push({role:"user",content:question}); addMsg("user",question); }
       turns.push({role:"assistant",content:d.text}); const am=addMsg("assistant",d.text);
@@ -1626,6 +1623,21 @@ function subMe(){
   const t=us.map(x=>x.text).join(" "); if(!t) return;
   $("subs").hidden=false; $("subMe").hidden=false; $("subMe").textContent=t;
 }
+// Coran : le professeur demande un outil (trouver un verset, lire les tafsirs). On le fait exécuter par le serveur,
+// on lui rend la réponse, puis il reprend la parole.
+async function runCallTools(resp){
+  const calls=((resp && resp.output) || []).filter(o=>o.type==="function_call" && o.call_id);
+  if(!calls.length || !CALL.on) return;
+  const dc=CALL.dc;
+  callStatus(calls.some(c=>c.name==="trouver_verset") ? "Je cherche le verset…" : "J'ouvre les tafsirs…");
+  const outs=await Promise.all(calls.map(async c=>{
+    try{ const d=await apiJson("/api/realtime/tool",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:c.name, input:c.arguments||"{}", coranMode})}); return {c, output:d.output}; }
+    catch(err){ return {c, output:"L'outil n'a pas pu répondre. Dis-le simplement à l'élève, sans inventer."}; }
+  }));
+  if(!CALL.on || dc!==CALL.dc || dc.readyState!=="open") return;
+  for(const o of outs) dc.send(JSON.stringify({type:"conversation.item.create", item:{type:"function_call_output", call_id:o.c.call_id, output:o.output}}));
+  dc.send(JSON.stringify({type:"response.create"}));
+}
 function onEvent(e){
   let m; try{ m=JSON.parse(e.data); }catch{ return; }
   switch(m.type){
@@ -1646,6 +1658,7 @@ function onEvent(e){
     case "input_audio_buffer.speech_stopped": CALL.listening=false; callStatus("…"); break;
     case "output_audio_buffer.started": case "response.output_audio.delta": CALL.speaking=true; callStatus(teacherOf().n+" parle…"); break;
     case "output_audio_buffer.stopped": case "output_audio_buffer.cleared": CALL.speaking=false; callStatus("À toi, parle quand tu veux."); break;
+    case "response.done": runCallTools(m.response); break;
     case "error": console.log("Appel :", m.error); break;
   }
 }
@@ -1673,7 +1686,7 @@ async function watchNet(){
 // Ouvre (ou rouvre) la ligne avec OpenAI. Le compteur et la discussion continuent.
 async function connectCall(){
   const s=await apiJson("/api/realtime/session",{method:"POST",headers:{"content-type":"application/json"},
-    body:JSON.stringify({voice, teacher:teacherGender(), mode, recent:turns.slice(-8)})});
+    body:JSON.stringify({voice, teacher:teacherGender(), mode, universe, coranMode, recent:turns.slice(-8)})});
   CALL.remaining = s.remaining==null ? Infinity : s.remaining + (CALL.t0 ? CALL.reported : 0); // null = illimité ; le serveur a déjà compté ce qui a été déclaré
   const mic=await getMic(); clearTimeout(micIdle);
   for(const t of mic.getAudioTracks()) t.enabled=!CALL.muted;
@@ -1718,7 +1731,7 @@ async function reconnect(){
 async function startCall(){
   if(CALL.on) return;
   unlockAudio(); ensureCtx(); stopRec(false); player.pause(); reveal();
-  if(!document.body.classList.contains("chatting")){ if(universe!=="arabe") setUniverse("arabe"); newChat(); }
+  if(!document.body.classList.contains("chatting")) newChat();
   $("intro").hidden=true;
   CALL.on=true; CALL.t0=0; CALL.reported=0; CALL.items=[]; CALL.byId={}; CALL.next=0; CALL.live={}; CALL.speaking=CALL.listening=false; CALL.muted=false;
   $("subs").hidden=true; $("subMe").hidden=true; $("subAr").textContent=""; $("subFr").textContent="";

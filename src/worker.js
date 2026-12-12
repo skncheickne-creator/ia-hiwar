@@ -32,6 +32,7 @@ const ROUTES = [
   ["POST", "/api/realtime/session", realtime.session],
   ["POST", "/api/realtime/usage", realtime.usage],
   ["POST", "/api/realtime/turn", realtime.turn],
+  ["POST", "/api/realtime/tool", realtime.tool],
   ["DELETE", "/api/errors/:id", errors.remove],
   ["GET", "/api/teacher/students", teacher.students],
   ["POST", "/api/teacher/students", teacher.addStudent],

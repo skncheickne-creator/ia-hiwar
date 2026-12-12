@@ -14,7 +14,7 @@ export const NAMES = { cedar: "يُوسُف", marin: "مَرْيَم", ash: "ب�
 const MAX_TOOL_ROUNDS = 3;
 
 // Exécute un outil demandé par le professeur (univers Coran).
-async function runTool(env, name, input, depth) {
+export async function runTool(env, name, input, depth) {
   try {
     if (name === "trouver_verset") {
       const found = await findVerses(env, String(input.mots || ""));

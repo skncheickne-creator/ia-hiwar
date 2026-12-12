@@ -120,3 +120,4 @@ Dossier `kalima/` (`actualite/`, `poemes/`), un fichier Markdown par texte avec 
 Rassemblés à chaque mise en ligne par `scripts/build-kalima.mjs` dans `lib/kalima.js`.
 Le professeur connaît le texte seul (sans les exercices) et répond aux questions de l'élève, en soutien du cours. L'étude complète mot par mot est réservée au cours avec le professeur (présentiel ou visio) : l'appli ne la fait pas.
 Pour ajouter un texte : déposer un fichier du même modèle dans `kalima/actualite/` ou `kalima/poemes/`.
+- Appel en direct aussi dans « Comprendre le Coran » : le professeur a les outils trouver_verset et lire_tafsir pendant l'appel (le téléphone les fait exécuter par `POST /api/realtime/tool` puis lui rend la réponse). Il lit les versets depuis l'outil, jamais de mémoire, et suit le mode choisi (express, dialogue, approfondi).

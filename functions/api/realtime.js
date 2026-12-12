@@ -4,9 +4,9 @@
 import { MAKHARIJ } from "../../lib/voice.js";
 import { identify, json } from "../../lib/auth.js";
 import { safeDb, now, sha256 } from "../../lib/db.js";
-import { RULES, MODES, CORRECTION } from "../../lib/rules.js";
+import { RULES, MODES, CORRECTION, CORAN_RULES, CORAN_MODES, CORAN_TOOLS } from "../../lib/rules.js";
 import { missionPrompt, MISSIONS } from "../../lib/missions.js";
-import { NAMES, callClaude, knowledge, save } from "./chat.js";
+import { NAMES, callClaude, knowledge, save, runTool } from "./chat.js";
 
 const VOICES = ["cedar", "marin", "ash", "onyx", "verse", "coral", "sage", "shimmer"];
 
@@ -44,6 +44,16 @@ const LIVE = `MODE APPEL EN DIRECT (très important, prioritaire sur les règles
 - Corrections : deux fautes au plus par tour, sur le modèle « لَا نَقُولُ … بَلْ نَقُولُ … » avec une raison très courte, puis dis que c'est rangé dans son carnet d'erreurs (en variant la formule), puis continue la conversation.
 - Commence l'appel par une courte salutation et une question simple pour lancer la conversation.`;
 
+// Univers « Comprendre le Coran » au téléphone : le professeur ouvre les tafsirs avec ses outils, il ne cite jamais de mémoire.
+const LIVE_CORAN = `UNIVERS « COMPRENDRE LE CORAN » — APPEL EN DIRECT :
+- Tu as deux outils : trouver_verset (l'élève récite ou cite quelques mots d'un verset) et lire_tafsir (le texte exact des versets, leur contexte et l'explication des cinq tafsirs).
+- Avant de lire ou d'expliquer un verset, appelle TOUJOURS lire_tafsir (ou trouver_verset d'abord si tu ne connais pas la référence). Ne récite jamais un verset de mémoire et n'invente jamais un tafsir.
+- Juste avant d'appeler un outil, dis une très courte phrase pour faire patienter l'élève, en variant (exemple : « لَحْظَةً، أَفْتَحُ ٱلتَّفْسِيرَ. »).
+- Quand tu lis un verset, lis EXACTEMENT le texte arabe donné par l'outil, avec toutes ses voyelles, posément et clairement, sans mélodie exagérée.
+- Explique en arabe simple, par petits morceaux de deux ou trois phrases, en citant le tafsir (« قَالَ ٱلسَّعْدِيُّ… »). Puis pose une question à l'élève ou demande-lui s'il veut continuer.
+- Respecte le mode choisi (express, dialogue ou approfondi) pour la longueur et la profondeur, mais au téléphone, garde toujours des tours de parole courts.
+- Après un verset, propose le verset suivant en expliquant le lien entre les deux (ٱلْمُنَاسَبَةُ), comme à l'écrit.`;
+
 const LIVE_MISSION = `Fin de mission pendant l'appel : annonce les quatre notes à voix haute, en arabe (exemple : « ٱلْمُهِمَّةُ: أَرْبَعَةٌ مِنْ خَمْسَةٍ، ٱلنَّحْوُ: ثَلَاثَةٌ مِنْ خَمْسَةٍ، ٱلتَّصْرِيفُ: أَرْبَعَةٌ مِنْ خَمْسَةٍ، ٱلطَّلَاقَةُ: خَمْسَةٌ مِنْ خَمْسَةٍ؛ ٱلْمَجْمُوعُ سِتَّةَ عَشَرَ مِنْ عِشْرِينَ »), la mention, puis un conseil. N'écris pas la ligne @@MISSION_NOTE.`;
 
 export async function session({ request, env }) {
@@ -66,11 +76,12 @@ export async function session({ request, env }) {
   const mission = /^mission-(\d{1,2})$/.test(String(body.mode || "")) ? Number(String(body.mode).slice(8)) : 0;
   const arOnly = (x) => String(x || "").split(/\n+/).filter((l) => (l.match(/[\u0600-\u06FF]/g) || []).length >= (l.match(/[A-Za-zÀ-ÿ]/g) || []).length).join(" ");
   const recent = Array.isArray(body.recent) ? body.recent.slice(-8).map((t) => `${t.role === "user" ? "Élève" : "Professeur"} : ${(t.role === "user" ? String(t.content || "") : arOnly(t.content)).slice(0, 400)}`).join("\n") : "";
+  const coran = body.universe === "coran";
+  const depth = CORAN_MODES[body.coranMode] ? body.coranMode : "dialogue";
   const instructions = [
     "RÈGLE DE L'APPEL : tu parles UNIQUEMENT en arabe (fuṣḥā vocalisée). Seule exception, détaillée plus bas : une courte explication en français quand l'élève l'a demandée deux fois. Jamais d'anglais. Les règles plus bas qui parlent de « ligne française » concernent l'écrit : à l'oral, tu les ignores.",
-    RULES, CORRECTION, await knowledge(env),
-    MODES[body.mode] || "",
-    mission ? missionPrompt(mission).replace(/- Puis écris tout à la fin[\s\S]*$/, "") + "\n" + LIVE_MISSION : "",
+    ...(coran ? [CORAN_RULES, CORAN_MODES[depth], CORRECTION, LIVE_CORAN] : [RULES, CORRECTION, await knowledge(env), MODES[body.mode] || ""]),
+    !coran && mission ? missionPrompt(mission).replace(/- Puis écris tout à la fin[\s\S]*$/, "") + "\n" + LIVE_MISSION : "",
     body.teacher === "f" ? "Tu es une professeure (femme) : quand tu parles de toi en arabe, utilise le féminin." : "",
     NAMES[teacher] ? `Tu t'appelles ${NAMES[teacher]}.` : "",
     recent ? "Début de la discussion avant l'appel (pour le contexte) :\n" + recent : "",
@@ -96,6 +107,10 @@ export async function session({ request, env }) {
           type: "realtime",
           model,
           instructions: instr,
+          ...(coran ? {
+            tools: CORAN_TOOLS.map((t) => ({ type: "function", name: t.name, description: t.description, parameters: t.input_schema })),
+            tool_choice: "auto",
+          } : {}),
           audio: {
             input: {
               transcription: {
@@ -199,7 +214,7 @@ export async function turn({ request, env }) {
   }
   let saved = {};
   try {
-    saved = await save(env, who, { ...body, universe: "arabe" }, question, text, errors);
+    saved = await save(env, who, { ...body, universe: body.universe === "coran" ? "coran" : "arabe" }, question, text, errors);
     if (score && saved.conversationId) {
       const d = await safeDb(env);
       if (d) await d.prepare("INSERT INTO missions_done (id, owner, mission, conversation_id, created_at, score, detail) VALUES (?, ?, ?, ?, ?, ?, ?)")
@@ -209,4 +224,19 @@ export async function turn({ request, env }) {
     console.log("Échange d'appel non enregistré", e && e.message);
   }
   return json({ text, errors, missionDone: score ? mission : 0, missionScore: score, ...saved });
+}
+
+// Outil du Coran demandé par le professeur pendant l'appel (trouver un verset, lire les tafsirs).
+// Le téléphone le transmet ici, et renvoie la réponse au professeur.
+export async function tool({ request, env }) {
+  const who = await identify(request, env);
+  if (who instanceof Response) return who;
+  const body = await request.json().catch(() => ({}));
+  if (!CORAN_TOOLS.some((t) => t.name === body.name)) return json({ error: "Outil inconnu." }, 400);
+  let input = body.input;
+  if (typeof input === "string") { try { input = JSON.parse(input); } catch { input = {}; } }
+  const depth = CORAN_MODES[body.coranMode] ? body.coranMode : "dialogue";
+  // Au téléphone, une réponse d'outil plus courte (le professeur la relit à chaque tour).
+  const out = String(await runTool(env, body.name, input || {}, depth === "approfondi" ? "dialogue" : depth));
+  return json({ output: out.slice(0, depth === "express" ? 6000 : 12000) });
 }
