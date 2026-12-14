@@ -1,6 +1,6 @@
 // La bouche : lit la réponse du professeur à voix haute (OpenAI).
 import { identify, json } from "../../lib/auth.js";
-import { speakRealtime, toWav, likeness, LIVE_VOICE, MAKHARIJ } from "../../lib/voice.js";
+import { speakRealtime, toWav, likeness, letterCount, LIVE_VOICE, MAKHARIJ } from "../../lib/voice.js";
 
 // Voix proposées dans l'app (le reste est refusé).
 const VOICES = ["cedar", "marin", "ash", "onyx", "verse", "coral", "sage", "shimmer"];
@@ -160,14 +160,23 @@ export async function onRequestPost({ request, env }) {
   if (env.VOICE_ENGINE !== "speech") {
     try {
       const rt = LIVE_VOICE[voice] || voice;
+      // Une lecture est bonne si elle ressemble au texte ET n'est pas beaucoup plus longue (sinon la voix a répété ou ajouté).
       const one = async (input) => {
+        const n = letterCount(input);
         let best = null;
         for (let i = 0; i < 2; i++) {
-          const r = await speakRealtime(env, input, rt, STYLE + (i ? " ATTENTION : la fois précédente, tu n'as pas lu le texte tel quel. Lis seulement le texte, mot pour mot." : ""));
-          const score = likeness(input, r.said);
-          if (!best || score > best.score) best = { ...r, score };
-          if (!r.said || score >= 0.6) break;
-          console.log("Voix : lecture infidèle, on recommence", score.toFixed(2), r.said.slice(0, 80));
+          const r = await speakRealtime(env, input, rt, STYLE + (i ? " ATTENTION : la fois précédente, tu n'as pas lu le texte tel quel (tu as répété ou ajouté des phrases). Lis le texte UNE SEULE FOIS, mot pour mot, puis arrête-toi." : ""));
+          const said = letterCount(r.said);
+          const tooLong = r.looped || (said > 0 && n > 0 && said > n * 1.35);
+          const score = likeness(input, r.said) - (tooLong ? 0.5 : 0);
+          if (!best || score > best.score) best = { ...r, score, said, tooLong };
+          if ((!r.said && !r.looped) || score >= 0.6) break;
+          console.log("Voix : lecture infidèle ou répétée, on recommence", score.toFixed(2), r.said.slice(0, 80));
+        }
+        // Toujours trop long : on garde le début, qui correspond au texte, et on coupe les répétitions.
+        if (best.tooLong && n > 0) {
+          const keep = best.said > n ? n / best.said : Math.min(1, ((n / 10 + 1) * 24000) / Math.max(1, best.pcm.length));
+          return best.pcm.slice(0, Math.round(best.pcm.length * Math.min(1, keep * 1.08)));
         }
         return best.pcm;
       };
