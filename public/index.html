@@ -1310,7 +1310,7 @@ function newChat(){
   window.scrollTo(0,0); idleStatus();
 }
 $("chatNew").onclick=newChat;
-$("resume").onclick=()=>{ started(true); const last=$("msgs").lastElementChild; if(last) last.scrollIntoView({block:"end"}); };
+$("resume").onclick=()=>{ started(true); scrollToEnd(); };
 function syncBar(){ const has=$("box").value.trim().length>0; $("sendBtn").hidden=!has; $("mic").hidden=has; const b=$("box"); b.style.height="auto"; b.style.height=Math.min(b.scrollHeight,130)+"px"; }
 $("box").addEventListener("input", syncBar);
 $("typer").addEventListener("submit",(e)=>{ e.preventDefault(); unlockAudio(); ensureCtx(); stopRec(false); const v=$("box").value; $("box").value=""; syncBar(); send(v); });
@@ -2011,6 +2011,11 @@ function renderMessages(container, messages, viewer, media=[]){
   }
   for(const x of md) mediaBubble(x, container);
 }
+// Une discussion s'ouvre sur ses derniers messages (en bas), pas sur le début.
+function scrollToEnd(){
+  const go=()=>window.scrollTo(0, document.documentElement.scrollHeight);
+  go(); requestAnimationFrame(go); setTimeout(go,250); setTimeout(go,800); // après le rendu, les polices et les images
+}
 async function openConversation(id){
   try{
     const d = await apiJson("/api/conversations/"+id);
@@ -2022,7 +2027,7 @@ async function openConversation(id){
     mediaList = d.media || []; pendingMedia=null; pendingNode=null;
     renderMessages($("msgs"), d.messages, false, mediaList);
     document.body.classList.remove("browsing"); started(true); openPanel(null); idleStatus();
-    setStatus("Discussion reprise : continue quand tu veux.");
+    setStatus("Discussion reprise : continue quand tu veux."); scrollToEnd();
   }catch(err){ if(err.message!=="401") $("historyMsg").textContent=err.message; }
 }
 function openBrowsing(push){ openPanel("history"); document.body.classList.add("browsing"); if(push){ try{ history.pushState({hist:1},""); }catch{} } window.scrollTo(0,0); loadHistory(); }
@@ -2082,7 +2087,7 @@ async function openTeacherConv(id){
     $("tConvTitle").textContent=d.conversation.title||"Discussion";
     const box=$("tConvMsgs"); box.replaceChildren();
     if(d.conversation.attached){ const det=el("details"); det.append(el("summary",null,"Texte apporté : "+(d.conversation.attached.title||""))); const tx=el("div","txt",d.conversation.attached.body); tx.dir="auto"; tx.style.cssText="font-family:var(--ar);font-size:18px;line-height:2;white-space:pre-wrap"; det.append(tx); box.append(det); }
-    renderMessages(box, d.messages, true, d.media || []);
+    renderMessages(box, d.messages, true, d.media || []); scrollToEnd();
   }catch(e){ tError(e); }
 }
 async function loadTeacherTexts(){
