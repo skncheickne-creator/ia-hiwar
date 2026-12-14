@@ -153,7 +153,17 @@ export async function onRequestPost({ request, env }) {
   if (!text) return new Response(null, { status: 204 }); // rien en arabe : pas de son
 
   const voice = VOICES.includes(body.voice) ? body.voice : env.TTS_VOICE || "cedar";
-  const pieces = chunks(noRepeat(spellLetters(text))).slice(0, 6);
+  // Pour que la voix commence vite : le téléphone demande d'abord la première phrase seule (part = "first"),
+  // et en même temps la suite (part = "rest"). Il joue la première dès qu'elle arrive.
+  const clean = noRepeat(spellLetters(text));
+  let pieces;
+  if (body.part === "first" || body.part === "rest") {
+    const m = clean.match(/^[\s\S]{20,200}?[.!?؟。\n]+(?=\s|$)/);
+    const first = (m ? m[0] : chunks(clean, 200)[0] || "").trim();
+    const rest = clean.slice(clean.indexOf(first) + first.length).trim();
+    pieces = body.part === "first" ? [first].filter(Boolean) : chunks(rest).slice(0, 6);
+    if (!pieces.length || !/[\u0600-\u06FF]/.test(pieces.join(""))) return new Response(null, { status: 204 });
+  } else pieces = chunks(clean).slice(0, 6);
 
   // Voix principale : le modèle temps réel (gpt-realtime-2.1-mini). Si elle n'a pas lu le texte tel quel
   // (elle a répondu au lieu de lire), on recommence une fois. VOICE_ENGINE=speech garde l'ancienne voix.

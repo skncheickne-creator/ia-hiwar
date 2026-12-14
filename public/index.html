@@ -900,11 +900,15 @@ class WebAudioPlayer extends EventTarget {
   get currentTime(){ return this.paused||!actx ? this._offset : this._offset + (actx.currentTime - this._start)*this._rate; }
   set currentTime(t){ const on=!this.paused; if(on) this._stopNode(); this._offset=Math.max(0,t||0); if(on) this._begin(); }
   _emit(t){ const h=this["on"+t]; if(h){ try{ h(); }catch{} } this.dispatchEvent(new Event(t)); }
-  _stopNode(){ const n=this._node; this._node=null; if(n){ n.onended=null; try{ n.stop(); }catch{} } }
+  _stopNode(){ clearTimeout(this._safety); const n=this._node; this._node=null; if(n){ n.onended=null; try{ n.stop(); }catch{} } }
   _begin(){
     const n=actx.createBufferSource(); n.buffer=this._sound(); n.connect(actx.destination);
-    n.onended=()=>{ if(this._node!==n) return; this._node=null; this.paused=true; this.ended=true; this._offset=0; this._emit("ended"); };
-    this._start=actx.currentTime; n.start(0, Math.min(this._offset/this._rate, n.buffer.duration)); this._node=n;
+    const fin=()=>{ if(this._node!==n) return; clearTimeout(this._safety); this._node=null; this.paused=true; this.ended=true; this._offset=0; this._emit("ended"); };
+    n.onended=fin;
+    const at=Math.min(this._offset/this._rate, n.buffer.duration);
+    this._start=actx.currentTime; n.start(0, at); this._node=n;
+    // Filet de sécurité : si le téléphone n'annonce pas la fin du son, on la déclare nous-mêmes.
+    clearTimeout(this._safety); this._safety=setTimeout(fin, (n.buffer.duration-at)*1000+700);
   }
   async play(){
     ensureCtx(); if(!actx) throw new Error("audio");
@@ -1049,9 +1053,10 @@ function voiceCtl(state){ // "playing", "paused" ou null
 }
 player.addEventListener("playing",()=>{ if(realAudio){ voicePaused=false; voiceCtl("playing"); setStatus("Le professeur parle…"); } });
 player.addEventListener("pause",()=>{ if(realAudio && !player.ended && (player.currentTime>0 || useWebAudio) && !recorder && voicePaused){ voiceCtl("paused"); setStatus("Voix en pause : touche « Reprendre », ou parle."); } else voiceCtl(null); });
-player.addEventListener("ended",()=>{ voiceCtl(null); if(realAudio && !recorder) idleStatus(); });
+let voiceChain=false; // vrai entre la première phrase et la suite : la voix n'est pas finie
+player.addEventListener("ended",()=>{ if(voiceChain) return; voiceCtl(null); if(realAudio && !recorder) idleStatus(); });
 $("voicePause").onclick=()=>{ if(player.paused){ voicePaused=false; player.play().catch(()=>{}); } else { voicePaused=true; player.pause(); } };
-$("voiceStop").onclick=()=>{ voicePaused=false; player.pause(); try{ player.currentTime=0; }catch{} voiceCtl(null); idleStatus(); };
+$("voiceStop").onclick=()=>{ voicePaused=false; player.pause(); if(playDone) playDone(false); try{ player.currentTime=0; }catch{} voiceCtl(null); idleStatus(); };
 
 function play(url, slow){
   realAudio=true; voicePaused=false;
@@ -1155,11 +1160,17 @@ async function send(text, extra={}){
 }
 
 // Joue un son et attend la fin. Renvoie true s'il a été écouté jusqu'au bout.
+// Joue un son jusqu'au bout. Une pause (bouton « Pause ») n'y met pas fin : « Reprendre » continue la même attente.
+// « Arrêter », ou l'élève qui reprend la parole, y mettent fin.
+let playDone=null;
 function playToEnd(url){
   return new Promise((resolve)=>{
-    const done=(ok)=>{ player.onended=player.onpause=player.onerror=null; resolve(ok); };
+    if(playDone) playDone(false); // une attente précédente se termine
+    let over=false;
+    const done=(ok)=>{ if(over) return; over=true; if(playDone===done){ playDone=null; player.onended=player.onpause=player.onerror=null; } resolve(ok); };
+    playDone=done;
     player.onended=()=>done(true); player.onerror=()=>done(false);
-    play(url,false).then(()=>{ player.onpause=()=>{ if(!player.ended) done(false); }; }).catch(()=>done(false));
+    play(url,false).then(()=>{ player.onpause=()=>{ if(!player.ended && !voicePaused) done(false); }; }).catch(()=>done(false));
   });
 }
 
@@ -1181,26 +1192,49 @@ function reveal(){
   m.querySelector(".speaking")?.remove(); m.classList.remove("hush"); m.classList.add("unroll");
   m.closest(".row")?.scrollIntoView({block:"nearest",behavior:"smooth"});
 }
-player.addEventListener("ended",()=>{ if(realAudio) reveal(); }); // pas le petit son muet du début
+player.addEventListener("ended",()=>{ if(realAudio && !voiceChain) reveal(); }); // pas le petit son muet du début
 $("voiceStop").addEventListener("click",()=>reveal());
 
 // Lit la réponse (l'arabe seulement). Renvoie true si on peut rouvrir le micro ensuite.
+// Recolle deux sons : deux WAV (en-tête de 44 octets) en un seul, sinon bout à bout.
+async function joinAudio(a, b){
+  const [x, y] = [new Uint8Array(await a.arrayBuffer()), new Uint8Array(await b.arrayBuffer())];
+  const wav = (u)=>u.length>44 && String.fromCharCode(...u.slice(0,4))==="RIFF" && String.fromCharCode(...u.slice(36,40))==="data";
+  if(wav(x) && wav(y)){
+    const pause=new Uint8Array(Math.round(16000*0.18)*2), len=(x.length-44)+pause.length+(y.length-44);
+    const out=new Uint8Array(44+len); out.set(x.slice(0,44)); out.set(x.slice(44),44); out.set(pause,x.length); out.set(y.slice(44),x.length+pause.length);
+    const dv=new DataView(out.buffer); dv.setUint32(4,36+len,true); dv.setUint32(40,len,true);
+    return new Blob([out],{type:"audio/wav"});
+  }
+  return new Blob([x,y],{type:a.type||"audio/mpeg"});
+}
 async function speakReply(m, text, messageId){
   setStatus("Le professeur parle…");
   const tools=m.querySelector(".tools") || m.appendChild(el("div","tools"));
   try{
-    const r = await api("/api/speak",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({text,voice})});
-    if(r.status===204) return true; // pas d'arabe à lire
-    if(!r.ok){ const d=await r.json().catch(()=>({})); throw new Error(d.error||"Voix indisponible."); }
-    const voiceBlob = await r.blob(); const url = URL.createObjectURL(voiceBlob);
+    // La première phrase et la suite sont demandées en même temps : la voix démarre dès que la première est prête.
+    const ask=(part)=>api("/api/speak",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({text,voice,part})})
+      .then(async r=>{ if(r.status===204) return null; if(!r.ok){ const d=await r.json().catch(()=>({})); throw new Error(d.error||"Voix indisponible."); } return r.blob(); });
+    const restP=ask("rest"); restP.catch(()=>{});
+    const first=await ask("first");
+    let ok=true, url=null;
+    voiceChain=true;
+    if(first){ url=URL.createObjectURL(first); ok=await playToEnd(url); }
+    const rest = ok ? await restP.catch(()=>null) : null;
+    voiceChain=false;
+    const voiceBlob = first && rest ? await joinAudio(first, rest) : (first || rest);
+    if(!voiceBlob) return true; // pas d'arabe à lire
+    const full = URL.createObjectURL(voiceBlob);
     uploadAudio(messageId, voiceBlob);
-    const again=el("button","mini","Réécouter"); again.type="button"; again.onclick=()=>{unlockAudio(); stopRec(false); play(url,false)};
-    const slow=el("button","mini","Plus lentement"); slow.type="button"; slow.onclick=()=>{unlockAudio(); stopRec(false); play(url,true)};
+    const again=el("button","mini","Réécouter"); again.type="button"; again.onclick=()=>{unlockAudio(); stopRec(false); play(full,false)};
+    const slow=el("button","mini","Plus lentement"); slow.type="button"; slow.onclick=()=>{unlockAudio(); stopRec(false); play(full,true)};
     tools.append(again,slow);
-    const ok = await playToEnd(url);
+    // La suite ne se joue que si la première phrase est allée au bout (pas si l'élève a arrêté la voix).
+    if(rest && ok) ok = await playToEnd(URL.createObjectURL(rest));
+    else if(first && ok){ voiceCtl(null); reveal(); if(!recorder) idleStatus(); } // pas de suite : fin de la voix
     if(!ok && player.paused && !recorder && !voicePaused && $("playctl").hidden){ soundCut = useWebAudio && !!actx && actx.state!=="running"; setStatus(soundCut ? SOUND_CUT : "Touche « Réécouter » pour entendre le professeur."); }
     return ok;
-  }catch(err){ if(err.message!=="401") tools.append(el("span","known",err.message)); return false; }
+  }catch(err){ voiceChain=false; if(err.message!=="401") tools.append(el("span","known",err.message)); return false; }
 }
 
 /* --- micro --- */
@@ -1251,7 +1285,7 @@ function idleMic(){ clearTimeout(micIdle); micIdle=setTimeout(()=>{ if(!recorder
 document.addEventListener("visibilitychange",()=>{ if(document.hidden && !recorder) releaseMic(); });
 
 async function startRec(auto){
-  reveal();
+  reveal(); if(playDone && voicePaused){ voicePaused=false; playDone(false); }
   if(recorder || busy) return;
   if(!$("review").hidden) closeReview();
   if(!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder){ if(!auto) showError("Ton navigateur ne permet pas d'enregistrer. Écris ton message ou utilise un autre navigateur (Chrome, Safari)."); else idleStatus(); return; }
