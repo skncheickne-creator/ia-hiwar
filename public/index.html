@@ -1533,7 +1533,9 @@ const CALL = { pc:null, dc:null, audio:null, on:false, t0:0, reported:0, remaini
   items:[], byId:{}, next:0, pump:null, live:{} };
 const fmt = (s)=> String(Math.floor(s/60)).padStart(2,"0")+":"+String(Math.floor(s%60)).padStart(2,"0");
 function callStatus(t){ $("callStatus").textContent=t; }
-function analyserFor(stream){ try{ ensureCtx(); const src=actx.createMediaStreamSource(stream); const an=actx.createAnalyser(); an.fftSize=512; src.connect(an); return an; }catch{ return null; } }
+// La boule de l'appel mesure le son dans un contexte audio À PART, fermé à la fin de l'appel :
+// sur iPhone, brancher le son de l'appel sur le contexte de la voix du professeur peut le brouiller ensuite.
+function analyserFor(stream){ try{ CALL.ctx = CALL.ctx || new (window.AudioContext||window.webkitAudioContext)(); if(CALL.ctx.state!=="running") CALL.ctx.resume().catch(()=>{}); const src=CALL.ctx.createMediaStreamSource(stream); const an=CALL.ctx.createAnalyser(); an.fftSize=512; src.connect(an); return an; }catch{ return null; } }
 function levelOf(an){ if(!an) return 0; const d=new Uint8Array(an.fftSize); an.getByteTimeDomainData(d); let s=0; for(const v of d){ const x=(v-128)/128; s+=x*x; } return Math.min(1, Math.sqrt(s/d.length)*4); }
 function drawOrb(){
   const cv=$("orb"), g=cv.getContext("2d"), W=cv.width, H=cv.height, cx=W/2, cy=H/2;
@@ -1762,11 +1764,15 @@ function endCall(msg){
   CALL.on=false; clearInterval(CALL.tick); clearInterval(CALL.stats); clearInterval(CALL.pump);
   for(const it of CALL.items) if(it.text===null) it.text=""; CALL.items.forEach(it=>{ if(it.role==="assistant" && !it.at) it.at=1; }); pumpCall(); clearTimeout(CALL.cut); CALL.cut=null; netBanner(false); report(true); CALL.t0=0;
   try{ CALL.dc?.close(); }catch{} try{ CALL.pc?.close(); }catch{}
-  if(CALL.audio){ CALL.audio.pause(); CALL.audio.srcObject=null; }
+  if(CALL.audio){ CALL.audio.pause(); CALL.audio.srcObject=null; CALL.audio.removeAttribute("src"); try{ CALL.audio.load(); }catch{} CALL.audio=null; }
   CALL.pc=CALL.dc=null; CALL.remoteAn=null; CALL.localAn=null;
-  for(const t of (micStream?.getAudioTracks()||[])) t.enabled=true;
+  try{ CALL.ctx?.close(); }catch{} CALL.ctx=null;
   cancelAnimationFrame(CALL.raf);
-  $("call").hidden=true; document.body.classList.remove("incall"); idleMic();
+  $("call").hidden=true; document.body.classList.remove("incall");
+  // Remise à zéro du son après l'appel : le micro de l'appel est rendu (les écouteurs Bluetooth repassent en qualité musique,
+  // et le prochain message vocal repart avec un micro neuf), et la voix du professeur repart sur un contexte audio neuf.
+  releaseMic();
+  if(useWebAudio && actx){ const old=actx; actx=null; try{ old.close(); }catch{} }
   if(msg) showError(msg); else idleStatus();
 }
 $("callEnd").onclick=()=>endCall();
