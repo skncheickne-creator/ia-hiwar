@@ -29,7 +29,7 @@ export async function students({ request, env }) {
   const { d, stop } = await setup(request, env);
   if (stop) return stop;
   const { results } = await d.prepare(
-    `SELECT s.id, s.name, s.active, s.created_at, s.expires_at,
+    `SELECT s.id, s.name, s.active, s.created_at, s.expires_at, s.call_unlimited,
        (SELECT COUNT(*) FROM conversations c WHERE c.student_id = s.id) AS conversations,
        (SELECT MAX(c.updated_at) FROM conversations c WHERE c.student_id = s.id) AS last_activity
      FROM students s ORDER BY s.name COLLATE NOCASE`,
@@ -81,6 +81,15 @@ export async function extend({ request, env, params }) {
   const expires = Number(body.months) > 0 ? addMonths(st.expires_at, body.months) : null;
   await d.prepare("UPDATE students SET expires_at = ? WHERE id = ?").bind(expires, params.id).run();
   return json({ id: params.id, expires });
+}
+
+// Appel en direct : limité (CALL_MINUTES par jour) ou illimité pour cet élève.
+export async function setCall({ request, env, params }) {
+  const { d, stop } = await setup(request, env);
+  if (stop) return stop;
+  const body = await request.json().catch(() => ({}));
+  await d.prepare("UPDATE students SET call_unlimited = ? WHERE id = ?").bind(body.unlimited ? 1 : 0, params.id).run();
+  return json({ id: params.id, unlimited: !!body.unlimited });
 }
 
 export async function setActive({ request, env, params }) {

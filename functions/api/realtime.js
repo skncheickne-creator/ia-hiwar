@@ -20,6 +20,11 @@ async function usageKey(request, who) {
 }
 // Minutes d'appel par jour. Élèves et professeur : illimité par défaut (CALL_MINUTES=30 remet une limite, 0 coupe l'appel).
 // Visiteurs : 3 minutes par défaut (VISIT_CALL_MINUTES).
+// Le professeur, et les élèves que le professeur a mis en « appel illimité », ne sont jamais limités.
+function limitFor(env, who, guest) {
+  if (who && (who.role === "teacher" || who.callUnlimited)) return Infinity;
+  return limitSeconds(env, guest);
+}
 function limitSeconds(env, guest) {
   const v = guest ? env.VISIT_CALL_MINUTES : env.CALL_MINUTES;
   if ((v === undefined || v === "") && !guest) return Infinity;
@@ -63,7 +68,7 @@ export async function session({ request, env }) {
   const body = await request.json().catch(() => ({}));
   const d = await safeDb(env);
   const { key, guest } = await usageKey(request, who);
-  const limit = limitSeconds(env, guest);
+  const limit = limitFor(env, who, guest);
   const spent = d ? await used(d, key) : 0;
   if (!limit) return json({ error: "L'appel en direct n'est pas disponible pour le moment." }, 403);
   if (spent >= limit) {
@@ -151,7 +156,7 @@ export async function usage({ request, env }) {
   if (!d || !sec) return json({ ok: true });
   const { key, guest } = await usageKey(request, who);
   await d.prepare("INSERT INTO call_usage (key, seconds) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET seconds = seconds + ?").bind(key, sec, sec).run();
-  const limit = limitSeconds(env, guest);
+  const limit = limitFor(env, who, guest);
   return json({ remaining: left(limit, await used(d, key)) });
 }
 

@@ -39,6 +39,7 @@ const ROUTES = [
   ["POST", "/api/teacher/students/:id/code", teacher.resetCode],
   ["POST", "/api/teacher/students/:id/active", teacher.setActive],
   ["POST", "/api/teacher/students/:id/extend", teacher.extend],
+  ["POST", "/api/teacher/students/:id/call", teacher.setCall],
   ["GET", "/api/teacher/students/:id/conversations", teacher.studentConversations],
   ["GET", "/api/teacher/texts", teacher.texts],
   ["POST", "/api/teacher/texts", teacher.addText],
