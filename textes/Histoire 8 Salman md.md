@@ -14,238 +14,204 @@
 
 كَانَ سَلْمَانُ شَابًّا مِنْ بِلَادِ فَارِسَ.
 
-كَانَ أَبُوهُ يَعْبُدُ النَّارَ، وَكَانَ سَلْمَانُ يَحْرُسُ النَّارَ فِي بَيْتِهِمْ.
+كَانَ مِنْ أَهْلِ الْمَجُوسِيَّةِ، وَكَانَ يَحْرُسُ النَّارَ.
 
-فِي يَوْمٍ مِنَ الْأَيَّامِ، مَرَّ سَلْمَانُ بِكَنِيسَةٍ، فَسَمِعَ النَّاسَ يُصَلُّونَ فِيهَا.
+مَرَّ يَوْمًا بِكَنِيسَةٍ، فَسَمِعَ النَّاسَ يُصَلُّونَ.
 
-أَعْجَبَتْهُ صَلَاتُهُمْ، فَسَأَلَ: «مَا هَذَا الدِّينُ؟»
+أَعْجَبَتْهُ صَلَاتُهُمْ، فَسَأَلَهُمْ عَنْ أَصْلِ دِينِهِمْ.
 
-قَالُوا لَهُ: «هَذَا دِينُ النَّصَارَى، مِنْ بِلَادِ الشَّامِ.»
+قَالُوا لَهُ إِنَّ أَصْلَهَا بِالشَّامِ.
 
-تَرَكَ سَلْمَانُ بَيْتَ أَبِيهِ، وَذَهَبَ فِي رِحْلَةٍ طَوِيلَةٍ إِلَى الشَّامِ.
+تَرَكَ سَلْمَانُ بَيْتَ أَبِيهِ، وَذَهَبَ فِي رِحْلَةٍ إِلَى الشَّامِ.
 
-هُنَاكَ، خَدَمَ سَلْمَانُ رَاهِبًا عَالِمًا، وَتَعَلَّمَ مِنْهُ.
+لَقِيَ هُنَاكَ رَجُلًا مِنَ النَّصَارَى، لَكِنَّهُ وَجَدَهُ غَيْرَ صَالِحٍ.
 
-قَبْلَ أَنْ يَمُوتَ الرَّاهِبُ، سَأَلَهُ سَلْمَانُ: «إِلَى مَنْ أَذْهَبُ بَعْدَكَ؟»
+وَبَعْدَ مَوْتِهِ لَقِيَ رَجُلًا صَالِحًا وَتَعَلَّمَ مِنْهُ.
 
-قَالَ الرَّاهِبُ: «اذْهَبْ إِلَى رَاهِبٍ فِي مَدِينَةٍ أُخْرَى، فَهُوَ عَلَى مِثْلِ حَالِي.»
+وَانْتَقَلَ بَعْدَ ذَلِكَ مِنْ رَجُلٍ صَالِحٍ إِلَى آخَرَ، حَتَّى وَصَلَ إِلَى عَمُّورِيَّةَ.
 
-فَعَلَ سَلْمَانُ هَذَا مَرَّةً بَعْدَ مَرَّةٍ: خَدَمَ رَاهِبًا، تَعَلَّمَ مِنْهُ، ثُمَّ سَأَلَهُ عَنِ الرَّاهِبِ التَّالِي، حَتَّى وَصَلَ إِلَى رَاهِبٍ فِي مَدِينَةِ عَمُّورِيَّةَ.
+أَخْبَرَهُ الرَّجُلُ الْأَخِيرُ بِاقْتِرَابِ زَمَنِ نَبِيٍّ مِنْ أَرْضِ الْعَرَبِ.
 
-قَالَ لَهُ هَذَا الرَّاهِبُ الْأَخِيرُ: «سَيَخْرُجُ نَبِيٌّ فِي بِلَادِ الْعَرَبِ، فِي أَرْضٍ بَيْنَ حَرَّتَيْنِ، فِيهَا نَخْلٌ كَثِيرٌ. يَقْبَلُ الْهَدِيَّةَ، وَلَا يَأْكُلُ الصَّدَقَةَ. وَبَيْنَ كَتِفَيْهِ عَلَامَةُ النُّبُوَّةِ.»
+وَصَفَ لَهُ مَكَانَ هِجْرَتِهِ: أَرْضٌ فِيهَا نَخْلٌ بَيْنَ حَرَّتَيْنِ.
 
-فَرِحَ سَلْمَانُ بِهَذَا الْخَبَرِ، وَخَرَجَ فِي رِحْلَةٍ جَدِيدَةٍ نَحْوَ بِلَادِ الْعَرَبِ.
+وَأَخْبَرَهُ أَنَّ النَّبِيَّ يَأْكُلُ الْهَدِيَّةَ وَلَا يَأْكُلُ الصَّدَقَةَ، وَبَيْنَ كَتِفَيْهِ خَاتَمُ النُّبُوَّةِ.
 
-فِي الطَّرِيقِ، خَدَعَهُ بَعْضُ التُّجَّارِ، وَبَاعُوهُ عَبْدًا فِي الْمَدِينَةِ.
+سَافَرَ سَلْمَانُ مَعَ تُجَّارٍ، فَظَلَمُوهُ وَبَاعُوهُ عَبْدًا فِي وَادِي الْقُرَى.
 
-صَارَتْ رَقَبَتُهُ مِلْكًا لِرَجُلٍ يَهُودِيٍّ.
+ثُمَّ اشْتَرَاهُ رَجُلٌ آخَرُ وَأَخَذَهُ إِلَى الْمَدِينَةِ.
 
-عَمِلَ سَلْمَانُ عِنْدَ سَيِّدِهِ سَنَوَاتٍ طَوِيلَةً، وَهُوَ يَنْتَظِرُ خُرُوجَ النَّبِيِّ الَّذِي وَصَفَهُ الرَّاهِبُ.
+عِنْدَمَا سَمِعَ بِقُدُومِ النَّبِيِّ ﷺ، أَرَادَ أَنْ يَعْرِفَ هَلْ هُوَ النَّبِيُّ الَّذِي يَنْتَظِرُهُ.
 
-عِنْدَمَا جَاءَ النَّبِيُّ ﷺ إِلَى الْمَدِينَةِ، كَانَ سَلْمَانُ فَوْقَ نَخْلَةٍ يَعْمَلُ.
+جَاءَ إِلَيْهِ بِطَعَامٍ عَلَى أَنَّهُ صَدَقَةٌ، فَلَمْ يَأْكُلِ النَّبِيُّ ﷺ مِنْهُ.
 
-سَمِعَ الْخَبَرَ، فَنَزَلَ مُسْرِعًا، وَذَهَبَ إِلَى النَّبِيِّ ﷺ بِطَعَامٍ، وَقَالَ: «هَذِهِ صَدَقَةٌ.»
+ثُمَّ جَاءَهُ بِهَدِيَّةٍ، فَأَكَلَ مِنْهَا.
 
-لَمْ يَأْكُلِ النَّبِيُّ ﷺ مِنْهَا، وَأَعْطَاهَا لِأَصْحَابِهِ.
+ثُمَّ وَجَدَ سَلْمَانُ خَاتَمَ النُّبُوَّةِ بَيْنَ كَتِفَيْهِ.
 
-فِي يَوْمٍ آخَرَ، جَاءَ سَلْمَانُ بِطَعَامٍ، وَقَالَ: «هَذِهِ هَدِيَّةٌ.»
+عَلِمَ أَنَّهُ النَّبِيُّ الَّذِي كَانَ يَبْحَثُ عَنْهُ، وَبَكَى وَآمَنَ.
 
-أَكَلَ النَّبِيُّ ﷺ مِنْهَا هَذِهِ الْمَرَّةَ.
+لَكِنَّ سَلْمَانَ بَقِيَ عَبْدًا حَتَّى فَاتَتْهُ غَزْوَتَا بَدْرٍ وَأُحُدٍ.
 
-نَظَرَ سَلْمَانُ إِلَى ظَهْرِ النَّبِيِّ ﷺ، فَوَجَدَ عَلَامَةَ النُّبُوَّةِ بَيْنَ كَتِفَيْهِ، كَمَا وَصَفَهَا الرَّاهِبُ.
+أَمَرَهُ النَّبِيُّ ﷺ أَنْ يُكَاتِبَ سَيِّدَهُ لِيَتَحَرَّرَ.
 
-عَلِمَ سَلْمَانُ أَنَّ هَذَا هُوَ النَّبِيُّ الَّذِي وَصَفَهُ الرَّاهِبُ.
+اتَّفَقَ سَلْمَانُ مَعَ سَيِّدِهِ عَلَى زَرْعِ ثَلَاثِمِئَةِ نَخْلَةٍ وَدَفْعِ مَالٍ.
 
-بَكَى سَلْمَانُ، وَآمَنَ فِي الْحَالِ.
+سَاعَدَهُ النَّبِيُّ ﷺ وَأَصْحَابُهُ بِالنَّخْلِ وَالْمَالِ.
 
-لَكِنَّ سَلْمَانَ كَانَ لَا يَزَالُ عَبْدًا، فَلَمْ يَسْتَطِعْ أَنْ يُقَاتِلَ مَعَ النَّبِيِّ ﷺ فِي بَدْرٍ وَلَا فِي أُحُدٍ.
+فَتَحَرَّرَ سَلْمَانُ مِنَ الرِّقِّ، وَهَذِهِ الْقِصَّةُ تُذَكِّرُنَا بِفَضْلِ فَكِّ الرَّقَبَةِ.
 
-قَالَ النَّبِيُّ ﷺ لِسَلْمَانَ: «اِتَّفِقْ مَعَ سَيِّدِكَ عَلَى فَكِّ رَقَبَتِكَ.»
-
-اتَّفَقَ سَلْمَانُ مَعَ سَيِّدِهِ: يَزْرَعُ لَهُ ثَلَاثَمِئَةِ نَخْلَةٍ، وَيَدْفَعُ لَهُ ذَهَبًا.
-
-سَاعَدَ النَّبِيُّ ﷺ وَأَصْحَابُهُ سَلْمَانَ فِي زَرْعِ النَّخْلِ وَفِي جَمْعِ الذَّهَبِ.
-
-فَكَّ سَلْمَانُ رَقَبَتَهُ، وَصَارَ رَجُلًا حُرًّا.
-
-بَعْدَ رِحْلَةٍ طَوِيلَةٍ، مِنْ بِلَادِ فَارِسَ إِلَى الشَّامِ، ثُمَّ إِلَى الْمَدِينَةِ، وَجَدَ سَلْمَانُ أَخِيرًا مَا كَانَ يَبْحَثُ عَنْهُ طُولَ حَيَاتِهِ.
+وَجَدَ سَلْمَانُ بَعْدَ رِحْلَةٍ طَوِيلَةٍ مَا كَانَ يَبْحَثُ عَنْهُ.
 
 ---
 
 **Traduction française**
 
-Salmân était un jeune homme du pays de Perse.
+Salmân était un jeune homme de Perse.
 
-Son père adorait le feu, et Salmân gardait le feu dans leur maison.
+Il appartenait au culte mazdéen et gardait le feu.
 
-Un jour, Salmân passa près d'une église, et entendit les gens y prier.
+Un jour, il passa près d’une église et entendit les gens prier.
 
-Leur prière lui plut, alors il demanda : « Quelle est cette religion ? »
+Leur prière lui plut, et il les interrogea sur l’origine de leur religion.
 
-On lui dit : « C'est la religion des chrétiens, du pays de Sham. »
+Ils lui répondirent qu’elle venait du pays du Shâm.
 
-Salmân quitta la maison de son père, et partit pour un long voyage vers le Sham.
+Salmân quitta la maison de son père et partit en voyage vers le Shâm.
 
-Là-bas, Salmân servit un moine savant, et apprit de lui.
+Il y rencontra un chrétien, mais le trouva peu vertueux.
 
-Avant que le moine ne meure, Salmân lui demanda : « Vers qui dois-je aller après toi ? »
+Après sa mort, il rencontra un homme vertueux et apprit de lui.
 
-Le moine dit : « Va vers un moine dans une autre ville, il est semblable à moi. »
+Puis il passa d’un homme vertueux à un autre, jusqu’à 'Ammûriyya.
 
-Salmân fit cela plusieurs fois de suite : il servait un moine, apprenait de lui, puis lui demandait pour le moine suivant, jusqu'à arriver à un moine dans la ville d'Ammûriyya.
+Le dernier homme l’informa que l’époque d’un prophète en terre arabe approchait.
 
-Ce dernier moine lui dit : « Un prophète va apparaître au pays des Arabes, dans une terre entre deux champs de lave, où il y a beaucoup de palmiers. Il accepte le cadeau, et ne mange pas l'aumône. Et entre ses épaules se trouve le signe de la prophétie. »
+Il lui décrivit son lieu d’émigration : une terre plantée de palmiers entre deux champs de lave.
 
-Salmân se réjouit de cette nouvelle, et partit pour un nouveau voyage vers le pays des Arabes.
+Il lui indiqua que le prophète mangerait le cadeau mais non l’aumône, et porterait entre les épaules le sceau de la prophétie.
 
-En chemin, des marchands le trompèrent, et le vendirent comme esclave à Médine.
+Salmân voyagea avec des marchands qui lui firent du tort et le vendirent comme esclave à Wâdî al-Qurâ.
 
-Il devint la propriété d'un homme juif.
+Puis un autre homme l’acheta et l’emmena à Médine.
 
-Salmân travailla chez son maître de longues années, attendant l'apparition du prophète que le moine avait décrit.
+Lorsqu’il apprit l’arrivée du Prophète ﷺ, il voulut savoir si c’était le prophète qu’il attendait.
 
-Lorsque le Prophète ﷺ arriva à Médine, Salmân était en haut d'un palmier, en train de travailler.
+Il lui apporta de la nourriture comme aumône, et le Prophète ﷺ n’en mangea pas.
 
-Il entendit la nouvelle, descendit rapidement, et alla voir le Prophète ﷺ avec de la nourriture, en disant : « Ceci est une aumône. »
+Puis il lui apporta un cadeau, et il en mangea.
 
-Le Prophète ﷺ n'en mangea pas, et la donna à ses compagnons.
+Puis Salmân trouva le sceau de la prophétie entre ses épaules.
 
-Un autre jour, Salmân apporta de la nourriture, et dit : « Ceci est un cadeau. »
+Il sut que c’était le prophète qu’il cherchait, pleura et embrassa l’islam.
 
-Le Prophète ﷺ en mangea cette fois.
+Salmân resta toutefois esclave et ne put participer aux batailles de Badr et d’Uhud.
 
-Salmân regarda le dos du Prophète ﷺ, et trouva le signe de la prophétie entre ses épaules, tel que le moine l'avait décrit.
+Le Prophète ﷺ lui demanda de conclure avec son maître un contrat d’affranchissement.
 
-Salmân sut que c'était bien le prophète que le moine avait décrit.
+Salmân convint avec son maître de planter trois cents palmiers et de payer une somme d’argent.
 
-Salmân pleura, et crut immédiatement.
+Le Prophète ﷺ et ses compagnons l’aidèrent avec les palmiers et l’argent.
 
-Mais Salmân était encore esclave, et ne put donc pas combattre avec le Prophète ﷺ à Badr ni à Uhud.
+Salmân fut libéré de l’esclavage ; cette histoire nous rappelle le mérite d’affranchir une personne asservie.
 
-Le Prophète ﷺ dit à Salmân : « Mets-toi d'accord avec ton maître pour affranchir ta nuque (être libéré). »
+Après un long voyage, Salmân trouva ce qu’il cherchait.
 
-Salmân se mit d'accord avec son maître : il planterait pour lui trois cents palmiers, et lui paierait de l'or.
-
-Le Prophète ﷺ et ses compagnons aidèrent Salmân à planter les palmiers et à réunir l'or.
-
-Salmân fut affranchi, et devint un homme libre.
-
-Après un long voyage, du pays de Perse jusqu'au Sham, puis jusqu'à Médine, Salmân trouva enfin ce qu'il avait cherché toute sa vie.
-
----
-
-**Sources** : Ce récit est l'un des plus longs et des plus détaillés rapportés par un Compagnon sur sa propre vie, transmis notamment par **Ibn Ishâq/Ibn Hishâm** (Sîra) et dans le **Musnad d'Ahmad**, avec des éléments confirmés dans le **Sahîh al-Bukhârî** (notamment le récit de l'aumône et du cadeau, et celui de l'affranchissement par plantation de palmiers). Les paroles échangées avec les moines sont fidèles au sens du récit, simplifiées pour un niveau débutant. Le nombre exact de maîtres/moines successifs varie légèrement selon les versions (certaines mentionnent quatre moines) ; nous avons simplifié la structure pour la clarté narrative sans changer le sens de l'histoire.
+**Sources et statut du récit (enseignant)** : Musnad d’Ahmad, [récit intégral de Salmân sur Dorar](https://dorar.net/h/WLMWnFoE/osoul), rapporté par Ibn 'Abbâs d’après Salmân (n° 23788 dans cette édition). Le premier homme rencontré n’était pas vertueux ; vente à Wâdî al-Qurâ avant Médine ; affranchissement assisté. La référence générale à Al-Bukhârî pour les palmiers a été retirée faute de confirmation spécifique.
 
 ---
 
 ## **B. Mots-pivots ciblés**
 
-### **1\. رَقَبَة (racine: ر\-ق-ب)**
+### 1. رَقَبَةٌ
 
-* **Sens dans le contexte** : littéralement « la nuque », employée pour désigner la personne entière réduite en esclavage (« sa nuque devint la propriété de... » \= il devint esclave)  
-* **Traduction simple** : nuque ; au sens figuré, la condition d'esclave  
-* **Famille morphologique** : رَاقَبَ (surveiller), رَقِيب (surveillant — même image : regarder par-dessus la nuque de quelqu'un)  
-* **Expression utile** : فَكُّ رَقَبَةٍ (affranchir un esclave — grande expression coranique)  
-* **Exemple simple** : صَارَتْ رَقَبَتُهُ مِلْكًا لِرَجُلٍ. (Il devint la propriété/l'esclave d'un homme.)
+- Sens : cou, nuque ; par métonymie personne asservie dans فَكُّ رَقَبَةٍ.
+- Liens lexicaux : رِقَابٌ ; رَقِيبٌ même racine mais sens distinct, sans étymologie supposée.
+- Exemple : فَكُّ الرَّقَبَةِ مِنَ الْخَيْرِ.
 
-### **2\. فَكَّ (racine: ف-ك-ك)**
+### 2. فَكَّ – يَفُكُّ
 
-* **Sens dans le contexte** : délier, libérer Salmân de l'esclavage  
-* **Traduction simple** : délier, affranchir  
-* **Famille morphologique** : فَكّ (le fait de délier, nom)  
-* **Exemple simple** : فَكَّ سَلْمَانُ رَقَبَتَهُ. (Salmân fut affranchi.)
+- Sens : délier, libérer.
+- Liens lexicaux : فَكٌّ، تَحْرِيرٌ.
+- Exemple : فَكَّ الرَّجُلُ رَقَبَةً. (Exemple générique.)
 
-### **3\. سَأَلَ (déjà rencontré au Texte 1\)**
+### 3. سَأَلَ – يَسْأَلُ
 
-* **Réemploi** : Salmân interroge sans cesse chaque moine sur celui qui viendra après lui — le verbe de la quête permanente
+- Sens : demander, rappel.
+- Liens lexicaux : سُؤَالٌ، أَجَابَ.
+- Exemple : سَأَلَهُمْ عَنْ دِينِهِمْ.
 
-### **4\. وَجَدَ (racine: و-ج-د)**
+### 4. وَجَدَ – يَجِدُ
 
-* **Sens dans le contexte** : Salmân trouve le signe de la prophétie, et finalement trouve ce qu'il cherchait  
-* **Traduction simple** : trouver  
-* **Famille morphologique** : وُجُود (l'existence), مَوْجُود (existant, présent)  
-* **Exemple simple** : وَجَدَ سَلْمَانُ عَلَامَةَ النُّبُوَّةِ. (Salmân trouva le signe de la prophétie.)
+- Sens : trouver.
+- Liens lexicaux : وُجُودٌ، مَوْجُودٌ.
+- Exemple : وَجَدَ مَا كَانَ يَبْحَثُ عَنْهُ.
 
-### **5\. عَلِمَ (racine: ع\-ل-م — même racine que عَلَّمَ, déjà rencontré)**
+### 5. عَلِمَ – يَعْلَمُ
 
-* **Sens dans le contexte** : Salmân comprend/sait avec certitude que c'est bien le prophète attendu  
-* **Traduction simple** : savoir, comprendre  
-* **Famille morphologique** : عِلْم (le savoir), عَالِم (le savant)  
-* **Exemple simple** : عَلِمَ سَلْمَانُ أَنَّ هَذَا هُوَ النَّبِيُّ. (Salmân sut que c'était le prophète.)
-
----
+- Sens : savoir.
+- Liens lexicaux : عِلْمٌ، عَالِمٌ ; عَلَّمَ – يُعَلِّمُ (enseigner).
+- Exemple : عَلِمَ سَلْمَانُ أَنَّهُ النَّبِيُّ.
 
 ## **C. « Ce mot ouvre ces portes »**
 
-**فَكَّ / رَقَبَة** → فَكُّ رَقَبَةٍ (expression-clé, Sourate Al-Balad) → رَقِيب (le surveillant — dérivé de رَقَبَة) → عَبْد ↔ حُرّ (esclave ↔ homme libre — grande opposition sociale de l'époque)
-
-**عَلِمَ** → عِلْم (le savoir) → عَالِم (le savant) → boucle avec عَلَّمَ, déjà rencontré au Texte 1 (le Prophète ﷺ « علّم » Abû Dharr) et au Texte 6 (Mus'ab « علّم » les gens de Médine)
-
-> Toute la quête de Salmân peut se résumer en trois mots que tu connais désormais : il n'a cessé de سَأَلَ (demander), jusqu'à وَجَدَ (trouver), et enfin عَلِمَ (savoir avec certitude).
-
----
+سَأَلَ → وَجَدَ → عَلِمَ ; distinguer عَلِمَ (il a su) de عَلَّمَ (il a enseigné). فَكَّ → فَكُّ رَقَبَةٍ (construire le complément au génitif).
 
 ## **D. Réapparitions**
 
-* **Mots déjà étudiés qui réapparaissent** : رِحْلَة (Textes 1, 4, 6 — ici trois fois, structurant toute l'histoire), آمَنَ (massivement accumulé depuis le Texte 1), دِين (Texte 5), جَاءَ, قَالَ, سَأَلَ, أَعْطَى  
-* **Nouveaux mots-pivots** : رَقَبَة، فَكَّ، وَجَدَ، عَلِمَ  
-* **Mots particulièrement importants à revoir plus tard** :  
-  * فَكُّ رَقَبَةٍ → expression à retrouver dans un futur module sur la justice sociale (Sourate Al-Balad)  
-  * رِحْلَة → ce texte est le point culminant de tout le fil « voyage » commencé au Texte 1
-
----
+Réemploi : رِحْلَة، سَأَلَ، دِين، جَاءَ، آمَنَ، مَال. Scinder cette histoire en trois séquences (quête, rencontre, libération).
 
 ## **E. Compréhension (بِالْعَرَبِيَّةِ)**
 
-١. مِنْ أَيْنَ سَلْمَانُ؟ ٢. مَاذَا كَانَ يَعْبُدُ أَبُوهُ؟ ٣. مَاذَا سَمِعَ سَلْمَانُ عِنْدَ الْكَنِيسَةِ؟ ٤. مَاذَا وَصَفَ الرَّاهِبُ الْأَخِيرُ؟ ٥. كَيْفَ صَارَ سَلْمَانُ عَبْدًا؟ ٦. كَيْفَ عَرَفَ سَلْمَانُ أَنَّ مُحَمَّدًا ﷺ هُوَ النَّبِيُّ؟ ٧. كَيْفَ فَكَّ سَلْمَانُ رَقَبَتَهُ؟
+1. مِنْ أَيْنَ سَلْمَانُ؟
+2. مَاذَا سَمِعَ عِنْدَ الْكَنِيسَةِ؟
+3. إِلَى أَيْنَ ذَهَبَ؟
+4. أَيْنَ بَاعَهُ التُّجَّارُ؟
+5. مَا عَلَامَاتُ النَّبِيِّ؟
+6. كَيْفَ تَحَرَّرَ سَلْمَانُ؟
+7. مَاذَا وَجَدَ سَلْمَانُ فِي النِّهَايَةِ؟
 
----
+**Corrigé indicatif (enseignant, à masquer avant la réponse)**
+
+1. مِنْ بِلَادِ فَارِسَ.
+2. سَمِعَ النَّاسَ يُصَلُّونَ.
+3. إِلَى الشَّامِ، ثُمَّ إِلَى بِلَادِ الْعَرَبِ.
+4. فِي وَادِي الْقُرَى.
+5. يَأْكُلُ الْهَدِيَّةَ وَلَا يَأْكُلُ الصَّدَقَةَ، وَبَيْنَ كَتِفَيْهِ خَاتَمُ النُّبُوَّةِ.
+6. بِالْمُكَاتَبَةِ وَمُسَاعَدَةِ النَّبِيِّ ﷺ وَأَصْحَابِهِ.
+7. مَا كَانَ يَبْحَثُ عَنْهُ.
 
 ## **F. Mini-dialogue**
 
-**أ**: مَنْ سَلْمَانُ؟
+**أ**: مِنْ أَيْنَ سَلْمَانُ؟
 
-**ب**: رَجُلٌ مِنْ بِلَادِ فَارِسَ، بَحَثَ عَنِ الْحَقِّ طَوِيلًا.
+**ب**: مِنْ بِلَادِ فَارِسَ.
 
-**أ**: لِمَاذَا تَرَكَ بَيْتَ أَبِيهِ؟
+**أ**: لِمَاذَا ذَهَبَ إِلَى الشَّامِ؟
 
-**ب**: لِأَنَّهُ أَعْجَبَتْهُ صَلَاةُ النَّصَارَى فِي الْكَنِيسَةِ.
-
-**أ**: كَيْفَ صَارَ عَبْدًا؟
-
-**ب**: خَدَعَهُ بَعْضُ التُّجَّارِ، وَبَاعُوهُ فِي الْمَدِينَةِ.
+**ب**: لِيَتَعَلَّمَ.
 
 **أ**: كَيْفَ عَرَفَ النَّبِيَّ ﷺ؟
 
-**ب**: وَجَدَ عَلَامَةَ النُّبُوَّةِ بَيْنَ كَتِفَيْهِ، كَمَا وَصَفَهَا الرَّاهِبُ.
+**ب**: وَجَدَ الْعَلَامَاتِ الَّتِي سَمِعَ عَنْهَا.
 
-**أ**: كَيْفَ فَكَّ رَقَبَتَهُ؟
+**أ**: هَلْ تَحَرَّرَ وَحْدَهُ؟
 
-**ب**: زَرَعَ النَّخْلَ، وَدَفَعَ الذَّهَبَ، وَسَاعَدَهُ النَّبِيُّ ﷺ وَأَصْحَابُهُ.
-
----
+**ب**: لَا، سَاعَدَهُ النَّبِيُّ ﷺ وَأَصْحَابُهُ.
 
 ## **G. Production orale**
 
-Essaie de dire toi-même, à voix haute :
-
-1. Résume le parcours de Salmân en 4-5 phrases, du feu à la liberté. (اِسْتَعْمِلْ: رِحْلَة، وَجَدَ، آمَنَ، فَكَّ)  
-2. Dis en arabe ce que le dernier moine a décrit à propos du futur prophète.  
-3. Explique en une phrase pourquoi Salmân a d'abord apporté une صَدَقَة, puis une هَدِيَّة.  
-4. Dis en arabe comment Salmân a été libéré de l'esclavage.  
-5. Pose à ton professeur une question avec « كَيْفَ...؟ » sur cette histoire.
-
----
+1. Résume le voyage en quatre phrases ; fractionne si nécessaire.
+2. Nomme les trois signes mentionnés.
+3. Explique la différence entre هَدِيَّةٌ et صَدَقَةٌ.
+4. Dis comment Salmân fut libéré.
+5. Pose une question avec كَيْفَ.
 
 ## **H. Pont avec le Coran**
-
-**Sourate 90 — البلد (Al-Balad), versets 11 à 13**
 
 > فَلَا اقْتَحَمَ الْعَقَبَةَ ﴿١١﴾ وَمَا أَدْرَاكَ مَا الْعَقَبَةُ ﴿١٢﴾ فَكُّ رَقَبَةٍ ﴿١٣﴾
 
 *« Il ne s'est pas engagé dans la voie difficile. Et qui te dira ce qu'est la voie difficile ? C'est affranchir un esclave... »*
 
-L'expression exacte que tu viens d'apprendre — فَكُّ رَقَبَةٍ — est citée mot pour mot dans ce verset, comme l'une des actions les plus nobles qu'un croyant puisse accomplir. L'histoire de Salmân en est l'illustration vivante : lui-même a connu l'esclavage, et sa propre libération a été rendue possible par la générosité du Prophète ﷺ et de ses compagnons.
+Sourate 90:11–13 : فَكُّ رَقَبَةٍ signifie affranchir une personne asservie. Liens supplémentaires : 93:6–8 (يَجِدْكَ، وَجَدَكَ), 96:5 (عَلَّمَ، يَعْلَمْ). La sourate Al-Balad ne rapporte pas spécifiquement l’histoire de Salmân.
 
-**Sensation recherchée** : *« فَكُّ رَقَبَةٍ, cette expression du Coran... c'est exactement ce qui a rendu Salmân libre, après toute une vie de recherche. »*
-
+> Note : les extraits coraniques sont conservés d’après le document source, en graphie pédagogique ; vérifier sur un muṣḥaf de référence avant publication. Les traductions sont des explications du sens.

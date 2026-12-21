@@ -12,192 +12,148 @@
 
 **النَّصُّ الْعَرَبِيُّ**
 
-بَعْدَ الْهِجْرَةِ إِلَى الْمَدِينَةِ، كَانَ الْمُهَاجِرُونَ فُقَرَاءَ.
+بَعْدَ الْهِجْرَةِ إِلَى الْمَدِينَةِ، كَانَ بَعْضُ الْمُهَاجِرِينَ فُقَرَاءَ.
 
-كَانَ بَعْضُهُمْ يَجُوعُ، وَكَانَ الْمَاءُ قَلِيلًا وَغَالِيًا.
+وَكَانَ بَعْضُهُمْ يَعْرِفُ الْجُوعَ وَالْحَاجَةَ.
 
-كَانَ فِي الْمَدِينَةِ بِئْرٌ وَاحِدَةٌ، اسْمُهَا «رُومَةُ»، مَاؤُهَا عَذْبٌ.
+كَانَتْ فِي الْمَدِينَةِ بِئْرٌ اسْمُهَا بِئْرُ رُومَةَ، وَكَانَ مَاؤُهَا طَيِّبًا.
 
-كَانَتِ الْبِئْرُ مِلْكًا لِرَجُلٍ، وَكَانَ يَبِيعُ الْمَاءَ بِثَمَنٍ غَالٍ.
+وَكَانَ الْمُسْلِمُونَ يَحْتَاجُونَ إِلَى مَائِهَا.
 
-جَاءَ رَجُلٌ فَقِيرٌ يَطْلُبُ الْمَاءَ، فَلَمْ يَسْتَطِعْ أَنْ يَشْتَرِيَهُ.
-
-قَالَ النَّبِيُّ ﷺ: «مَنِ اشْتَرَى بِئْرَ رُومَةَ، فَلَهُ الْجَنَّةُ.»
+رَغَّبَ النَّبِيُّ ﷺ فِي شِرَاءِ بِئْرِ رُومَةَ وَجَعْلِ مَائِهَا لِلْمُسْلِمِينَ، وَذَكَرَ الْجَنَّةَ جَزَاءً لِذَلِكَ.
 
 سَمِعَ عُثْمَانُ بْنُ عَفَّانَ هَذَا الْكَلَامَ.
 
-ذَهَبَ عُثْمَانُ إِلَى صَاحِبِ الْبِئْرِ، وَقَالَ: «بِعْنِي بِئْرَكَ.»
+اشْتَرَى عُثْمَانُ الْبِئْرَ مِنْ مَالِهِ.
 
-قَالَ الرَّجُلُ: «لَا، هَذِهِ الْبِئْرُ رِزْقِي.»
+وَجَعَلَ مَاءَهَا لِلْمُسْلِمِينَ، وَلَمْ يَخُصَّ نَفْسَهُ بِهِ.
 
-قَالَ عُثْمَانُ: «إِذًا، بِعْنِي نِصْفَ الْبِئْرِ.»
+فَأَعْطَى النَّاسَ مَا يَحْتَاجُونَ إِلَيْهِ مِنَ الْمَاءِ.
 
-قَبِلَ الرَّجُلُ، فَدَفَعَ عُثْمَانُ مَالًا كَثِيرًا.
+بَعْدَ سَنَوَاتٍ، ذَكَّرَ عُثْمَانُ النَّاسَ بِمَا قَالَهُ النَّبِيُّ ﷺ عَنْ بِئْرِ رُومَةَ.
 
-صَارَ لِعُثْمَانَ يَوْمٌ مِنَ الْبِئْرِ، وَلِلرَّجُلِ يَوْمٌ.
+وَذَكَّرَهُمْ بِأَنَّهُ هُوَ الَّذِي اشْتَرَاهَا.
 
-فِي يَوْمِ عُثْمَانَ، كَانَ يُعْطِي النَّاسَ الْمَاءَ مَجَّانًا.
-
-فِي يَوْمِ الرَّجُلِ، كَانَ النَّاسُ يَأْخُذُونَ مَاءً كَثِيرًا، لِأَنَّهُمْ يَعْرِفُونَ أَنَّ الْغَدَ مَجَّانِيٌّ.
-
-خَسِرَ الرَّجُلُ، فَقَالَ لِعُثْمَانَ: «خُذِ الْبِئْرَ كُلَّهَا.»
-
-اشْتَرَى عُثْمَانُ الْبِئْرَ كُلَّهَا، وَجَعَلَهَا لِلْمُسْلِمِينَ جَمِيعًا.
-
-مِنْ يَوْمِهَا، شَرِبَ كُلُّ النَّاسِ مِنْ بِئْرِ رُومَةَ بِلَا ثَمَنٍ.
-
-بَعْدَ سَنَوَاتٍ، قَالَ عُثْمَانُ لِلنَّاسِ: «أَتَذْكُرُونَ بِئْرَ رُومَةَ؟ أَنَا الَّذِي اشْتَرَيْتُهَا\!»
-
-تَذَكَّرَ النَّاسُ الْخَيْرَ الَّذِي فَعَلَهُ عُثْمَانُ.
+هَذِهِ الْقِصَّةُ مِثَالٌ عَلَى فِعْلِ الْخَيْرِ بِالْمَالِ.
 
 ---
 
 **Traduction française**
 
-Après l'émigration vers Médine, les Muhâjirûn (émigrés) étaient pauvres.
+Après l’émigration à Médine, certains émigrés étaient pauvres.
 
-Certains d'entre eux avaient faim, et l'eau était rare et chère.
+Certains connaissaient la faim et le besoin.
 
-Il y avait à Médine un seul puits, nommé « Ruma », dont l'eau était douce.
+Il y avait à Médine un puits nommé Rûma, dont l’eau était bonne.
 
-Ce puits appartenait à un homme, qui vendait l'eau à un prix élevé.
+Les musulmans avaient besoin de son eau.
 
-Un homme pauvre vint demander de l'eau, mais il ne put l'acheter.
-
-Le Prophète ﷺ dit : « Celui qui achètera le puits de Ruma aura le Paradis. »
+Le Prophète ﷺ encouragea l’achat du puits et le partage de son eau avec les musulmans en évoquant le Paradis en récompense.
 
 'Uthmân ibn 'Affân entendit ces paroles.
 
-'Uthmân alla voir le propriétaire du puits, et dit : « Vends-moi ton puits. »
+'Uthmân acheta le puits avec son propre argent.
 
-L'homme dit : « Non, ce puits est ma subsistance. »
+Il mit son eau à la disposition des musulmans, sans se la réserver.
 
-'Uthmân dit : « Alors, vends-moi la moitié du puits. »
+Il donna ainsi aux gens l’eau dont ils avaient besoin.
 
-L'homme accepta, et 'Uthmân paya une grande somme d'argent.
+Des années plus tard, 'Uthmân rappela aux gens ce que le Prophète ﷺ avait dit au sujet du puits.
 
-'Uthmân eut alors un jour d'utilisation du puits, et l'homme un jour.
+Il leur rappela que c’était lui qui l’avait acheté.
 
-Le jour de 'Uthmân, il donnait l'eau aux gens gratuitement.
+Cette histoire est un exemple de bien accompli avec ses biens.
 
-Le jour de l'homme, les gens prenaient beaucoup d'eau, car ils savaient que le lendemain serait gratuit.
-
-L'homme y perdit, et dit à 'Uthmân : « Prends le puits en entier. »
-
-'Uthmân acheta le puits en entier, et le fit pour tous les musulmans.
-
-Depuis ce jour, tous les gens burent du puits de Ruma sans payer.
-
-Des années plus tard, 'Uthmân dit aux gens : « Vous souvenez-vous du puits de Ruma ? C'est moi qui l'ai acheté \! »
-
-Les gens se souvinrent du bien que 'Uthmân avait fait.
-
----
-
-**Sources** : Le cœur de cette histoire — la parole du Prophète ﷺ promettant le Paradis à celui qui achèterait le puits de Ruma, et le fait que 'Uthmân l'ait acheté — est rapporté dans un hadith *hasan* (bon) de **Jâmi' at-Tirmidhî**, et confirmé par 'Uthmân lui-même dans un récit authentique du **Sahîh al-Bukhârî** (« N'avez-vous pas su que le Messager d'Allah a dit : "Celui qui creuse/achète le puits de Ruma aura le Paradis", et je l'ai fait ? »). Le détail de l'achat en deux temps (d'abord la moitié, puis le tout, avec l'alternance des jours) provient de récits historiques (Sîra, tafsîr) largement répétés par les commentateurs, mais moins solidement établis que le hadith lui-même : nous le retenons ici car il rend l'histoire concrète et compréhensible, sans en garantir chaque détail avec la même certitude.
+**Sources et statut du récit (enseignant)** : [Al-Bukhârî 2778](https://sunnah.com/bukhari:2778) et [At-Tirmidhî 3703](https://sunnah.com/tirmidhi:3703). Noyau attesté ; les détails de l’acquisition successive, dialogues de négociation, prix et personne pauvre précise sont retirés du récit principal faute de vérification suffisante. La faim constitue ici un contexte général, pas une preuve de la circonstance exacte de l’achat.
 
 ---
 
 ## **B. Mots-pivots ciblés**
 
-### **1\. أَعْطَى (racine: ع\-ط-و)**
+### 1. أَعْطَى – يُعْطِي
 
-* **Sens dans le contexte** : 'Uthmân donne l'eau gratuitement aux gens  
-* **Traduction simple** : donner  
-* **Famille morphologique** : عَطَاء (le don), عَطِيَّة (un cadeau)  
-* **Synonyme pertinent** : وَهَبَ (donner, offrir)  
-* **Antonyme** : مَنَعَ (refuser de donner, priver — mot-pivot à revoir plus tard)  
-* **Expression utile** : أَعْطَى مَجَّانًا (donner gratuitement)  
-* **Exemple simple** : كَانَ يُعْطِي النَّاسَ الْمَاءَ. (Il donnait l'eau aux gens.)
+- Sens : donner.
+- Liens lexicaux : عَطَاءٌ، عَطِيَّةٌ، وَهَبَ – يَهَبُ ; مَنَعَ – يَمْنَعُ (priver).
+- Exemple : أَعْطَى النَّاسَ الْمَاءَ.
 
-### **2\. مَال (racine: م-و-ل)**
+### 2. مَالٌ
 
-* **Sens dans le contexte** : la grosse somme payée par 'Uthmân pour le puits  
-* **Traduction simple** : argent, richesse  
-* **Pluriel** : أَمْوَال  
-* **Exemple simple** : دَفَعَ عُثْمَانُ مَالًا كَثِيرًا. ('Uthmân paya beaucoup d'argent.)
+- Sens : argent, biens.
+- Liens lexicaux : أَمْوَالٌ.
+- Exemple : اشْتَرَى الْبِئْرَ مِنْ مَالِهِ.
 
-### **3\. جُوع (racine: ج-و-ع)**
+### 3. جُوعٌ
 
-* **Sens dans le contexte** : la faim des Muhâjirûn pauvres au début de leur installation à Médine  
-* **Traduction simple** : la faim  
-* **Famille morphologique** : جَائِع (celui qui a faim, affamé)  
-* **Antonyme pertinent** : شِبَع (satiété)  
-* **Exemple simple** : كَانَ بَعْضُهُمْ يَجُوعُ. (Certains d'entre eux avaient faim.)
+- Sens : faim.
+- Liens lexicaux : جَاعَ – يَجُوعُ، جَائِعٌ ; شِبَعٌ (satiété).
+- Exemple : كَانَ بَعْضُهُمْ يَعْرِفُ الْجُوعَ.
 
-### **4\. خَيْر (racine: خ-ي-ر)**
+### 4. خَيْرٌ
 
-* **Sens dans le contexte** : la bonne action de 'Uthmân, dont les gens se souviennent  
-* **Traduction simple** : le bien, une bonne action  
-* **Famille morphologique** : خَيِّر (bienfaisant), خَيْرِيَّة (charité, œuvre caritative)  
-* **Antonyme** : شَرّ (le mal — mot-pivot rencontré dans les invocations de protection, à formaliser plus tard)  
-* **Exemple simple** : تَذَكَّرَ النَّاسُ الْخَيْرَ الَّذِي فَعَلَهُ. (Les gens se souvinrent du bien qu'il avait fait.)
-
----
+- Sens : bien.
+- Liens lexicaux : خَيِّرٌ (bienfaisant) ; شَرٌّ (mal).
+- Exemple : فَعَلَ عُثْمَانُ خَيْرًا.
 
 ## **C. « Ce mot ouvre ces portes »**
 
-**أَعْطَى** → عَطَاء (le don, nom) → ↔ مَنَعَ (antonyme : refuser, priver) → expression : أَعْطَى مَجَّانًا (donner gratuitement)
-
-**خَيْر** → خَيِّر (bienfaisant, adjectif) → خَيْرِيَّة (charité) → ↔ شَرّ (antonyme : le mal)
-
-> En apprenant خَيْر aujourd'hui, tu tiens déjà la moitié de la grande opposition خَيْر / شَرّ que tu retrouveras dans les invocations quotidiennes.
-
----
+أَعْطَى ↔ مَنَعَ ; خَيْرٌ ↔ شَرٌّ. Comparer فَعَلَ du texte 2 et عَمِلَ (texte 9).
 
 ## **D. Réapparitions**
 
-* **Mots déjà étudiés qui réapparaissent** : جَاءَ, قَالَ, فَعَلَ, أَحَد n'apparaît pas ici mais جَعَلَ réapparaît (« جَعَلَهَا لِلْمُسْلِمِينَ »)  
-* **Nouveaux mots-pivots** : أَعْطَى، مَال، جُوع، خَيْر  
-* **Mots particulièrement importants à revoir plus tard** :  
-  * أَعْطَى ↔ مَنَعَ → cette opposition (donner/refuser) reviendra explicitement dans un texte ultérieur consacré à la générosité et à l'avarice  
-  * خَيْر ↔ شَرّ → grande opposition du vocabulaire religieux quotidien, à formaliser bientôt
-
----
+Réemploi : قَالَ (مَا قَالَهُ)، جَعَلَ، فِعْلٌ. À réviser ensuite : مَالٌ، خَيْرٌ، أَعْطَى، جُوعٌ.
 
 ## **E. Compréhension (بِالْعَرَبِيَّةِ)**
 
-١. لِمَاذَا كَانَ الْمُهَاجِرُونَ فِي صُعُوبَةٍ؟ ٢. مَا اسْمُ الْبِئْرِ؟ ٣. مَاذَا قَالَ النَّبِيُّ ﷺ عَنْ بِئْرِ رُومَةَ؟ ٤. مَنِ اشْتَرَى نِصْفَ الْبِئْرِ أَوَّلًا؟ ٥. مَاذَا كَانَ يَفْعَلُ عُثْمَانُ فِي يَوْمِهِ؟ ٦. لِمَاذَا خَسِرَ الرَّجُلُ؟ ٧. هَلْ شَرِبَ النَّاسُ مِنَ الْبِئْرِ بِلَا ثَمَنٍ فِي النِّهَايَةِ؟
+1. مَا اسْمُ الْبِئْرِ؟
+2. مَاذَا كَانَ الْمُسْلِمُونَ يَحْتَاجُونَ إِلَيْهِ؟
+3. فِي مَاذَا رَغَّبَ النَّبِيُّ ﷺ؟
+4. مَنِ اشْتَرَى الْبِئْرَ؟
+5. مِنْ أَيِّ مَالٍ اشْتَرَاهَا؟
+6. لِمَنْ جَعَلَ مَاءَهَا؟
+7. مَا الدَّرْسُ مِنَ الْقِصَّةِ؟
 
----
+**Corrigé indicatif (enseignant, à masquer avant la réponse)**
+
+1. بِئْرُ رُومَةَ.
+2. إِلَى الْمَاءِ.
+3. فِي شِرَاءِ بِئْرِ رُومَةَ.
+4. عُثْمَانُ.
+5. مِنْ مَالِهِ.
+6. لِلْمُسْلِمِينَ.
+7. فِعْلُ الْخَيْرِ بِالْمَالِ.
 
 ## **F. Mini-dialogue**
 
-**أ**: مَنْ هَذَا؟ **ب**: هَذَا عُثْمَانُ بْنُ عَفَّانَ.
+**أ**: مَنْ هَذَا؟
 
-**أ**: مَاذَا فَعَلَ عُثْمَانُ؟ **ب**: اشْتَرَى بِئْرَ رُومَةَ.
+**ب**: هَذَا عُثْمَانُ.
 
-**أ**: هَلْ كَانَ الْمَاءُ غَالِيًا قَبْلَ ذَلِكَ؟ **ب**: نَعَمْ، كَانَ غَالِيًا جِدًّا.
+**أ**: مَاذَا اشْتَرَى؟
 
-**أ**: هَلْ أَعْطَى عُثْمَانُ الْمَاءَ مَجَّانًا؟ **ب**: نَعَمْ، أَعْطَاهُ لِكُلِّ النَّاسِ.
+**ب**: اشْتَرَى بِئْرَ رُومَةَ.
 
-**أ**: مَاذَا وَعَدَ النَّبِيُّ ﷺ مَنِ اشْتَرَى الْبِئْرَ؟ **ب**: وَعَدَهُ الْجَنَّةَ.
+**أ**: لِمَنْ جَعَلَ الْمَاءَ؟
 
----
+**ب**: لِلْمُسْلِمِينَ.
+
+**أ**: هَلْ خَصَّ نَفْسَهُ بِهِ؟
+
+**ب**: لَا.
 
 ## **G. Production orale**
 
-Essaie de dire toi-même, à voix haute :
-
-1. Dis en arabe que les gens étaient pauvres à Médine. (اِسْتَعْمِلْ: فَقِير)  
-2. Dis en arabe ce que le Prophète ﷺ a promis à celui qui achèterait le puits. (اِسْتَعْمِلْ: الجَنَّة)  
-3. Explique en une phrase simple pourquoi l'homme a fini par tout vendre à 'Uthmân.  
-4. Pose une question avec « هَلْ...؟ » sur cette histoire à ton professeur.  
-5. Dis en arabe : « 'Uthmân a donné l'eau aux gens gratuitement. »
-
----
+1. Dis que certains émigrés étaient pauvres.
+2. Dis ce qu’a acheté 'Uthmân avec son argent.
+3. Dis quel bienfait il a mis à disposition.
+4. Pose une question avec هَلْ.
+5. Prononce une phrase avec خَيْرٌ puis son contraire.
 
 ## **H. Pont avec le Coran**
-
-Cette histoire n'a pas de verset unique qui la relate directement (contrairement au Texte 2), mais elle illustre concrètement une notion coranique centrale que l'apprenant retrouvera constamment dans le Juz 'Amma : le mot **خَيْر**.
-
-**Sourate 99 — الزلزلة (Az-Zalzalah), verset 7**
 
 > فَمَن يَعْمَلْ مِثْقَالَ ذَرَّةٍ خَيْرًا يَرَهُ
 
 *« Quiconque fait un bien fût-ce du poids d'un atome, le verra. »*
 
-L'histoire de 'Uthmân donne un visage concret au mot خَيْر : ce n'est pas une notion abstraite, c'est un homme qui a donné son argent pour que d'autres boivent de l'eau.
+Sourate 99:7 : خَيْرًا désigne le bien accompli. Ajouter 99:8 pour شَرًّا. Autres liens directs : 92:5 (أَعْطَى), 106:4 (جُوعٍ), 104:2 (مَالًا). Aucun de ces versets n’est présenté comme révélé spécifiquement pour cet achat.
 
-**Sensation recherchée** : *« Quand j'entendrai désormais خَيْرًا dans ce verset, je penserai à 'Uthmân et à son puits. »*
-
+> Note : les extraits coraniques sont conservés d’après le document source, en graphie pédagogique ; vérifier sur un muṣḥaf de référence avant publication. Les traductions sont des explications du sens.

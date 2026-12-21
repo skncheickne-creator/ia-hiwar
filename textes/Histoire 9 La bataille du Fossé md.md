@@ -12,209 +12,174 @@
 
 **النَّصُّ الْعَرَبِيُّ**
 
-قَرَّرَتْ قُرَيْشٌ وَقَبَائِلُ أُخْرَى أَنْ تُهَاجِمَ الْمَدِينَةَ مَعًا.
+اجْتَمَعَتْ قُرَيْشٌ وَقَبَائِلُ أُخْرَى لِقِتَالِ الْمُسْلِمِينَ فِي الْمَدِينَةِ.
 
-سَمِعَ النَّبِيُّ ﷺ بِالْخَبَرِ، فَجَمَعَ أَصْحَابَهُ لِيَتَشَاوَرُوا.
+حَفَرَ الْمُسْلِمُونَ خَنْدَقًا لِحِمَايَةِ الْمَدِينَةِ.
 
-قَالَ سَلْمَانُ الْفَارِسِيُّ: إِنَّ أَهْلَ فَارِسَ يَحْفِرُونَ خَنْدَقًا حَوْلَ الْمَدِينَةِ إِذَا خَافُوا عَدُوًّا.
+وَتَذْكُرُ كُتُبُ السِّيرَةِ أَنَّ سَلْمَانَ الْفَارِسِيَّ أَشَارَ بِحَفْرِ الْخَنْدَقِ.
 
-أَعْجَبَ هَذَا الرَّأْيُ النَّبِيَّ ﷺ، فَأَمَرَ الْمُسْلِمِينَ أَنْ يَحْفِرُوا خَنْدَقًا حَوْلَ الْمَدِينَةِ.
+عَمِلَ الْمُسْلِمُونَ مَعًا، وَعَمِلَ النَّبِيُّ ﷺ مَعَهُمْ.
 
-عَمِلَ الْمُسْلِمُونَ مَعًا: حَفَرُوا الْأَرْضَ، وَحَمَلُوا التُّرَابَ، أَيَّامًا طَوِيلَةً.
+كَانَ الطَّعَامُ قَلِيلًا، وَجَاعَ الْمُسْلِمُونَ.
 
-كَانَ الْجَوُّ بَارِدًا، وَكَانَ الطَّعَامُ قَلِيلًا.
+كَانَ الْمُسْلِمُونَ فِي عُسْرٍ شَدِيدٍ، لَكِنَّهُمْ صَبَرُوا.
 
-جَاعَ الْمُسْلِمُونَ كَثِيرًا، حَتَّى رَبَطَ بَعْضُهُمْ حَجَرًا عَلَى بَطْنِهِ مِنَ الْجُوعِ.
+وَجَدُوا صَخْرَةً صُلْبَةً فِي الْخَنْدَقِ، فَعَجَزُوا عَنْ كَسْرِهَا.
 
-كَانَ الْأَمْرُ عُسْرًا شَدِيدًا عَلَيْهِمْ، لَكِنَّهُمْ صَبَرُوا.
+فَجَاءَ النَّبِيُّ ﷺ، فَيَسَّرَ اللَّهُ لَهُ كَسْرَهَا.
 
-فِي يَوْمٍ مِنَ الْأَيَّامِ، ظَهَرَتْ صَخْرَةٌ كَبِيرَةٌ، لَمْ يَسْتَطِعِ الْمُسْلِمُونَ أَنْ يَكْسِرُوهَا.
+وَكَانَ عِنْدَ جَابِرِ بْنِ عَبْدِ اللَّهِ حَيَوَانٌ صَغِيرٌ مِنَ الْمَعْزِ وَقَلِيلٌ مِنَ الشَّعِيرِ.
 
-جَاءَ النَّبِيُّ ﷺ، وَضَرَبَ الصَّخْرَةَ، فَيَسَّرَ اللهُ لَهُ كَسْرَهَا.
+دَعَا جَابِرٌ النَّبِيَّ ﷺ إِلَى الطَّعَامِ.
 
-كَانَ عِنْدَ جَابِرِ بْنِ عَبْدِ اللهِ عَنْزَةٌ صَغِيرَةٌ، وَقَلِيلٌ مِنَ الشَّعِيرِ.
+وَدَعَا النَّبِيُّ ﷺ أَهْلَ الْخَنْدَقِ لِيَأْكُلُوا عِنْدَ جَابِرٍ.
 
-دَعَا جَابِرٌ النَّبِيَّ ﷺ لِيَأْكُلَ عِنْدَهُ، مَعَ قِلَّةِ الطَّعَامِ.
+أَكَلُوا وَشَبِعُوا، وَبَقِيَ مِنَ الطَّعَامِ.
 
-جَاءَ النَّبِيُّ ﷺ بِكُلِّ الْمُسْلِمِينَ الَّذِينَ كَانُوا يَحْفِرُونَ الْخَنْدَقَ.
+حَاصَرَ الْأَحْزَابُ الْمَدِينَةَ، وَاشْتَدَّ الْخَوْفُ.
 
-أَكَلَ الْجَمِيعُ، وَشَبِعُوا، وَبَقِيَ الطَّعَامُ كَثِيرًا\!
+وَأَخْبَرَنَا اللَّهُ أَنَّهُ أَرْسَلَ عَلَى الْأَحْزَابِ رِيحًا وَجُنُودًا لَمْ يَرَهَا الْمُسْلِمُونَ.
 
-بَعْدَ أَيَّامٍ، انْتَهَى الْمُسْلِمُونَ مِنْ حَفْرِ الْخَنْدَقِ.
+رَدَّ اللَّهُ الْأَحْزَابَ، وَنَصَرَ الْمُسْلِمِينَ.
 
-جَاءَتْ جُيُوشُ الْأَعْدَاءِ، لَكِنَّهَا لَمْ تَسْتَطِعْ أَنْ تَدْخُلَ الْمَدِينَةَ بِسَبَبِ الْخَنْدَقِ.
-
-بَقِيَ الْجَيْشَانِ أَيَّامًا كَثِيرَةً، دُونَ قِتَالٍ كَبِيرٍ.
-
-فِي لَيْلَةٍ بَارِدَةٍ، أَرْسَلَ اللهُ رِيحًا شَدِيدَةً عَلَى جَيْشِ الْأَعْدَاءِ.
-
-قَلَبَتِ الرِّيحُ خِيَامَهُمْ، وَأَطْفَأَتْ نِيرَانَهُمْ.
-
-خَافَ الْأَعْدَاءُ، وَرَجَعُوا إِلَى بِلَادِهِمْ بِلَا قِتَالٍ.
-
-نَصَرَ اللهُ الْمُسْلِمِينَ بِالصَّبْرِ وَالْعَمَلِ، لَا بِالسَّيْفِ.
-
-قَالَ الْمُسْلِمُونَ بَعْدَ ذَلِكَ: إِنَّ اللهَ حَفِظَهُمْ فِي أَصْعَبِ أَيَّامِهِمْ، وَإِنَّ مَعَ الْعُسْرِ يُسْرًا.
+تُذَكِّرُنَا الْقِصَّةُ بِالصَّبْرِ وَالْعَمَلِ وَبِقَوْلِ اللَّهِ: «إِنَّ مَعَ الْعُسْرِ يُسْرًا».
 
 ---
 
 **Traduction française**
 
-Quraysh et d'autres tribus décidèrent d'attaquer Médine ensemble.
+Quraysh et d’autres tribus se réunirent pour combattre les musulmans à Médine.
 
-Le Prophète ﷺ entendit la nouvelle, et rassembla ses compagnons pour se consulter.
+Les musulmans creusèrent un fossé pour protéger Médine.
 
-Salmân al-Fârisî dit : que les gens de Perse creusent un fossé autour de la ville quand ils craignent un ennemi.
+Les ouvrages de sîra rapportent que Salmân al-Fârisî proposa de creuser le fossé.
 
-Cet avis plut au Prophète ﷺ, qui ordonna aux musulmans de creuser un fossé autour de Médine.
+Les musulmans travaillèrent ensemble, et le Prophète ﷺ travailla avec eux.
 
-Les musulmans travaillèrent ensemble : ils creusèrent la terre, et portèrent la terre, de longs jours durant.
+La nourriture était rare, et les musulmans eurent faim.
 
-Le temps était froid, et la nourriture était rare.
+Les musulmans étaient dans une grande difficulté, mais ils patientèrent.
 
-Les musulmans eurent très faim, au point que certains attachèrent une pierre sur leur ventre à cause de la faim.
+Ils trouvèrent une roche dure dans le fossé et ne purent la briser.
 
-C'était une épreuve très difficile pour eux, mais ils furent patients.
+Le Prophète ﷺ vint, et Allah lui facilita la tâche de la briser.
 
-Un jour, un grand rocher apparut, que les musulmans ne purent briser.
+Jâbir ibn 'Abdillâh avait un petit caprin et un peu d’orge.
 
-Le Prophète ﷺ vint, frappa le rocher, et Allah lui facilita de le briser.
+Jâbir invita le Prophète ﷺ à manger.
 
-Jâbir ibn 'Abdillâh avait une petite chèvre, et un peu d'orge.
+Le Prophète ﷺ invita les gens du fossé à manger chez Jâbir.
 
-Jâbir invita le Prophète ﷺ à manger chez lui, malgré le peu de nourriture.
+Ils mangèrent à satiété et il resta de la nourriture.
 
-Le Prophète ﷺ vint avec tous les musulmans qui creusaient le fossé.
+Les coalisés assiégèrent Médine et la peur s’intensifia.
 
-Tous mangèrent, se rassasièrent, et il resta beaucoup de nourriture \!
+Allah nous informe qu’Il envoya contre les coalisés un vent et des armées que les musulmans ne virent pas.
 
-Après des jours, les musulmans finirent de creuser le fossé.
+Allah repoussa les coalisés et secourut les musulmans.
 
-Les armées ennemies vinrent, mais ne purent entrer dans la ville à cause du fossé.
+L’histoire nous rappelle la patience, l’action et la parole d’Allah : avec la difficulté vient la facilité.
 
-Les deux armées restèrent de nombreux jours, sans grand combat.
-
-Par une nuit froide, Allah envoya un vent violent sur l'armée ennemie.
-
-Le vent renversa leurs tentes, et éteignit leurs feux.
-
-Les ennemis eurent peur, et retournèrent dans leur pays sans combattre.
-
-Allah donna la victoire aux musulmans par la patience et le travail, non par l'épée.
-
-Les musulmans dirent après cela : Allah les avait protégés dans leurs jours les plus difficiles, et qu'avec la difficulté vient la facilité.
-
----
-
-**Sources** : Le creusement du fossé, l'épisode du rocher (rapporté par l'imâm Ahmad et jugé authentique par plusieurs savants), le miracle de la nourriture chez Jâbir (rapporté dans le **Sahîh al-Bukhârî**) et la dispersion de l'armée ennemie par le vent sont tous des éléments solidement attestés. Le vent est explicitement mentionné dans le **Coran, Sourate 33 (Al-Ahzâb), verset 9**. Nous avons volontairement omis un détail parfois rapporté concernant le rocher — une vision de conquêtes futures que le Prophète ﷺ aurait eue à chaque coup — car son authenticité est discutée par les spécialistes du hadith.
+**Sources et statut du récit (enseignant)** : [Al-Bukhârî 4101](https://sunnah.com/bukhari:4101) pour la roche et le repas de Jâbir. Coran 33:9–27 pour les coalisés, le vent et le secours. L’attribution de la proposition à Salmân relève de la sîra. Ne pas affirmer une absence totale de combats.
 
 ---
 
 ## **B. Mots-pivots ciblés**
 
-### **1\. عُسْر (racine: ع\-س-ر)**
+### 1. عُسْرٌ
 
-* **Sens dans le contexte** : la grande difficulté vécue par les musulmans pendant le siège (froid, faim, fatigue)  
-* **Traduction simple** : difficulté, épreuve  
-* **Famille morphologique** : عَسِير (difficile)  
-* **Antonyme** : يُسْر (la facilité — voir le mot suivant)  
-* **Exemple simple** : كَانَ الْأَمْرُ عُسْرًا شَدِيدًا عَلَيْهِمْ. (C'était une épreuve très difficile pour eux.)
+- Sens : difficulté.
+- Liens lexicaux : عَسِيرٌ ; يُسْرٌ (facilité).
+- Exemple : كَانُوا فِي عُسْرٍ شَدِيدٍ.
 
-### **2\. يَسَّرَ (racine: ي-س-ر)**
+### 2. يَسَّرَ – يُيَسِّرُ
 
-* **Sens dans le contexte** : Allah facilite au Prophète ﷺ le bris du rocher  
-* **Traduction simple** : faciliter, rendre facile  
-* **Famille morphologique** : يُسْر (la facilité), يَسِير (facile)  
-* **Antonyme** : عَسَّرَ (rendre difficile) — même racine que عُسْر ci-dessus  
-* **Exemple simple** : يَسَّرَ اللهُ لَهُ كَسْرَ الصَّخْرَةِ. (Allah lui facilita de briser le rocher.)
+- Sens : faciliter.
+- Liens lexicaux : يُسْرٌ، يَسِيرٌ ; عَسَّرَ – يُعَسِّرُ.
+- Exemple : يَسَّرَ اللَّهُ لَهُ الْأَمْرَ.
 
-### **3\. عَمِلَ (racine: ع\-م-ل)**
+### 3. عَمِلَ – يَعْمَلُ
 
-* **Sens dans le contexte** : les musulmans travaillent ensemble pour creuser le fossé  
-* **Traduction simple** : travailler, faire, agir  
-* **Famille morphologique** : عَمَل (le travail, l'action), عَامِل (le travailleur)  
-* **Exemple simple** : عَمِلَ الْمُسْلِمُونَ مَعًا. (Les musulmans travaillèrent ensemble.)
+- Sens : agir, travailler.
+- Liens lexicaux : عَمَلٌ، عَامِلٌ.
+- Exemple : عَمِلَ الْمُسْلِمُونَ مَعًا.
 
-### **4\. جُوع (déjà rencontré au Texte 3\)**
+### 4. جُوعٌ
 
-* **Réemploi** : la faim collective de toute l'armée pendant le siège, plus intense encore qu'au Texte 3
+- Sens : faim, rappel.
+- Liens lexicaux : جَاعَ – يَجُوعُ، جَائِعٌ.
+- Exemple : جَاعَ الْمُسْلِمُونَ.
 
-### **5\. نَصَرَ (déjà rencontré au Texte 7\)**
+### 5. نَصَرَ – يَنْصُرُ
 
-* **Réemploi** : Allah donne la victoire, mais cette fois par des moyens inattendus (le vent, la patience) plutôt que par le combat
-
----
+- Sens : secourir, donner la victoire, rappel.
+- Liens lexicaux : نَصْرٌ، نَاصِرٌ.
+- Exemple : نَصَرَ اللَّهُ الْمُسْلِمِينَ.
 
 ## **C. « Ce mot ouvre ces portes »**
 
-**عُسْر ↔ يَسَّرَ / يُسْر** → opposition directe et centrale, au cœur d'une sourate entière (voir pont ci-dessous) → عَسِير ↔ يَسِير (difficile ↔ facile)
-
-**عَمِلَ** → عَمَل (le travail, l'action — mot très fréquent dans le Coran : « آمَنُوا وَعَمِلُوا الصَّالِحَاتِ ») → عَامِل (le travailleur)
-
-> Retiens cette phrase, elle résume tout ce texte : عِنْدَ الْعُسْرِ، عَمِلَ الْمُسْلِمُونَ، فَيَسَّرَ اللهُ لَهُمْ، وَنَصَرَهُمْ. (Face à la difficulté, les musulmans ont travaillé, alors Allah leur a facilité les choses, et leur a donné la victoire.)
-
----
+عُسْرٌ ↔ يُسْرٌ (noms) ; عَسَّرَ ↔ يَسَّرَ (verbes) ; عَمِلَ → عَمَلٌ. Distinguer les catégories grammaticales.
 
 ## **D. Réapparitions**
 
-* **Mots déjà étudiés qui réapparaissent** : جُوع (Texte 3), نَصَرَ (Texte 7), حَفِظَ (Texte 4), دَخَلَ (Textes 1, 4), جَاءَ, قَالَ, أَحَد (« أَرْسَلَ اللهُ رِيحًا » rappelle أَرْسَلَ du Texte 2\)  
-* **Personnage qui réapparaît** : Salmân al-Fârisî (Texte 8\) — l'apprenant retrouve un Compagnon déjà rencontré, dans un rôle nouveau  
-* **Nouveaux mots-pivots** : عُسْر، يَسَّرَ، عَمِلَ  
-* **Mots particulièrement importants à revoir plus tard** : عُسْر ↔ يُسْر, l'une des oppositions les plus célèbres du Juz 'Amma
-
----
+Réemploi : جُوعٌ (T3)، نَصَرَ (T7)، وَجَدَ (T8)، أَرْسَلَ (T2)، جَاءَ (T1).
 
 ## **E. Compréhension (بِالْعَرَبِيَّةِ)**
 
-١. مَنِ اقْتَرَحَ حَفْرَ الْخَنْدَقِ؟ ٢. لِمَاذَا حَفَرَ الْمُسْلِمُونَ خَنْدَقًا؟ ٣. كَيْفَ كَانَ حَالُ الْمُسْلِمِينَ أَثْنَاءَ الْحَفْرِ؟ ٤. مَاذَا حَدَثَ مَعَ الصَّخْرَةِ الْكَبِيرَةِ؟ ٥. مَاذَا حَدَثَ عِنْدَ جَابِرٍ؟ ٦. مَاذَا فَعَلَ اللهُ بِجَيْشِ الْأَعْدَاءِ؟ ٧. هَلْ قَاتَلَ الْمُسْلِمُونَ كَثِيرًا فِي هَذِهِ الْغَزْوَةِ؟
+1. مَنِ اجْتَمَعَ لِقِتَالِ الْمُسْلِمِينَ؟
+2. مَنِ اقْتَرَحَ الْخَنْدَقَ حَسَبَ السِّيرَةِ؟
+3. كَيْفَ كَانَ الطَّعَامُ؟
+4. مَاذَا حَدَثَ لِلصَّخْرَةِ؟
+5. مَنْ دَعَا النَّبِيَّ ﷺ إِلَى الطَّعَامِ؟
+6. هَلْ شَبِعَ النَّاسُ؟
+7. مَاذَا أَرْسَلَ اللَّهُ عَلَى الْأَحْزَابِ؟
 
----
+**Corrigé indicatif (enseignant, à masquer avant la réponse)**
 
-## **F. Mini-dialogue (discours indirect simple)**
+1. قُرَيْشٌ وَقَبَائِلُ أُخْرَى.
+2. سَلْمَانُ الْفَارِسِيُّ.
+3. كَانَ قَلِيلًا.
+4. يَسَّرَ اللَّهُ لِلنَّبِيِّ ﷺ كَسْرَهَا.
+5. جَابِرٌ.
+6. نَعَمْ.
+7. رِيحًا وَجُنُودًا لَمْ يَرَهَا الْمُسْلِمُونَ.
 
-**أ**: مَنِ اقْتَرَحَ حَفْرَ الْخَنْدَقِ؟
+## **F. Mini-dialogue**
 
-**ب**: سَلْمَانُ الْفَارِسِيُّ قَالَ إِنَّ أَهْلَ فَارِسَ يَفْعَلُونَ هَذَا.
+**أ**: مَنِ اقْتَرَحَ الْخَنْدَقَ حَسَبَ السِّيرَةِ؟
 
-**أ**: هَلْ كَانَ الطَّعَامُ كَافِيًا؟
+**ب**: سَلْمَانُ.
 
-**ب**: لَا، وَصَلَ الْجُوعُ إِلَى دَرَجَةٍ شَدِيدَةٍ.
+**أ**: هَلْ كَانَ الطَّعَامُ كَثِيرًا؟
 
-**أ**: كَيْفَ انْتَهَتِ الْغَزْوَةُ؟
+**ب**: لَا، كَانَ قَلِيلًا.
 
-**ب**: قَالَ النَّاسُ إِنَّ اللهَ نَصَرَهُمْ بِالرِّيحِ، لَا بِالْقِتَالِ.
+**أ**: مَنْ دَعَا النَّبِيَّ ﷺ وَأَصْحَابَهُ إِلَى الطَّعَامِ؟
 
----
+**ب**: جَابِرٌ دَعَا النَّبِيَّ ﷺ، وَالنَّبِيُّ ﷺ دَعَا أَهْلَ الْخَنْدَقِ.
+
+**أ**: مَنْ نَصَرَ الْمُسْلِمِينَ؟
+
+**ب**: اللَّهُ.
 
 ## **G. Production orale**
 
-Essaie de dire toi-même, à voix haute :
-
-1. Raconte en 2 ou 3 phrases pourquoi les musulmans ont creusé un fossé.  
-2. Rapporte en discours indirect ce qu'a dit Salmân. (اِسْتَعْمِلْ: قَالَ ... إِنَّ)  
-3. Dis en arabe ce qui est arrivé à la grande roche.  
-4. Explique en une phrase comment la bataille s'est terminée.  
-5. Donne ton avis : pourquoi cette histoire est-elle un bon exemple de patience collective ?
-
----
+1. Dis pourquoi les musulmans creusèrent le fossé.
+2. Rapporte en une phrase ce que la sîra dit de Salmân.
+3. Dis ce qu’il advint du rocher.
+4. Raconte le repas de Jâbir en deux phrases.
+5. Utilise عُسْرٌ et يُسْرٌ dans une phrase.
 
 ## **H. Pont avec le Coran**
-
-**Sourate 94 — الشرح (Ash-Sharh), versets 5-6**
 
 > فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ﴿٥﴾ إِنَّ مَعَ الْعُسْرِ يُسْرًا ﴿٦﴾
 
 *« Certes, avec la difficulté vient la facilité. Certes, avec la difficulté vient la facilité. »*
 
-Les deux mots que tu as appris aujourd'hui, عُسْر et يُسْر (de يَسَّرَ), sont répétés deux fois dans ce verset très connu — exactement l'expérience vécue par les musulmans au Fossé : le froid, la faim, le rocher (l'عُسْر), puis le rocher brisé, la nourriture qui ne s'épuise pas, le vent qui disperse l'ennemi (le يُسْر).
-
-**Sourate 33 — الأحزاب (Al-Ahzâb), verset 9 (extrait)**
-
 > إِذْ جَاءَتْكُمْ جُنُودٌ فَأَرْسَلْنَا عَلَيْهِمْ رِيحًا وَجُنُودًا لَّمْ تَرَوْهَا
 
 *« ...lorsque des armées vous vinrent, et que Nous envoyâmes contre elles un vent et des armées que vous ne vîtes pas... »*
 
-Ce verset parle directement de cette bataille du Fossé.
+Sourate 94:5–6 : les deux mots sont au cœur des deux versets. C’est un rapprochement thématique, et non le contexte de révélation de la sourate. Sourate 33:9, hors Juz, renvoie directement aux coalisés. Ajouter 92:7 et 92:10 pour نُيَسِّرُهُ et les mots الْيُسْرَى / الْعُسْرَى.
 
-**Sensation recherchée** : *« إِنَّ مَعَ الْعُسْرِ يُسْرًا... ce verset, je ne le lirai plus jamais de la même façon. Je pense maintenant aux musulmans, affamés, au bord du Khandaq. »*
-
+> Note : les extraits coraniques sont conservés d’après le document source, en graphie pédagogique ; vérifier sur un muṣḥaf de référence avant publication. Les traductions sont des explications du sens.

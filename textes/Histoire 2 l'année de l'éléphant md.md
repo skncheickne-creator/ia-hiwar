@@ -12,216 +12,170 @@
 
 **النَّصُّ الْعَرَبِيُّ**
 
-أَبْرَهَةُ مَلِكٌ فِي بِلَادِ الْيَمَنِ.
+كَانَ أَبْرَهَةُ حَاكِمًا فِي بِلَادِ الْيَمَنِ.
 
-بَنَى أَبْرَهَةُ كَنِيسَةً كَبِيرَةً.
+تَذْكُرُ كُتُبُ السِّيرَةِ أَنَّهُ بَنَى كَنِيسَةً كَبِيرَةً.
 
-أَرَادَ أَبْرَهَةُ أَنْ يَذْهَبَ النَّاسُ إِلَى كَنِيسَتِهِ، لَا إِلَى الْكَعْبَةِ.
+أَرَادَ أَنْ يَذْهَبَ النَّاسُ إِلَيْهَا بَدَلًا مِنَ الْكَعْبَةِ.
 
-غَضِبَ أَبْرَهَةُ عِنْدَمَا لَمْ يَأْتِ النَّاسُ.
+ثُمَّ جَمَعَ جَيْشًا، وَكَانَ مَعَهُ فِيلٌ.
 
-فَجَمَعَ أَبْرَهَةُ جَيْشًا كَبِيرًا، وَمَعَهُ فِيلٌ عَظِيمٌ.
+أَرَادَ أَنْ يَهْدِمَ الْكَعْبَةَ.
 
-أَرَادَ أَبْرَهَةُ أَنْ يَهْدِمَ الْكَعْبَةَ.
+سَارَ الْجَيْشُ إِلَى مَكَّةَ.
 
-سَارَ جَيْشُ أَبْرَهَةَ نَحْوَ مَكَّةَ.
+وَتَذْكُرُ كُتُبُ السِّيرَةِ أَنَّ الْجَيْشَ أَخَذَ إِبِلَ عَبْدِ الْمُطَّلِبِ.
 
-لَمَّا وَصَلَ الْجَيْشُ قُرْبَ مَكَّةَ، أَخَذَ إِبِلَ أَهْلِ مَكَّةَ غَنِيمَةً.
+وَعَبْدُ الْمُطَّلِبِ جَدُّ النَّبِيِّ ﷺ.
 
-وَأَخَذَ الْجَيْشُ مِئَتَيْ بَعِيرٍ لِعَبْدِ الْمُطَّلِبِ، بِغَيْرِ إِذْنِهِ.
+ذَهَبَ إِلَى أَبْرَهَةَ وَطَلَبَ مِنْهُ إِبِلَهُ.
 
-عَبْدُ الْمُطَّلِبِ جَدُّ النَّبِيِّ ﷺ.
+وَتَذْكُرُ السِّيرَةُ أَنَّ الْفِيلَ لَمْ يَتَقَدَّمْ نَحْوَ مَكَّةَ.
 
-ذَهَبَ عَبْدُ الْمُطَّلِبِ إِلَى أَبْرَهَةَ، وَقَالَ: «أُرِيدُ إِبِلِي.»
+وَقَدْ أَخْبَرَنَا اللَّهُ فِي سُورَةِ الْفِيلِ بِمَا فَعَلَ بِأَصْحَابِ الْفِيلِ.
 
-تَعَجَّبَ أَبْرَهَةُ، وَقَالَ: «جِئْتَ تَسْأَلُ عَنْ إِبِلِكَ، وَلَا تَسْأَلُ عَنِ الْكَعْبَةِ؟\!»
+جَعَلَ اللَّهُ كَيْدَهُمْ فِي تَضْلِيلٍ.
 
-قَالَ عَبْدُ الْمُطَّلِبِ: «أَنَا صَاحِبُ الْإِبِلِ. أَمَّا الْكَعْبَةُ، فَلَهَا رَبٌّ يَحْمِيهَا.»
+وَأَرْسَلَ عَلَيْهِمْ طَيْرًا أَبَابِيلَ.
 
-رَجَعَ عَبْدُ الْمُطَّلِبِ بِإِبِلِهِ، وَدَعَا اللهَ عِنْدَ الْكَعْبَةِ.
+كَانَتِ الطُّيُورُ تَرْمِيهِمْ بِحِجَارَةٍ مِنْ سِجِّيلٍ.
 
-فِي الصَّبَاحِ، سَارَ الْجَيْشُ نَحْوَ مَكَّةَ.
+فَجَعَلَهُمُ اللَّهُ كَعَصْفٍ مَأْكُولٍ.
 
-لَكِنَّ الْفِيلَ بَرَكَ، وَلَمْ يَتَحَرَّكْ.
-
-ضَرَبُوا الْفِيلَ، فَلَمْ يَقُمْ.
-
-وَجَّهُوهُ نَحْوَ الْيَمَنِ، فَقَامَ وَجَرَى\!
-
-وَجَّهُوهُ نَحْوَ مَكَّةَ، فَبَرَكَ مِنْ جَدِيدٍ.
-
-عِنْدَئِذٍ، أَرْسَلَ اللهُ طَيْرًا كَثِيرًا.
-
-كُلُّ طَيْرٍ يَحْمِلُ حِجَارَةً صَغِيرَةً.
-
-رَمَتِ الطُّيُورُ الْحِجَارَةَ عَلَى جَيْشِ أَبْرَهَةَ.
-
-فَعَلَ اللهُ بِأَبْرَهَةَ وَجَيْشِهِ مَا لَمْ يَفْعَلْهُ أَحَدٌ مِنْ قَبْلُ.
-
-جَعَلَ اللهُ كَيْدَهُمْ فِي تَضْلِيلٍ.
-
-هَلَكَ الْجَيْشُ كُلُّهُ.
-
-حَمِدَ أَهْلُ مَكَّةَ اللهَ، وَحَفِظَ اللهُ بَيْتَهُ الْحَرَامَ.
+وَحَفِظَ اللَّهُ بَيْتَهُ الْحَرَامَ.
 
 ---
 
 **Traduction française**
 
-Abraha était un roi au pays du Yémen.
+Abraha était un gouvernant au Yémen.
 
-Abraha construisit une grande église.
+Les ouvrages de sîra rapportent qu’il construisit une grande église.
 
-Abraha voulait que les gens aillent vers son église, et non vers la Ka'ba.
+Il voulait que les gens s’y rendent à la place de la Ka'ba.
 
-Abraha se mit en colère lorsque les gens ne vinrent pas.
+Puis il rassembla une armée accompagnée d’un éléphant.
 
-Il rassembla alors une grande armée, avec lui un éléphant immense.
+Il voulait détruire la Ka'ba.
 
-Abraha voulait détruire la Ka'ba.
+L’armée se dirigea vers La Mecque.
 
-L'armée d'Abraha marcha vers la Mecque.
+Les ouvrages de sîra rapportent que l’armée prit les chameaux de 'Abd al-Muttalib.
 
-Quand l'armée arriva près de La Mecque, elle s'empara des chameaux des Mecquois comme butin.
+'Abd al-Muttalib est le grand-père du Prophète ﷺ.
 
-L'armée prit ainsi deux cents chameaux à 'Abd al-Muttalib, sans sa permission.
+Il se rendit auprès d’Abraha et lui demanda ses chameaux.
 
-'Abd al-Muttalib était le grand-père du Prophète ﷺ.
+La sîra rapporte que l’éléphant n’avança pas en direction de La Mecque.
 
-'Abd al-Muttalib alla voir Abraha, et dit : « Je veux mes chameaux. »
-
-Abraha s'étonna, et dit : « Tu viens me parler de tes chameaux, et tu ne me parles pas de la Ka'ba ?\! »
-
-'Abd al-Muttalib dit : « Je suis le maître des chameaux. Quant à la Ka'ba, elle a un Seigneur qui la protège. »
-
-'Abd al-Muttalib revint avec ses chameaux, et invoqua Allah auprès de la Ka'ba.
-
-Au matin, l'armée marcha vers la Mecque.
-
-Mais l'éléphant s'agenouilla, et ne bougea plus.
-
-Ils frappèrent l'éléphant, mais il ne se leva pas.
-
-Ils le tournèrent vers le Yémen, alors il se leva et courut \!
-
-Ils le tournèrent vers la Mecque, alors il s'agenouilla de nouveau.
-
-Alors, Allah envoya de nombreux oiseaux.
-
-Chaque oiseau portait une petite pierre.
-
-Les oiseaux jetèrent les pierres sur l'armée d'Abraha.
-
-Allah fit à Abraha et à son armée ce que personne n'avait fait avant.
+Allah nous informe dans la sourate Al-Fîl de ce qu’Il fit aux gens de l’éléphant.
 
 Allah rendit leur stratagème vain.
 
-Toute l'armée périt.
+Il envoya contre eux des oiseaux par volées.
 
-Les habitants de la Mecque louèrent Allah, et Allah protégea Sa Maison sacrée.
+Les oiseaux leur lançaient des pierres de sijjîl (argile durcie).
 
----
+Allah les rendit semblables à une paille mâchée.
 
-**Sources** : Le cœur de cet événement (l'armée à l'éléphant, l'envoi des oiseaux, les pierres, la destruction de l'armée) est rapporté directement dans le **Coran, Sourate 105 (Al-Fîl)** — c'est donc une information de certitude absolue, une révélation, et non un simple récit historique. Le dialogue entre 'Abd al-Muttalib et Abraha, en revanche, provient de la **Sîra** (rapporté notamment par Ibn Ishâq) : c'est un récit historique solidement attesté et très célèbre, mais dont la formulation exacte des paroles n'a pas le même degré de certitude que le texte coranique lui-même.
+Allah protégea Sa Maison sacrée.
+
+**Sources et statut du récit (enseignant)** :  [Coran 105:1–5 et résumé du tafsîr d’Ibn Kathîr](https://quran.com/al-fil/1?translations=18). Le noyau est coranique ; les détails relatifs à Abraha, à l’église, aux chameaux et à l’éléphant sont issus de la sîra, non établis au même degré ; ne pas présenter leur chaîne comme authentifiée.
 
 ---
 
 ## **B. Mots-pivots ciblés**
 
-### **1\. أَرْسَلَ (racine: ر\-س-ل)**
+### 1. أَرْسَلَ – يُرْسِلُ
 
-* **Sens dans le contexte** : Allah envoie les oiseaux contre l'armée d'Abraha  
-* **Traduction simple** : il a envoyé  
-* **Famille morphologique** : رَسُول (messager), رِسَالَة (message) — même racine, mot-pivot majeur à venir (Texte 4 et suivants)  
-* **Exemple simple** : أَرْسَلَ اللهُ طَيْرًا. (Allah envoya des oiseaux.)
+- Sens : envoyer.
+- Liens lexicaux : إِرْسَالٌ، رَسُولٌ، رِسَالَةٌ.
+- Exemple : أَرْسَلَ اللَّهُ طَيْرًا.
 
-### **2\. رَمَى (racine: ر\-م-ي)**
+### 2. رَمَى – يَرْمِي
 
-* **Sens dans le contexte** : les oiseaux jettent les pierres sur l'armée  
-* **Traduction simple** : il a jeté / lancé  
-* **Exemple simple** : رَمَتِ الطُّيُورُ الْحِجَارَةَ. (Les oiseaux jetèrent les pierres.)
+- Sens : jeter, lancer.
+- Liens lexicaux : رَمْيٌ.
+- Exemple : تَرْمِي الطُّيُورُ الْحِجَارَةَ.
 
-### **3\. فَعَلَ (racine: ف-ع-ل)**
+### 3. فَعَلَ – يَفْعَلُ
 
-* **Sens dans le contexte** : ce qu'Allah a fait à l'armée d'Abraha, un fait sans précédent  
-* **Traduction simple** : il a fait  
-* **Famille morphologique** : فِعْل (action, aussi terme grammatical pour « verbe »), فَاعِل (celui qui fait, aussi terme grammatical pour « sujet »)  
-* **Exemple simple** : فَعَلَ اللهُ بِهِمْ هَذَا. (Allah leur fit cela.)
+- Sens : faire.
+- Liens lexicaux : فِعْلٌ، فَاعِلٌ (agent ; terme grammatical).
+- Exemple : مَاذَا فَعَلَ؟
 
-### **4\. جَعَلَ (racine: ج-ع-ل)**
+### 4. جَعَلَ – يَجْعَلُ
 
-* **Sens dans le contexte** : Allah rend leur stratagème vain  
-* **Traduction simple** : il a rendu / il a fait devenir  
-* **Nuance** : proche de فَعَلَ mais جَعَلَ insiste souvent sur un changement d'état (« rendre quelque chose ainsi »)  
-* **Exemple simple** : جَعَلَ اللهُ كَيْدَهُمْ بَاطِلًا. (Allah rendit leur stratagème vain.)
+- Sens : rendre, faire devenir dans ce contexte.
+- Liens lexicaux : جَعْلٌ ; peut avoir d’autres sens.
+- Exemple : جَعَلَ اللَّهُ كَيْدَهُمْ بَاطِلًا.
 
-### **5\. كَيْد (racine: ك-ي-د)**
+### 5. كَيْدٌ
 
-* **Sens dans le contexte** : le plan, le stratagème d'Abraha pour détruire la Ka'ba  
-* **Traduction simple** : stratagème, ruse, complot  
-* **Famille morphologique** : كَادَ (comploter, tramer)  
-* **Exemple simple** : كَيْدُهُمْ ضِدَّ الْكَعْبَةِ. (Leur stratagème contre la Ka'ba.)
-
----
+- Sens : stratagème.
+- Liens lexicaux : كَادَ – يَكِيدُ (tramer), à distinguer de كَادَ – يَكَادُ (être sur le point de).
+- Exemple : جَعَلَ اللَّهُ كَيْدَهُمْ فِي تَضْلِيلٍ.
 
 ## **C. « Ce mot ouvre ces portes »**
 
-**أَرْسَلَ** → رَسُول (le messager — mot-pivot central du parcours entier) → رِسَالَة (le message) → apparaîtra très souvent dans les textes suivants (Textes 4, 6, 8, 10\)
-
-**فَعَلَ** → فِعْل (l'action / le verbe, en grammaire) → فَاعِل (celui qui fait / le sujet, en grammaire) → mot-outil essentiel pour poser des questions (مَاذَا فَعَلَ؟)
-
-> Le mot أَرْسَلَ que tu viens d'apprendre ici n'est pas un mot isolé : c'est la porte d'entrée vers رَسُول, le mot le plus important de tout le parcours.
-
----
+أَرْسَلَ → رَسُولٌ → رِسَالَةٌ ; فَعَلَ → فِعْلٌ → فَاعِلٌ. Enseigner les formes réellement utiles dans Al-Fîl : فَعَلَ، يَجْعَلْ، كَيْدَهُمْ، أَرْسَلَ، تَرْمِيهِمْ.
 
 ## **D. Réapparitions**
 
-* **Mots déjà étudiés qui réapparaissent** : جَاءَ (« جِئْتَ »), قَالَ, رَجَعَ, أَحَد (« مَا لَمْ يَفْعَلْهُ أَحَدٌ »)  
-* **Nouveaux mots-pivots** : أَرْسَلَ، رَمَى، فَعَلَ، جَعَلَ، كَيْد  
-* **Mots particulièrement importants à revoir plus tard** : أَرْسَلَ (→ رَسُول, pilier du Texte 4 et au-delà), فَعَلَ (verbe-outil très fréquent dans les questions de compréhension de tous les textes suivants)
-
----
+Rappel du texte 1 : réutiliser قَالَ، رَجَعَ، جَاءَ dans trois phrases d’entraînement ; فَعَلَ et أَرْسَلَ seront réemployés ensuite.
 
 ## **E. Compréhension (بِالْعَرَبِيَّةِ)**
 
-١. مَنْ أَبْرَهَةُ؟ ٢. مَاذَا أَرَادَ أَبْرَهَةُ أَنْ يَفْعَلَ؟ ٣. مَاذَا أَخَذَ جَيْشُ أَبْرَهَةَ؟ ٤. مَاذَا قَالَ عَبْدُ الْمُطَّلِبِ عَنِ الْكَعْبَةِ؟ ٥. مَاذَا فَعَلَ الْفِيلُ؟ ٦. مَنْ أَرْسَلَ اللهُ عَلَى جَيْشِ أَبْرَهَةَ؟ ٧. مَاذَا حَدَثَ لِلْجَيْشِ فِي النِّهَايَةِ؟
+1. مَنْ أَبْرَهَةُ؟
+2. مَاذَا بَنَى؟
+3. مَاذَا أَرَادَ أَنْ يَفْعَلَ؟
+4. مَنْ عَبْدُ الْمُطَّلِبِ؟
+5. هَلْ تَقَدَّمَ الْفِيلُ نَحْوَ مَكَّةَ؟
+6. مَاذَا أَرْسَلَ اللَّهُ عَلَيْهِمْ؟
+7. بِمَاذَا كَانَتِ الطُّيُورُ تَرْمِيهِمْ؟
 
----
+**Corrigé indicatif (enseignant, à masquer avant la réponse)**
+
+1. حَاكِمٌ فِي الْيَمَنِ.
+2. كَنِيسَةً كَبِيرَةً.
+3. أَرَادَ أَنْ يَهْدِمَ الْكَعْبَةَ.
+4. جَدُّ النَّبِيِّ ﷺ.
+5. لَا.
+6. طَيْرًا أَبَابِيلَ.
+7. بِحِجَارَةٍ مِنْ سِجِّيلٍ.
 
 ## **F. Mini-dialogue**
 
-**أ**: مَنْ هَذَا؟ **ب**: هَذَا أَبْرَهَةُ.
+**أ**: مَاذَا أَرَادَ أَبْرَهَةُ؟
 
-**أ**: مَاذَا فَعَلَ؟ **ب**: جَمَعَ جَيْشًا، وَذَهَبَ إِلَى مَكَّةَ.
+**ب**: أَرَادَ أَنْ يَهْدِمَ الْكَعْبَةَ.
 
-**أ**: لِمَاذَا ذَهَبَ إِلَى مَكَّةَ؟ **ب**: أَرَادَ أَنْ يَهْدِمَ الْكَعْبَةَ.
+**أ**: هَلْ هَدَمَهَا؟
 
-**أ**: هَلْ هَدَمَ الْكَعْبَةَ؟ **ب**: لَا\! أَرْسَلَ اللهُ طَيْرًا، وَهَلَكَ جَيْشُهُ.
+**ب**: لَا.
 
-**أ**: مَنْ حَمَى الْكَعْبَةَ؟ **ب**: اللهُ حَمَاهَا.
+**أ**: مَاذَا أَرْسَلَ اللَّهُ؟
 
----
+**ب**: طَيْرًا.
+
+**أ**: مَنْ حَفِظَ الْكَعْبَةَ؟
+
+**ب**: اللَّهُ حَفِظَهَا.
 
 ## **G. Production orale**
 
-Essaie de dire toi-même, à voix haute :
-
-1. Dis en arabe qu'Abraha voulait détruire la Ka'ba. (اِسْتَعْمِلْ: أَرَادَ)  
-2. Dis en arabe ce qu'Allah a envoyé contre l'armée. (اِسْتَعْمِلْ: أَرْسَلَ)  
-3. Explique en une phrase pourquoi 'Abd al-Muttalib n'avait pas peur pour la Ka'ba.  
-4. Raconte en 2 ou 3 phrases simples ce qui est arrivé à l'éléphant.  
-5. Pose une question à ton professeur avec « لِمَاذَا...؟ » sur l'histoire.
-
----
+1. Dis qu’Abraha voulait détruire la Ka'ba.
+2. Dis ce qu’Allah envoya.
+3. Explique le sens de كَيْد.
+4. Raconte le passage coranique en deux phrases.
+5. Pose une question avec لِمَاذَا.
 
 ## **H. Pont avec le Coran**
-
-**Sourate 105 — الفيل (Al-Fîl), versets 1 à 5**
 
 > أَلَمْ تَرَ كَيْفَ فَعَلَ رَبُّكَ بِأَصْحَابِ الْفِيلِ ﴿١﴾ أَلَمْ يَجْعَلْ كَيْدَهُمْ فِي تَضْلِيلٍ ﴿٢﴾ وَأَرْسَلَ عَلَيْهِمْ طَيْرًا أَبَابِيلَ ﴿٣﴾ تَرْمِيهِم بِحِجَارَةٍ مِّن سِجِّيلٍ ﴿٤﴾ فَجَعَلَهُمْ كَعَصْفٍ مَّأْكُولٍ ﴿٥﴾
 
 *« N'as-tu pas vu comment ton Seigneur a agi envers les gens de l'éléphant ? N'a-t-Il pas rendu leur stratagème vain ? Il envoya sur eux des oiseaux par volées, qui leur lançaient des pierres d'argile, et Il les rendit semblables à une paille mâchée. »*
 
-Ici, ce n'est pas un seul mot qui fait le pont, mais **presque toute la sourate** : فَعَلَ، كَيْد، أَرْسَلَ، رَمَى (تَرْمِيهِمْ) et جَعَلَ apparaissent tous, dans cet ordre, dans les cinq premiers versets. L'apprenant qui a étudié ce texte peut désormais lire cette sourate — qu'il a peut-être déjà récitée sans la comprendre — et reconnaître presque chaque mot-clé.
+Sourate 105:1–5. Les cinq pivots correspondent à des lemmes du texte coranique ; le verbe جَعَلَ apparaît avant كَيْد et à nouveau au dernier verset. Pour comprendre toute la sourate, enseigner aussi أَلَمْ، تَرَ، كَيْفَ، رَبّ، أَصْحَاب، فِيل، تَضْلِيل، طَيْر، أَبَابِيل، حِجَارَة، سِجِّيل، عَصْف، مَأْكُول et les pronoms. Traduction de sens : Allah déjoue le stratagème des gens de l’éléphant et envoie des oiseaux contre eux.
 
-**Sensation recherchée** : *« Cette sourate que je récite parfois... je viens de comprendre l'histoire qu'elle raconte, mot par mot \! »*
+> Note : les extraits coraniques sont conservés d’après le document source, en graphie pédagogique ; vérifier sur un muṣḥaf de référence avant publication. Les traductions sont des explications du sens.

@@ -12,201 +12,174 @@
 
 **النَّصُّ الْعَرَبِيُّ**
 
-كَانَ مُصْعَبُ بْنُ عُمَيْرٍ أَجْمَلَ شَابٍّ فِي مَكَّةَ.
+كَانَ مُصْعَبُ بْنُ عُمَيْرٍ شَابًّا مِنْ مَكَّةَ، وَكَانَ يَلْبَسُ ثِيَابًا جَمِيلَةً.
 
-كَانَ أَبُوهُ قَدْ كَسَبَ مَالًا كَثِيرًا، وَكَانَ مُصْعَبٌ يَلْبَسُ أَجْمَلَ الثِّيَابِ.
+تَذْكُرُ كُتُبُ السِّيرَةِ أَنَّهُ نَشَأَ فِي نَعِيمٍ.
 
-سَمِعَ مُصْعَبٌ عَنِ النَّبِيِّ ﷺ، فَذَهَبَ إِلَيْهِ سِرًّا، وَآمَنَ.
+سَمِعَ مُصْعَبٌ عَنِ النَّبِيِّ ﷺ فَآمَنَ بِهِ.
 
-عَلِمَتْ أُمُّهُ بِإِيمَانِهِ، فَحَبَسَتْهُ فِي الْبَيْتِ.
+وَتَذْكُرُ السِّيرَةُ أَنَّ أُمَّهُ حَبَسَتْهُ حِينَ عَلِمَتْ بِإِيمَانِهِ.
 
-قَالَتْ أُمُّهُ: «إِنْ بَقِيتَ عَلَى دِينِكَ، لَنْ أُعْطِيَكَ مَالًا أَبَدًا.»
+بَقِيَ مُصْعَبٌ عَلَى إِيمَانِهِ، وَهَاجَرَ إِلَى الْحَبَشَةِ، ثُمَّ رَجَعَ إِلَى مَكَّةَ.
 
-لَمْ يَبْخَلْ مُصْعَبٌ بِنَفْسِهِ فِي سَبِيلِ اللهِ، وَبَقِيَ عَلَى إِيمَانِهِ.
+ذَهَبَ مُصْعَبٌ بَعْدَ ذَلِكَ فِي رِحْلَةٍ إِلَى الْمَدِينَةِ لِيُعَلِّمَ النَّاسَ الْقُرْآنَ.
 
-ذَهَبَ مُصْعَبٌ فِي رِحْلَةٍ إِلَى الْحَبَشَةِ، ثُمَّ رَجَعَ إِلَى مَكَّةَ.
+كَانَ يَقْرَأُ الْقُرْآنَ وَيُعَلِّمُ النَّاسَ دِينَ اللَّهِ.
 
-بَعْدَ سَنَوَاتٍ، صَارَ مُصْعَبٌ رَجُلًا فَقِيرًا، ثِيَابُهُ قَدِيمَةٌ وَمُمَزَّقَةٌ.
+وَفِي كُتُبِ السِّيرَةِ قِصَّةُ إِسْلَامِ أُسَيْدِ بْنِ حُضَيْرٍ وَسَعْدِ بْنِ مُعَاذٍ عَلَى يَدِهِ.
 
-أَرْسَلَهُ النَّبِيُّ ﷺ فِي رِحْلَةٍ جَدِيدَةٍ: إِلَى الْمَدِينَةِ، لِيُعَلِّمَ النَّاسَ الْقُرْآنَ.
+قَرَأَ مُصْعَبٌ عَلَى أُسَيْدٍ آيَاتٍ مِنَ الْقُرْآنِ فَآمَنَ أُسَيْدٌ.
 
-فِي الْمَدِينَةِ، جَاءَ رَجُلٌ اسْمُهُ أُسَيْدُ بْنُ حُضَيْرٍ، غَاضِبًا، وَمَعَهُ رُمْحٌ.
+وَانْتَشَرَ الْإِسْلَامُ بَيْنَ كَثِيرٍ مِنْ أَهْلِ الْمَدِينَةِ.
 
-قَالَ أُسَيْدٌ: «لِمَاذَا تُعَلِّمُ النَّاسَ دِينًا جَدِيدًا؟»
+قُتِلَ مُصْعَبٌ فِي غَزْوَةِ أُحُدٍ.
 
-جَلَسَ مُصْعَبٌ، وَقَالَ بِهُدُوءٍ: «اِجْلِسْ، وَاسْمَعْ. إِنْ أَعْجَبَكَ الْأَمْرُ، قَبِلْتَهُ. وَإِنْ كَرِهْتَهُ، تَرَكْتَهُ.»
+لَمْ يَجِدْ أَصْحَابُهُ لَهُ إِلَّا ثَوْبًا قَصِيرًا لِيُكَفِّنُوهُ فِيهِ.
 
-قَرَأَ مُصْعَبٌ آيَاتٍ مِنَ الْقُرْآنِ.
+إِذَا غَطَّوْا رَأْسَهُ ظَهَرَتْ قَدَمَاهُ، وَإِذَا غَطَّوْا قَدَمَيْهِ ظَهَرَ رَأْسُهُ.
 
-قَالَ أُسَيْدٌ: «مَا أَجْمَلَ هَذَا الْكَلَامَ\! كَيْفَ أَدْخُلُ فِي هَذَا الدِّينِ؟»
+فَأَمَرَ النَّبِيُّ ﷺ أَنْ يُغَطُّوا رَأْسَهُ وَيَضَعُوا عَلَى قَدَمَيْهِ مِنَ الْإِذْخِرِ.
 
-آمَنَ أُسَيْدٌ، ثُمَّ آمَنَ بَعْدَهُ سَعْدُ بْنُ مُعَاذٍ، ثُمَّ آمَنَ أَهْلُ الْمَدِينَةِ كُلُّهُمْ تَقْرِيبًا.
+تُذَكِّرُنَا قِصَّةُ مُصْعَبٍ بِأَنَّ قِيمَةَ الْإِنْسَانِ لَيْسَتْ فِي مَا كَسَبَ مِنْ مَالٍ.
 
-عَلَّمَ مُصْعَبٌ أَهْلَ الْمَدِينَةِ دِينَ اللهِ، حَتَّى صَارَتِ الْمَدِينَةُ جَاهِزَةً لِاسْتِقْبَالِ النَّبِيِّ ﷺ.
-
-فِي مَعْرَكَةِ أُحُدٍ، حَمَلَ مُصْعَبٌ رَايَةَ الْمُسْلِمِينَ، وَمَاتَ شَهِيدًا.
-
-لَمَّا أَرَادُوا أَنْ يُكَفِّنُوهُ، لَمْ يَجِدُوا إِلَّا قِطْعَةَ قُمَاشٍ صَغِيرَةً.
-
-إِذَا غَطَّوْا رَأْسَهُ، ظَهَرَتْ قَدَمَاهُ. وَإِذَا غَطَّوْا قَدَمَيْهِ، ظَهَرَ رَأْسُهُ.
-
-قَالَ النَّبِيُّ ﷺ: «غَطُّوا رَأْسَهُ، وَضَعُوا عَلَى قَدَمَيْهِ شَيْئًا مِنَ الْإِذْخِرِ.»
-
-بَكَى النَّبِيُّ ﷺ عِنْدَ قَبْرِ مُصْعَبٍ، الَّذِي كَانَ يَوْمًا أَجْمَلَ شَابٍّ فِي مَكَّةَ، وَمَاتَ بِلَا كَفَنٍ كَامِلٍ.
+وَمِنَ الْخَيْرِ أَلَّا يَبْخَلَ الْإِنْسَانُ بِمَا عِنْدَهُ مِنْ عِلْمٍ وَمَالٍ.
 
 ---
 
 **Traduction française**
 
-Mus'ab ibn 'Umayr était le plus beau jeune homme de la Mecque.
+Mus'ab ibn 'Umayr était un jeune Mecquois qui portait de beaux vêtements.
 
-Son père avait gagné beaucoup d'argent, et Mus'ab portait les plus beaux habits.
+Les ouvrages de sîra rapportent qu’il grandit dans l’aisance.
 
-Mus'ab entendit parler du Prophète ﷺ, alla le voir en secret, et crut.
+Mus'ab entendit parler du Prophète ﷺ et crut en lui.
 
-Sa mère apprit sa conversion, et l'enferma dans la maison.
+La sîra rapporte que sa mère l’enferma lorsqu’elle apprit sa conversion.
 
-Sa mère dit : « Si tu restes dans ta religion, je ne te donnerai plus jamais d'argent. »
+Mus'ab demeura fidèle à sa foi, émigra en Abyssinie, puis retourna à La Mecque.
 
-Mus'ab ne fut pas avare de lui-même dans le chemin d'Allah, et resta fidèle à sa foi.
+Mus'ab partit ensuite à Médine pour enseigner le Coran.
 
-Mus'ab partit en voyage vers l'Abyssinie, puis revint à la Mecque.
+Il récitait le Coran et enseignait aux gens la religion d’Allah.
 
-Après des années, Mus'ab devint un homme pauvre, ses vêtements vieux et déchirés.
+Les ouvrages de sîra racontent la conversion d’Usayd ibn Hudayr et de Sa'd ibn Mu'âdh par son intermédiaire.
 
-Le Prophète ﷺ l'envoya pour un nouveau voyage : vers Médine, pour enseigner le Coran aux gens.
+Mus'ab récita à Usayd des versets du Coran et Usayd embrassa l’islam.
 
-À Médine, un homme nommé Usayd ibn Hudayr vint, en colère, avec une lance.
+L’islam se répandit parmi de nombreux habitants de Médine.
 
-Usayd dit : « Pourquoi enseignes-tu aux gens une nouvelle religion ? »
+Mus'ab fut tué lors de la bataille d’Uhud.
 
-Mus'ab s'assit, et dit calmement : « Assieds-toi, et écoute. Si la chose te plaît, accepte-la. Et si tu la détestes, laisse-la. »
+Ses compagnons ne trouvèrent pour l’ensevelir qu’un vêtement trop court.
 
-Mus'ab récita des versets du Coran.
+S’ils couvraient sa tête, ses pieds apparaissaient ; s’ils couvraient ses pieds, sa tête apparaissait.
 
-Usayd dit : « Que ces paroles sont belles \! Comment entre-t-on dans cette religion ? »
+Le Prophète ﷺ ordonna de couvrir sa tête et de placer sur ses pieds de l’idhkhir (une plante aromatique).
 
-Usayd crut, puis après lui crut Sa'd ibn Mu'âdh, puis crurent presque tous les habitants de Médine.
+L’histoire de Mus'ab nous rappelle que la valeur d’un être humain ne réside pas dans l’argent qu’il a acquis.
 
-Mus'ab enseigna aux gens de Médine la religion d'Allah, jusqu'à ce que Médine devienne prête à accueillir le Prophète ﷺ.
+Il est bon de ne pas retenir égoïstement le savoir et les biens que l’on possède.
 
-À la bataille d'Uhud, Mus'ab porta l'étendard des musulmans, et mourut en martyr.
-
-Lorsqu'ils voulurent l'ensevelir, ils ne trouvèrent qu'un petit morceau de tissu.
-
-S'ils couvraient sa tête, ses pieds apparaissaient. Et s'ils couvraient ses pieds, sa tête apparaissait.
-
-Le Prophète ﷺ dit : « Couvrez sa tête, et mettez sur ses pieds un peu d'herbe idhkhir. »
-
-Le Prophète ﷺ pleura à la tombe de Mus'ab, celui qui fut un jour le plus bel homme de la Mecque, et mourut sans linceul complet.
-
----
-
-**Sources** : Le récit de la conversion, de l'ambassade à Médine et de la rencontre avec Usayd ibn Hudayr est rapporté dans la **Sîra** (notamment Ibn Ishâq/Ibn Hishâm) et largement repris par les historiens musulmans comme un épisode solidement établi. Le détail du linceul trop court à Uhud est rapporté dans le **Sahîh al-Bukhârî**. Le Prophète ﷺ aurait récité à ce moment un extrait de la **Sourate 33 (Al-Ahzâb), verset 23** — ce lien est rapporté dans plusieurs recueils de Sîra, avec un degré de certitude légèrement inférieur à celui du hadith du linceul lui-même.
+**Sources et statut du récit (enseignant)** : [Al-Bukhârî 3925](https://sunnah.com/bukhari:3925) pour l’enseignement à Médine et [1276](https://sunnah.com/bukhari:1276) pour le linceul. Les détails de la conversion, du séjour en Abyssinie et des rencontres sont présentés comme récits de sîra (Ibn Ishâq/Ibn Hishâm), sans authentification indépendante de toutes leurs chaînes. Retrait de la fortune attribuée au père, de la citation de la mère et des pleurs au tombeau, non établis par ces références.
 
 ---
 
 ## **B. Mots-pivots ciblés**
 
-### **1\. كَسَبَ (racine: ك-س-ب)**
+### 1. كَسَبَ – يَكْسِبُ
 
-* **Sens dans le contexte** : le père de Mus'ab a gagné une grande fortune  
-* **Traduction simple** : gagner, acquérir  
-* **Famille morphologique** : كَسْب (le gain), مَكْسَب (un gain, un profit)  
-* **Exemple simple** : كَسَبَ أَبُوهُ مَالًا كَثِيرًا. (Son père gagna beaucoup d'argent.)
+- Sens : gagner, acquérir.
+- Liens lexicaux : كَسْبٌ، مَكْسَبٌ.
+- Exemple : كَسَبَ الرَّجُلُ مَالًا. (Exemple générique, pas une affirmation historique.)
 
-### **2\. بَخِلَ (racine: ب-خ-ل)**
+### 2. بَخِلَ – يَبْخَلُ
 
-* **Sens dans le contexte** : Mus'ab n'a pas été avare de lui-même — il a tout donné pour sa foi  
-* **Traduction simple** : être avare  
-* **Famille morphologique** : بُخْل (l'avarice), بَخِيل (avare)  
-* **Antonyme pertinent** : كَرُمَ / جَادَ (être généreux — à relier à أَعْطَى déjà connu)  
-* **Exemple simple** : لَمْ يَبْخَلْ مُصْعَبٌ بِنَفْسِهِ. (Mus'ab ne fut pas avare de lui-même.)
+- Sens : être avare, retenir.
+- Liens lexicaux : بُخْلٌ، بَخِيلٌ ; جَادَ – يَجُودُ (être généreux).
+- Exemple : لَا تَبْخَلْ بِعِلْمِكَ.
 
-### **3\. عَلَّمَ (déjà rencontré au Texte 1\)**
+### 3. عَلَّمَ – يُعَلِّمُ
 
-* **Réemploi** : ici Mus'ab devient lui-même l'enseignant, après avoir été enseigné par le Prophète ﷺ
+- Sens : enseigner, rappel.
+- Liens lexicaux : مُعَلِّمٌ، تَعَلَّمَ.
+- Exemple : عَلَّمَ النَّاسَ الْقُرْآنَ.
 
-### **4\. قَرَأَ (racine: ق-ر-أ)**
+### 4. قَرَأَ – يَقْرَأُ
 
-* **Sens dans le contexte** : Mus'ab récite des versets du Coran à Usayd  
-* **Traduction simple** : lire, réciter  
-* **Famille morphologique** : قِرَاءَة (la lecture), قَارِئ (le lecteur/récitateur), et surtout **قُرْآن** — le Livre lui-même porte le nom de cette racine \!  
-* **Exemple simple** : قَرَأَ مُصْعَبٌ آيَاتٍ مِنَ الْقُرْآنِ. (Mus'ab récita des versets du Coran.)
+- Sens : lire, réciter.
+- Liens lexicaux : قِرَاءَةٌ، قَارِئٌ، اقْرَأْ ; قُرْآنٌ est généralement rattaché à cette racine.
+- Exemple : قَرَأَ مُصْعَبٌ آيَاتٍ.
 
-### **5\. رِحْلَة (déjà rencontré au Texte 1\)**
+### 5. رِحْلَةٌ
 
-* **Réemploi** : ici, deux voyages successifs — celui de la fuite (Abyssinie) et celui de la mission (Médine)
-
----
+- Sens : voyage, rappel.
+- Liens lexicaux : رِحْلَاتٌ.
+- Exemple : ذَهَبَ فِي رِحْلَةٍ.
 
 ## **C. « Ce mot ouvre ces portes »**
 
-**قَرَأَ** → قِرَاءَة (la lecture) → قَارِئ (le récitateur) → **قُرْآن** (le Coran — le mot que tu prononces peut-être chaque jour vient de cette même racine \!)
-
-**بَخِلَ** → بُخْل (l'avarice, nom) → بَخِيل (l'avare) → ↔ rappelle أَعْطَى (Texte 3\) : donner sans compter, à l'opposé de بَخِلَ
-
-> Le mot قَرَأَ que Mus'ab utilise ici pour réciter le Coran est la même racine que le mot **قُرْآن** lui-même. Le Livre porte le nom de l'action qu'on fait avec lui : le lire, le réciter.
-
----
+قَرَأَ → يَقْرَأُ → اقْرَأْ ; بَخِلَ ↔ جَادَ. Distinguer les verbes et leurs noms d’action.
 
 ## **D. Réapparitions**
 
-* **Mots déjà étudiés qui réapparaissent** : مَال (Texte 3), أَعْطَى (Texte 3, en négation), دِين (Texte 5), آمَنَ (Texte 1 et 5), جَاءَ, قَالَ, رِحْلَة (Texte 1), عَلَّمَ (Texte 1), أَرْسَلَ (Texte 2\)  
-* **Nouveaux mots-pivots** : كَسَبَ، بَخِلَ، قَرَأَ  
-* **Mots particulièrement importants à revoir plus tard** :  
-  * قَرَأَ → لien direct avec قُرْآن, à retrouver explicitement dans le pont ci-dessous et dans un futur texte sur la révélation  
-  * آمَنَ → continue de s'accumuler (Abû Dharr, Sa'd, Mus'ab, Usayd, Sa'd ibn Mu'âdh...) : l'apprenant voit la chaîne de la foi se transmettre de personne en personne
-
----
+Réemploi de رِحْلَة، عَلَّمَ، آمَنَ، دِينٌ، مَالٌ. Réviser les oppositions أَعْطَى / بَخِلَ sans les présenter comme antonymes stricts.
 
 ## **E. Compréhension (بِالْعَرَبِيَّةِ)**
 
-١. كَيْفَ كَانَ مُصْعَبٌ قَبْلَ إِيمَانِهِ؟ ٢. مَاذَا فَعَلَتْ أُمُّهُ عِنْدَمَا عَلِمَتْ بِإِيمَانِهِ؟ ٣. إِلَى أَيْنَ ذَهَبَ مُصْعَبٌ فِي رِحْلَتِهِ الْأُولَى؟ ٤. لِمَاذَا أَرْسَلَهُ النَّبِيُّ ﷺ إِلَى الْمَدِينَةِ؟ ٥. مَنْ جَاءَ إِلَى مُصْعَبٍ غَاضِبًا وَمَعَهُ رُمْحٌ؟ ٦. مَاذَا فَعَلَ أُسَيْدٌ بَعْدَ أَنْ سَمِعَ الْقُرْآنَ؟ ٧. كَيْفَ مَاتَ مُصْعَبٌ؟ ٨. مَاذَا وَجَدُوا لِيُكَفِّنُوهُ؟
+1. كَيْفَ كَانَ مُصْعَبٌ فِي مَكَّةَ؟
+2. مَاذَا فَعَلَتْ أُمُّهُ؟
+3. إِلَى أَيْنَ هَاجَرَ أَوَّلًا؟
+4. لِمَاذَا ذَهَبَ إِلَى الْمَدِينَةِ؟
+5. مَنْ آمَنَ بَعْدَ أَنْ سَمِعَ الْقُرْآنَ؟
+6. فِي أَيِّ غَزْوَةٍ قُتِلَ مُصْعَبٌ؟
+7. مَاذَا وَجَدَ أَصْحَابُهُ لِيُكَفِّنُوهُ؟
 
----
+**Corrigé indicatif (enseignant, à masquer avant la réponse)**
+
+1. كَانَ يَلْبَسُ ثِيَابًا جَمِيلَةً.
+2. حَبَسَتْهُ.
+3. إِلَى الْحَبَشَةِ.
+4. لِيُعَلِّمَ النَّاسَ الْقُرْآنَ.
+5. أُسَيْدُ بْنُ حُضَيْرٍ.
+6. فِي غَزْوَةِ أُحُدٍ.
+7. ثَوْبًا قَصِيرًا.
 
 ## **F. Mini-dialogue**
 
-**أ**: كَيْفَ كَانَ مُصْعَبٌ فِي مَكَّةَ؟ **ب**: كَانَ غَنِيًّا، وَجَمِيلَ الثِّيَابِ.
+**أ**: مَاذَا كَانَ يَلْبَسُ مُصْعَبٌ فِي مَكَّةَ؟
 
-**أ**: كَيْفَ صَارَ بَعْدَ إِيمَانِهِ؟ **ب**: صَارَ فَقِيرًا، لَكِنَّهُ كَانَ سَعِيدًا بِدِينِهِ.
+**ب**: ثِيَابًا جَمِيلَةً.
 
-**أ**: مَاذَا فَعَلَ مُصْعَبٌ فِي الْمَدِينَةِ؟ **ب**: عَلَّمَ النَّاسَ الْقُرْآنَ.
+**أ**: مَاذَا فَعَلَ فِي الْمَدِينَةِ؟
 
-**أ**: هَلْ آمَنَ أُسَيْدُ بْنُ حُضَيْرٍ؟ **ب**: نَعَمْ، آمَنَ بَعْدَ أَنْ سَمِعَ الْقُرْآنَ.
+**ب**: عَلَّمَ النَّاسَ الْقُرْآنَ.
 
----
+**أ**: هَلْ آمَنَ أُسَيْدٌ؟
+
+**ب**: نَعَمْ.
+
+**أ**: مَا الدَّرْسُ مِنَ الْقِصَّةِ؟
+
+**ب**: قِيمَةُ الْإِنْسَانِ لَيْسَتْ فِي مَالِهِ.
 
 ## **G. Production orale**
 
-Essaie de dire toi-même, à voix haute :
-
-1. Décris Mus'ab « avant » en une phrase. (اِسْتَعْمِلْ: غَنِيّ، جَمِيل)  
-2. Décris Mus'ab « après » en une phrase. (اِسْتَعْمِلْ: فَقِير)  
-3. Dis en arabe ce qu'a fait Mus'ab quand Usayd est venu en colère.  
-4. Explique en une phrase pourquoi le linceul de Mus'ab est un moment marquant de l'histoire.  
-5. Pose une question avec « كَيْفَ...؟ » à ton professeur sur cette histoire.
-
----
+1. Décris les vêtements de Mus'ab avant sa conversion.
+2. Dis qu’il enseigna le Coran.
+3. Dis ce qui se passa avec son linceul.
+4. Utilise كَسَبَ puis بَخِلَ dans des phrases générales.
+5. Pose une question avec كَيْفَ.
 
 ## **H. Pont avec le Coran**
-
-**Sourate 96 — العلق (Al-'Alaq), verset 1 — le tout premier mot révélé**
 
 > اقْرَأْ بِاسْمِ رَبِّكَ الَّذِي خَلَقَ
 
 *« Lis/Récite, au nom de ton Seigneur qui a créé. »*
 
-Le tout premier mot révélé du Coran est **اقْرَأْ**, l'impératif du verbe que tu viens d'apprendre : قَرَأَ. Mus'ab a passé sa vie à faire exactement ce que ce verset ordonne — lire et transmettre les paroles d'Allah.
-
-**Sourate 33 — الأحزاب (Al-Ahzâb), verset 23**
-
 > مِنَ الْمُؤْمِنِينَ رِجَالٌ صَدَقُوا مَا عَاهَدُوا اللَّهَ عَلَيْهِ ۖ فَمِنْهُم مَّن قَضَىٰ نَحْبَهُ...
 
 *« Parmi les croyants, il y a des hommes qui ont été véridiques dans leur engagement envers Allah. Certains d'entre eux ont rempli leur engagement \[jusqu'à la mort\]... »*
 
-Ce verset aurait été récité par le Prophète ﷺ au moment de la mort de Mus'ab.
+Sourate 96:1 : اقْرَأْ est l’impératif de قَرَأَ. Autres liens directs : 92:8 (بَخِلَ) et 111:2 (كَسَبَ). Le verset 33:23 (hors Juz) est un rapprochement thématique ; sa récitation lors de la mort de Mus’ab n’est pas établie ici.
 
-**Sensation recherchée** : *« اقْرَأْ, le tout premier mot du Coran... c'est exactement ce que Mus'ab faisait quand il a changé la vie d'Usayd. »*
-
+> Note : les extraits coraniques sont conservés d’après le document source, en graphie pédagogique ; vérifier sur un muṣḥaf de référence avant publication. Les traductions sont des explications du sens.

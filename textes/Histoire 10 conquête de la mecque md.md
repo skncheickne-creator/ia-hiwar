@@ -12,187 +12,150 @@
 
 **النَّصُّ الْعَرَبِيُّ**
 
-سَارَ النَّبِيُّ ﷺ نَحْوَ مَكَّةَ بِجَيْشٍ كَبِيرٍ، بَعْدَ أَنْ نَقَضَتْ قُرَيْشٌ عَهْدَهَا.
+فَتَحَ اللَّهُ لِنَبِيِّهِ ﷺ مَكَّةَ بَعْدَ سَنَوَاتٍ مِنَ الدَّعْوَةِ وَالصَّبْرِ.
 
-جَاءَ أَبُو سُفْيَانَ إِلَى النَّبِيِّ ﷺ، فَآمَنَ.
+جَاءَ أَبُو سُفْيَانَ إِلَى النَّبِيِّ ﷺ وَأَسْلَمَ.
 
-دَخَلَ النَّبِيُّ ﷺ مَكَّةَ، وَرَأْسُهُ مُنْحَنٍ تَوَاضُعًا للهِ، مَعَ أَنَّهُ كَانَ صَاحِبَ النَّصْرِ الْعَظِيمِ.
+دَخَلَ النَّبِيُّ ﷺ مَكَّةَ.
 
-لَمْ يَقَعْ قِتَالٌ كَبِيرٌ. دَخَلَ الْمُسْلِمُونَ مَكَّةَ بِسَلَامٍ.
+وَتَذْكُرُ كُتُبُ السِّيرَةِ أَنَّهُ دَخَلَهَا مُتَوَاضِعًا لِلَّهِ.
 
-ذَهَبَ النَّبِيُّ ﷺ إِلَى الْكَعْبَةِ، وَحَوْلَهَا ثَلَاثُمِئَةٍ وَسِتُّونَ صَنَمًا.
+ذَهَبَ النَّبِيُّ ﷺ إِلَى الْكَعْبَةِ، وَكَانَ حَوْلَهَا ثَلَاثُمِئَةٍ وَسِتُّونَ صَنَمًا.
 
-كَسَرَ النَّبِيُّ ﷺ الْأَصْنَامَ وَاحِدًا وَاحِدًا، وَقَالَ: «جَاءَ الْحَقُّ وَزَهَقَ الْبَاطِلُ، إِنَّ الْبَاطِلَ كَانَ زَهُوقًا.»
+وَأَزَالَ الْأَصْنَامَ، وَكَانَ يَتْلُو آيَاتٍ مِنَ الْقُرْآنِ.
 
-جَمَعَ النَّبِيُّ ﷺ قُرَيْشًا، الَّذِينَ آذَوْهُ وَآذَوْا أَصْحَابَهُ سَنَوَاتٍ طَوِيلَةً.
+وَمِنْهَا قَوْلُهُ تَعَالَى: «جَاءَ الْحَقُّ وَزَهَقَ الْبَاطِلُ إِنَّ الْبَاطِلَ كَانَ زَهُوقًا».
 
-سَأَلَهُمُ النَّبِيُّ ﷺ: «مَاذَا تَظُنُّونَ أَنِّي فَاعِلٌ بِكُمْ؟»
+وَأَعْطَى النَّبِيُّ ﷺ الْأَمَانَ لِكَثِيرٍ مِنْ أَهْلِ مَكَّةَ.
 
-قَالُوا: «أَخٌ كَرِيمٌ، وَابْنُ أَخٍ كَرِيمٍ.»
+وَبَعْدَ الْفَتْحِ دَخَلَ كَثِيرٌ مِنَ النَّاسِ فِي دِينِ اللَّهِ أَفْوَاجًا.
 
-قَالَ النَّبِيُّ ﷺ: «اذْهَبُوا، فَأَنْتُمُ الطُّلَقَاءُ.»
+وَفِي سُورَةِ النَّصْرِ ذَكَرَ اللَّهُ النَّصْرَ وَالْفَتْحَ، وَدُخُولَ النَّاسِ فِي دِينِهِ.
 
-عَفَا النَّبِيُّ ﷺ عَمَّنْ آذَاهُ، وَلَمْ يَنْتَقِمْ مِنْ أَحَدٍ.
+وَأَمَرَ نَبِيَّهُ ﷺ أَنْ يُسَبِّحَ بِحَمْدِهِ وَيَسْتَغْفِرَهُ.
 
-دَخَلَ أَهْلُ مَكَّةَ فِي دِينِ اللهِ أَفْوَاجًا، بَعْدَ أَنْ رَأَوْا هَذَا الْخَيْرَ الْعَظِيمَ.
+وَفَهِمَ عَبْدُ اللَّهِ بْنُ عَبَّاسٍ أَنَّ السُّورَةَ تَدُلُّ عَلَى اقْتِرَابِ أَجَلِ النَّبِيِّ ﷺ، وَوَافَقَهُ عُمَرُ بْنُ الْخَطَّابِ.
 
-عِنْدَئِذٍ، أَنْزَلَ اللهُ سُورَةً جَدِيدَةً عَلَى النَّبِيِّ ﷺ:
+وَكَانَ النَّبِيُّ ﷺ يُكْثِرُ مِنَ التَّسْبِيحِ وَالِاسْتِغْفَارِ فِي صَلَاتِهِ.
 
-«إِذَا جَاءَ نَصْرُ اللهِ وَالْفَتْحُ، وَرَأَيْتَ النَّاسَ يَدْخُلُونَ فِي دِينِ اللهِ أَفْوَاجًا، فَسَبِّحْ بِحَمْدِ رَبِّكَ وَاسْتَغْفِرْهُ، إِنَّهُ كَانَ تَوَّابًا.»
-
-سَمِعَ أَبُو بَكْرٍ هَذِهِ السُّورَةَ، فَبَكَى.
-
-فَهِمَ أَبُو بَكْرٍ أَنَّ هَذِهِ السُّورَةَ تُخْبِرُ بِاقْتِرَابِ أَجَلِ النَّبِيِّ ﷺ.
-
-مِنْ يَوْمِهَا، كَانَ النَّبِيُّ ﷺ يُكْثِرُ أَنْ يَقُولَ: «سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ، أَسْتَغْفِرُكَ وَأَتُوبُ إِلَيْكَ.»
-
-هَكَذَا انْتَهَتْ رِحْلَةٌ طَوِيلَةٌ: مِنْ رَجُلٍ وَحِيدٍ يَدْعُو النَّاسَ سِرًّا فِي مَكَّةَ، إِلَى أُمَّةٍ تَدْخُلُ فِي دِينِ اللهِ أَفْوَاجًا.
+وَتُعَلِّمُنَا هَذِهِ السُّورَةُ أَنْ نَحْمَدَ اللَّهَ وَنَسْتَغْفِرَهُ عِنْدَ النِّعَمِ.
 
 ---
 
 **Traduction française**
 
-Le Prophète ﷺ marcha vers la Mecque avec une grande armée, après que Quraysh eut rompu son pacte.
+Allah accorda à Son Prophète ﷺ la conquête de La Mecque après des années de prédication et de patience.
 
-Abû Sufyân vint auprès du Prophète ﷺ, et crut.
+Abû Sufyân vint auprès du Prophète ﷺ et embrassa l’islam.
 
-Le Prophète ﷺ entra à la Mecque, la tête baissée par humilité envers Allah, alors même qu'il était l'artisan d'une immense victoire.
+Le Prophète ﷺ entra à La Mecque.
 
-Il n'y eut pas de grand combat. Les musulmans entrèrent à la Mecque en paix.
+Les ouvrages de sîra rapportent qu’il y entra avec humilité envers Allah.
 
-Le Prophète ﷺ alla à la Ka'ba, autour de laquelle se trouvaient trois cent soixante idoles.
+Le Prophète ﷺ se rendit à la Ka'ba, autour de laquelle se trouvaient trois cent soixante idoles.
 
-Le Prophète ﷺ brisa les idoles une par une, en disant : « La vérité est venue, et le faux a disparu ; certes, le faux est destiné à disparaître. »
+Il fit disparaître les idoles en récitant des versets du Coran.
 
-Le Prophète ﷺ rassembla Quraysh, ceux-là mêmes qui l'avaient fait souffrir, lui et ses compagnons, pendant de longues années.
+Parmi eux, cette parole d’Allah : la vérité est venue et le faux a disparu ; le faux est voué à disparaître.
 
-Le Prophète ﷺ leur demanda : « Que pensez-vous que je vais faire de vous ? »
+Le Prophète ﷺ accorda la sécurité à de nombreux Mecquois.
 
-Ils dirent : « Un frère généreux, et fils d'un frère généreux. »
+Après la conquête, de nombreuses personnes entrèrent en groupes dans la religion d’Allah.
 
-Le Prophète ﷺ dit : « Allez, vous êtes libres. »
+Dans la sourate An-Nasr, Allah mentionne le secours, la conquête et l’entrée des gens dans Sa religion.
 
-Le Prophète ﷺ pardonna à ceux qui l'avaient fait souffrir, et ne se vengea de personne.
+Il ordonna à Son Prophète ﷺ de Le glorifier par Sa louange et de Lui demander pardon.
 
-Les habitants de la Mecque entrèrent dans la religion d'Allah en foules, après avoir vu cet immense bien.
+'Abdullâh ibn 'Abbâs comprit que la sourate indiquait l’approche de la fin de vie du Prophète ﷺ, et 'Umar ibn al-Khattâb partagea cette compréhension.
 
-C'est alors qu'Allah révéla une nouvelle sourate au Prophète ﷺ :
+Le Prophète ﷺ multipliait la glorification et les demandes de pardon dans sa prière.
 
-« Quand vient le secours d'Allah, ainsi que la victoire, et que tu vois les gens entrer en foules dans la religion d'Allah, glorifie ton Seigneur par Sa louange, et demande-Lui pardon ; car Il est Celui qui accueille toujours le repentir. »
+Cette sourate nous enseigne à louer Allah et à Lui demander pardon lorsque nous recevons des bienfaits.
 
-Abû Bakr entendit cette sourate, et pleura.
-
-Abû Bakr comprit que cette sourate annonçait l'approche de la fin de la vie du Prophète ﷺ.
-
-Depuis ce jour, le Prophète ﷺ disait souvent : « Gloire et louange à Toi, ô Allah ; je Te demande pardon, et je reviens à Toi. »
-
-Ainsi s'acheva un long voyage : d'un homme seul appelant les gens en secret à la Mecque, jusqu'à une communauté entrant dans la religion d'Allah en foules.
-
----
-
-**Sources** : L'entrée humble à la Mecque, la destruction des idoles avec la récitation de la Sourate 17 (Al-Isrâ'), verset 81, et la formule « اذهبوا فأنتم الطلقاء » sont rapportées dans les recueils de Sîra (Ibn Hishâm, Ibn Kathîr) et largement confirmées par les hadiths authentiques. La révélation de la Sourate 110 (An-Nasr) en lien avec la conquête de la Mecque, ainsi que la réaction d'Abû Bakr comprenant qu'elle annonçait l'approche de la fin de la vie du Prophète ﷺ, et l'augmentation de ses invocations de pardon après cette révélation, sont rapportées dans le **Sahîh al-Bukhârî**.
+**Sources et statut du récit (enseignant)** : [Al-Bukhârî 4287](https://sunnah.com/bukhari:4287), [4970](https://sunnah.com/bukhari:4970), [4968](https://sunnah.com/bukhari:4968), [Muslim 1780a](https://sunnah.com/muslim:1780a). L’entrée humble est rapportée dans la sîra. Le dialogue « اذهبوا فأنتم الطلقاء » est célèbre mais sa chaîne n’est pas établie selon [cette analyse](https://islamqa.info/ar/answers/290672). Aucun moment précis de la révélation ni pleurs d’Abû Bakr ne sont affirmés.
 
 ---
 
 ## **B. Mots-pivots ciblés**
 
-### **1\. نَصْر (racine: ن-ص-ر — déjà rencontrée via نَصَرَ au Texte 7\)**
+### 1. نَصْرٌ
 
-* **Sens dans le contexte** : la victoire/le secours d'Allah, ici titre d'une sourate entière  
-* **Traduction simple** : la victoire, le secours  
-* **Famille morphologique** : نَصَرَ (déjà connu), نَاصِر (celui qui secourt), مَنْصُور (secouru, victorieux)  
-* **Exemple simple** : إِذَا جَاءَ نَصْرُ اللهِ. (Quand vient le secours d'Allah.)
+- Sens : secours, victoire.
+- Liens lexicaux : نَصَرَ – يَنْصُرُ، نَاصِرٌ، مَنْصُورٌ.
+- Exemple : جَاءَ نَصْرُ اللَّهِ.
 
-### **2\. سَبَّحَ (racine: س\-ب-ح)**
+### 2. سَبَّحَ – يُسَبِّحُ
 
-* **Sens dans le contexte** : glorifier Allah, proclamer Sa perfection et Sa transcendance  
-* **Traduction simple** : glorifier  
-* **Famille morphologique** : تَسْبِيح (la glorification), سُبْحَانَ (gloire à... — mot que tu prononces peut-être déjà souvent)  
-* **Exemple simple** : فَسَبِّحْ بِحَمْدِ رَبِّكَ. (Glorifie ton Seigneur par Sa louange.)
+- Sens : glorifier Allah.
+- Liens lexicaux : تَسْبِيحٌ، سُبْحَانَ، سَبِّحْ.
+- Exemple : سَبِّحْ بِحَمْدِ رَبِّكَ.
 
-### **3\. اسْتَغْفَرَ (racine: غ-ف-ر)**
+### 3. اسْتَغْفَرَ – يَسْتَغْفِرُ
 
-* **Sens dans le contexte** : demander pardon à Allah, geste que le Prophète ﷺ multiplie après cette révélation  
-* **Traduction simple** : demander pardon  
-* **Famille morphologique** : غَفَرَ (pardonner), غَفُور (l'Un des Noms d'Allah : Celui qui pardonne abondamment), مَغْفِرَة (le pardon)  
-* **Exemple simple** : وَاسْتَغْفِرْهُ. (Et demande-Lui pardon.)
-
----
+- Sens : demander pardon.
+- Liens lexicaux : غَفَرَ – يَغْفِرُ، مَغْفِرَةٌ، غَفُورٌ، اسْتِغْفَارٌ.
+- Exemple : اسْتَغْفِرِ اللَّهَ.
 
 ## **C. « Ce mot ouvre ces portes »**
 
-**نَصْر** → نَصَرَ (le verbe, déjà connu depuis le Texte 7\) → نَاصِر (celui qui secourt) → مَنْصُور (secouru)
-
-**اسْتَغْفَرَ** → غَفَرَ (pardonner) → غَفُور (Nom d'Allah) → مَغْفِرَة (le pardon)
-
-**سَبَّحَ** → تَسْبِيح (la glorification) → سُبْحَانَ (formule que tu répètes peut-être déjà dans tes prières, sans toujours connaître sa racine)
-
-> Ce texte referme une boucle ouverte au Texte 7 : تعلّم نَصَرَ (le verbe) là-bas, تعلّم نَصْر (le nom, le titre d'une sourate) ici.
-
----
+نَصَرَ → نَصْرٌ ; سَبَّحَ → سَبِّحْ → تَسْبِيحٌ ; غَفَرَ (pardonner) → اسْتَغْفَرَ (demander pardon).
 
 ## **D. Réapparitions**
 
-* **Mots déjà étudiés qui réapparaissent** : دَخَلَ (Textes 1, 4), جَاءَ (partout depuis le Texte 1), خَيْر (Texte 3), نَصَرَ/نَصْر (Texte 7), قَالَ, آمَنَ  
-* **Personnage qui réapparaît** : Abû Bakr (Texte 4\) — l'apprenant le retrouve, dans un moment d'émotion différent, à la toute fin du parcours  
-* **Nouveaux mots-pivots** : سَبَّحَ، اسْتَغْفَرَ  
-* **Boucle du parcours** : ce texte referme le thème du voyage/de la مِّة ouvert au Texte 1 avec Abû Dharr — d'un homme seul appelant en secret, à une communauté entière
-
----
+Réemploi : جَاءَ، دَخَلَ، دِينٌ، نَصَرَ / نَصْرٌ، أَعْطَى. Clôture : évaluation de transfert sur des versets non étudiés mot à mot, et rappel des dix récits sans affirmer un délai ou une couverture non mesurés.
 
 ## **E. Compréhension (بِالْعَرَبِيَّةِ)**
 
-١. لِمَاذَا سَارَ النَّبِيُّ ﷺ إِلَى مَكَّةَ؟ ٢. كَيْفَ دَخَلَ النَّبِيُّ ﷺ مَكَّةَ؟ ٣. مَاذَا فَعَلَ النَّبِيُّ ﷺ بِالْأَصْنَامِ؟ ٤. مَاذَا سَأَلَ النَّبِيُّ ﷺ قُرَيْشًا؟ ٥. مَاذَا قَالَ النَّبِيُّ ﷺ لِقُرَيْشٍ؟ ٦. مَاذَا نَزَلَ عَلَى النَّبِيِّ ﷺ بَعْدَ ذَلِكَ؟ ٧. لِمَاذَا بَكَى أَبُو بَكْرٍ؟
+1. أَيَّ مَدِينَةٍ فَتَحَ اللَّهُ لِنَبِيِّهِ ﷺ؟
+2. مَنْ أَسْلَمَ فِي هَذِهِ الْقِصَّةِ؟
+3. مَاذَا فَعَلَ النَّبِيُّ ﷺ بِالْأَصْنَامِ؟
+4. لِمَنْ أَعْطَى الْأَمَانَ؟
+5. مَا اسْمُ السُّورَةِ؟
+6. مَنِ الَّذِي فَهِمَ أَنَّهَا تَدُلُّ عَلَى اقْتِرَابِ أَجَلِ النَّبِيِّ ﷺ؟
+7. بِمَاذَا أَمَرَ اللَّهُ نَبِيَّهُ ﷺ فِي السُّورَةِ؟
 
----
+**Corrigé indicatif (enseignant, à masquer avant la réponse)**
+
+1. مَكَّةَ.
+2. أَبُو سُفْيَانَ.
+3. أَزَالَهَا.
+4. لِكَثِيرٍ مِنْ أَهْلِ مَكَّةَ.
+5. سُورَةُ النَّصْرِ.
+6. عَبْدُ اللَّهِ بْنُ عَبَّاسٍ، وَوَافَقَهُ عُمَرُ.
+7. بِالتَّسْبِيحِ وَالِاسْتِغْفَارِ.
 
 ## **F. Mini-dialogue**
 
-**أ**: كَيْفَ دَخَلَ النَّبِيُّ ﷺ مَكَّةَ؟
+**أ**: كَيْفَ دَخَلَ النَّبِيُّ ﷺ مَكَّةَ حَسَبَ السِّيرَةِ؟
 
-**ب**: دَخَلَهَا مُتَوَاضِعًا، وَرَأْسُهُ مُنْحَنٍ.
+**ب**: دَخَلَهَا مُتَوَاضِعًا.
 
-**أ**: مَاذَا فَعَلَ بِأَعْدَائِهِ؟
+**أ**: مَاذَا فَعَلَ بِالْأَصْنَامِ؟
 
-**ب**: عَفَا عَنْهُمْ، وَقَالَ: اذْهَبُوا فَأَنْتُمُ الطُّلَقَاءُ.
+**ب**: أَزَالَهَا.
 
-**أ**: مَاذَا نَزَلَ بَعْدَ الْفَتْحِ؟
+**أ**: مَا السُّورَةُ الَّتِي تَذْكُرُ النَّصْرَ وَالْفَتْحَ؟
 
-**ب**: نَزَلَتْ سُورَةُ النَّصْرِ.
+**ب**: سُورَةُ النَّصْرِ.
 
-**أ**: لِمَاذَا بَكَى أَبُو بَكْرٍ؟
+**أ**: بِمَاذَا أَمَرَ اللَّهُ نَبِيَّهُ ﷺ؟
 
-**ب**: لِأَنَّهُ فَهِمَ أَنَّ أَجَلَ النَّبِيِّ ﷺ اقْتَرَبَ.
-
----
+**ب**: بِالتَّسْبِيحِ وَالِاسْتِغْفَارِ.
 
 ## **G. Production orale**
 
-Essaie de dire toi-même, à voix haute :
-
-1. Dis en arabe comment le Prophète ﷺ est entré à la Mecque.  
-2. Répète ce qu'il a dit à Quraysh : « اذْهَبُوا فَأَنْتُمُ الطُّلَقَاءُ. »  
-3. Explique en une phrase le lien entre cette histoire et son titre (« Quand vient le secours d'Allah »).  
-4. Dis en arabe pourquoi Abû Bakr a pleuré.  
-5. **Pour clore tout le parcours** : choisis l'un des dix Compagnons rencontrés en 90 jours, et résume son histoire en 4 à 5 phrases, en utilisant le plus de mots-pivots possible.
-
----
+1. Dis comment le Prophète ﷺ entra à La Mecque selon la sîra.
+2. Dis ce qu’il fit des idoles.
+3. Explique le lien avec نَصْرٌ.
+4. Dis ce qu’Ibn 'Abbâs et 'Umar comprirent.
+5. Choisis une histoire étudiée et résume-la en quatre phrases avec les mots-pivots.
 
 ## **H. Pont avec le Coran**
-
-**Sourate 110 — النصر (An-Nasr), versets 1 à 3 — sourate entière**
 
 > إِذَا جَاءَ نَصْرُ اللَّهِ وَالْفَتْحُ ﴿١﴾ وَرَأَيْتَ النَّاسَ يَدْخُلُونَ فِي دِينِ اللَّهِ أَفْوَاجًا ﴿٢﴾ فَسَبِّحْ بِحَمْدِ رَبِّكَ وَاسْتَغْفِرْهُ إِنَّهُ كَانَ تَوَّابًا ﴿٣﴾
 
 *« Quand vient le secours d'Allah, ainsi que la victoire, et que tu vois les gens entrer en foules dans la religion d'Allah, glorifie ton Seigneur par Sa louange, et demande-Lui pardon ; car Il est Celui qui accueille toujours le repentir. »*
 
-Cette fois, ce n'est pas un mot isolé qui fait le pont : c'est **la sourate entière**, verset par verset, qui raconte exactement l'histoire que tu viens de lire — نَصْر (la victoire), النَّاسَ يَدْخُلُونَ ... أَفْوَاجًا (les gens de la Mecque entrant en foules), فَسَبِّحْ وَاسْتَغْفِرْهُ (ce que le Prophète ﷺ s'est mis à faire davantage).
+Sourate 110:1–3 : le secours, l’entrée dans la religion, puis le commandement de glorification et de pardon ; la sourate ne raconte pas tous les détails d’une journée. Enseigner également إِذَا، جَاءَ، فَتْحٌ، رَأَى، نَاسٌ، دَخَلَ، دِينٌ، أَفْوَاجٌ، حَمْدٌ، رَبٌّ، تَوَّابٌ et les pronoms. Pour le lien avec les paroles de la prière, consulter Al-Bukhârî 4968 ; ne pas imposer une formulation de dhikr inventée.
 
-**Sensation recherchée** : *« Cette toute petite sourate que je récite parfois en quelques secondes... je viens de comprendre qu'elle résume tout un jour de l'histoire de l'islam — le plus grand jour de pardon jamais vécu par le Prophète ﷺ. »*
-
----
-
-## **Mot de clôture du parcours**
-
-Ce Texte 10 referme un voyage de 90 jours qui a commencé avec Abû Dharr, seul face à la Ka'ba, proclamant l'unicité d'Allah (أَحَدٌ). Il s'achève avec des foules entières entrant dans cette même religion (أَفْوَاجًا). Entre les deux, dix Compagnons, une centaine de mots-pivots, et une même certitude que tu portes désormais avec toi : le Juz 'Amma n'est plus un ensemble de sons à réciter, mais une collection d'histoires que tu connais, et de mots que tu reconnais.
-
+> Note : les extraits coraniques sont conservés d’après le document source, en graphie pédagogique ; vérifier sur un muṣḥaf de référence avant publication. Les traductions sont des explications du sens.

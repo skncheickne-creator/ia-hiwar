@@ -12,47 +12,33 @@
 
 **النَّصُّ الْعَرَبِيُّ**
 
-جُلَيْبِيبٌ رَجُلٌ مِنَ الْأَنْصَارِ.
+كَانَ جُلَيْبِيبٌ رَجُلًا مِنَ الْأَنْصَارِ.
 
-كَانَ جُلَيْبِيبٌ قَصِيرًا، وَكَانَ وَجْهُهُ غَيْرَ جَمِيلٍ.
+أَرَادَ النَّبِيُّ ﷺ أَنْ يُزَوِّجَهُ امْرَأَةً مِنَ الْأَنْصَارِ.
 
-لَمْ يَكُنْ لَهُ قَرِيبٌ يُعْرَفُ، وَلَا قَبِيلَةٌ مَعْرُوفَةٌ.
+فَطَلَبَ النَّبِيُّ ﷺ مِنْ رَجُلٍ مِنَ الْأَنْصَارِ أَنْ يُزَوِّجَ ابْنَتَهُ لِجُلَيْبِيبٍ.
 
-كَانَ النَّاسُ يَنْظُرُونَ إِلَيْهِ كَأَنَّهُ مِسْكِينٌ لَا قِيمَةَ لَهُ.
+ذَهَبَ الرَّجُلُ إِلَى زَوْجَتِهِ وَأَخْبَرَهَا بِذَلِكَ.
 
-لَكِنَّ نَفْسَهُ كَانَتْ طَيِّبَةً، وَقَلْبَهُ كَانَ مُؤْمِنًا.
+لَمْ تَرْضَ الْأُمُّ بِهَذَا الزَّوَاجِ فِي الْبِدَايَةِ.
 
-قَالَ النَّبِيُّ ﷺ لِرَجُلٍ مِنَ الْأَنْصَارِ: «أَتُعْطِينِي ابْنَتَكَ زَوْجَةً لِجُلَيْبِيبٍ؟»
+سَمِعَتِ الْبِنْتُ كَلَامَ وَالِدَيْهَا، وَقَبِلَتِ الزَّوَاجَ مِنْ جُلَيْبِيبٍ.
 
-تَعَجَّبَ الرَّجُلُ، وَذَهَبَ إِلَى زَوْجَتِهِ.
+فَتَزَوَّجَهَا جُلَيْبِيبٌ.
 
-قَالَتِ الْأُمُّ: «جُلَيْبِيبٌ؟\! لَا، لَا نُزَوِّجُهَا لِجُلَيْبِيبٍ\!»
+وَفِي غَزْوَةٍ مِنَ الْغَزَوَاتِ نَصَرَ اللَّهُ الْمُسْلِمِينَ.
 
-سَمِعَتِ الْبِنْتُ كَلَامَ أُمِّهَا.
+بَعْدَ الْغَزْوَةِ، سَأَلَ النَّبِيُّ ﷺ أَصْحَابَهُ عَمَّنْ يَفْقِدُونَ.
 
-قَالَتِ الْبِنْتُ: «أَتَرُدُّونَ أَمْرَ رَسُولِ اللهِ ﷺ؟ أَعْطُوهُ مَا طَلَبَ، فَإِنَّهُ لَنْ يُضَيِّعَنِي.»
+وَسَأَلَ عَنْ جُلَيْبِيبٍ، فَبَحَثُوا عَنْهُ.
 
-فَزَوَّجُوهَا لِجُلَيْبِيبٍ.
+فَوَجَدُوهُ قَدْ قُتِلَ.
 
-فَرِحَ النَّبِيُّ ﷺ، وَدَعَا لَهُمَا بِالْخَيْرِ.
+فَأَتَى النَّبِيُّ ﷺ جُلَيْبِيبًا، وَقَالَ عَنْهُ: «هَذَا مِنِّي وَأَنَا مِنْهُ».
 
-بَعْدَ وَقْتٍ قَصِيرٍ، ذَهَبَ الْمُسْلِمُونَ فِي رِحْلَةٍ إِلَى إِحْدَى الْغَزَوَاتِ.
+تُعَلِّمُنَا هَذِهِ الْقِصَّةُ أَنَّ الْإِنْسَانَ لَا يُقَدَّرُ بِمَالِهِ أَوْ بِمَكَانَةِ أَقَارِبِهِ.
 
-نَصَرَ اللهُ الْمُسْلِمِينَ فِي تِلْكَ الْمَعْرَكَةِ.
-
-بَعْدَ الْمَعْرَكَةِ، سَأَلَ النَّبِيُّ ﷺ: «هَلْ تَفْقِدُونَ أَحَدًا؟»
-
-قَالُوا: «نَفْقِدُ فُلَانًا وَفُلَانًا.»
-
-قَالَ النَّبِيُّ ﷺ: «لَكِنِّي أَفْقِدُ جُلَيْبِيبًا\! اُطْلُبُوهُ بَيْنَ الْقَتْلَى.»
-
-بَحَثُوا عَنْهُ، فَوَجَدُوهُ قَرِيبًا مِنْ سَبْعَةٍ مِنَ الْأَعْدَاءِ، قَتَلَهُمْ قَبْلَ أَنْ يُقْتَلَ.
-
-وَقَفَ النَّبِيُّ ﷺ عِنْدَهُ، وَقَالَ: «قَتَلَ سَبْعَةً وَقَتَلُوهُ. هَذَا مِنِّي وَأَنَا مِنْهُ. هَذَا مِنِّي وَأَنَا مِنْهُ.»
-
-الرَّجُلُ الَّذِي كَانَ النَّاسُ يَرَوْنَهُ مِسْكِينًا بِلَا قِيمَةٍ، صَارَ عِنْدَ النَّبِيِّ ﷺ رَجُلًا عَظِيمًا.
-
----
+وَلَا يَجُوزُ أَنْ نَحْتَقِرَ مِسْكِينًا، فَلِكُلِّ نَفْسٍ كَرَامَتُهَا.
 
 ---
 
@@ -60,157 +46,126 @@
 
 Julaybîb était un homme des Ansâr.
 
-Julaybîb était de petite taille, et son visage n'était pas beau.
+Le Prophète ﷺ souhaitait le marier à une femme des Ansâr.
 
-Il n'avait pas de proche connu, ni de tribu connue.
+Il demanda à un homme des Ansâr de marier sa fille à Julaybîb.
 
-Les gens le regardaient comme s'il était un homme sans valeur.
+L’homme alla auprès de son épouse et lui rapporta cela.
 
-Mais son âme était bonne, et son cœur était croyant.
+Au début, la mère ne fut pas favorable à ce mariage.
 
-Le Prophète ﷺ dit à un homme des Ansâr : « Me donnes-tu ta fille en épouse pour Julaybîb ? »
+La fille entendit les paroles de ses parents et accepta d’épouser Julaybîb.
 
-L'homme s'étonna, et alla voir sa femme.
+Julaybîb l’épousa.
 
-La mère dit : « Julaybîb ?\! Non, nous ne la marierons pas à Julaybîb \! »
+Lors d’une expédition, Allah accorda la victoire aux musulmans.
 
-La fille entendit les paroles de sa mère.
+Après l’expédition, le Prophète ﷺ interrogea ses compagnons sur les personnes qui leur manquaient.
 
-La fille dit : « Refusez-vous l'ordre du Messager d'Allah ﷺ ? Donnez-lui ce qu'il a demandé, car il ne me perdra pas. »
+Il demanda des nouvelles de Julaybîb ; ils le recherchèrent.
 
-Ils la marièrent donc à Julaybîb.
+Ils le trouvèrent mort.
 
-Le Prophète ﷺ se réjouit, et invoqua le bien pour eux deux.
+Le Prophète ﷺ vint auprès de Julaybîb et dit de lui : « Il est des miens et je suis des siens. »
 
-Peu de temps après, les musulmans partirent en voyage vers une expédition.
+Cette histoire nous enseigne que la valeur d’une personne ne se mesure ni à ses biens ni au statut de ses proches.
 
-Allah donna la victoire aux musulmans dans cette bataille.
+Il ne convient pas de mépriser un nécessiteux ; chaque personne a sa dignité.
 
-Après la bataille, le Prophète ﷺ demanda : « Manque-t-il quelqu'un parmi vous ? »
-
-Ils dirent : « Il nous manque untel et untel. »
-
-Le Prophète ﷺ dit : « Mais moi, c'est Julaybîb qui me manque \! Cherchez-le parmi les morts. »
-
-Ils le cherchèrent, et le trouvèrent proche de sept ennemis, qu'il avait tués avant d'être tué.
-
-Le Prophète ﷺ se tint auprès de lui, et dit : « Il en a tué sept, et ils l'ont tué. Il est de moi, et je suis de lui. Il est de moi, et je suis de lui. »
-
-L'homme que les gens considéraient sans valeur devint, auprès du Prophète ﷺ, un homme immense.
-
----
-
-**Sources** : Ce récit est rapporté dans le **Sahîh Muslim**, à travers le hadith d'Abû Barza al-Aslamî. Les paroles du Prophète ﷺ (« Il est de moi, et je suis de lui », répétée trois fois) sont citées telles quelles dans le hadith. Les paroles échangées entre les parents et la jeune fille sont rapportées dans plusieurs versions du hadith avec de légères variations ; nous en donnons ici le sens fidèle, simplifié pour un niveau débutant.
+**Sources et statut du récit (enseignant)** : [Muslim 2472](https://sunnah.com/muslim:2472) pour la fin du récit ; mariage dans le Musnad d’Ahmad, [notice de takhrîj sur Dorar](https://dorar.net/h/lXPScsVZ). Ne pas attribuer tout le mariage à Muslim. La description physique et la qualification de nécessiteux ne sont pas établies ici ; la leçon morale est distincte des faits. Consentement de la femme explicitement conservé.
 
 ---
 
 ## **B. Mots-pivots ciblés**
 
-### **1\. مِسْكِين (racine: س\-ك-ن)**
+### 1. مِسْكِينٌ
 
-* **Sens dans le contexte** : la manière dont les gens percevaient Julaybîb — un homme sans valeur sociale  
-* **Traduction simple** : pauvre, nécessiteux (aussi employé pour « quelqu'un de peu considéré »)  
-* **Famille morphologique** : intéressant à noter — مِسْكِين vient de la même racine que سَكَنَ (habiter, être immobile/calme) : le nécessiteux est étymologiquement « celui que le besoin a rendu immobile »  
-* **Pluriel** : مَسَاكِين  
-* **Expression utile** : إِطْعَامُ الْمِسْكِينِ (nourrir le nécessiteux)  
-* **Exemple simple** : كَانَ النَّاسُ يَنْظُرُونَ إِلَيْهِ كَأَنَّهُ مِسْكِينٌ. (Les gens le regardaient comme s'il était sans valeur.)
+- Sens : pauvre, nécessiteux ; ne veut pas dire sans valeur.
+- Liens lexicaux : مَسَاكِينُ، إِطْعَامُ الْمِسْكِينِ.
+- Exemple : لَا تَحْتَقِرْ مِسْكِينًا. (Leçon générale, pas un statut attesté de Julaybîb.)
 
-### **2\. قَرِيب (racine: ق-ر-ب)**
+### 2. قَرِيبٌ
 
-* **Sens dans le contexte** : deux emplois différents apparaissent — « قَرِيب » comme nom (un proche parent) et « قَرِيبًا » comme adjectif de distance (proche, à côté) — même schéma que أَحَد au Texte 1  
-* **Traduction simple** : proche / un proche parent  
-* **Famille morphologique** : قُرْب (la proximité), أَقْرَب (plus proche)  
-* **Exemples simples** :  
-  * لَمْ يَكُنْ لَهُ قَرِيبٌ يُعْرَفُ. (Il n'avait pas de proche connu — nom.)  
-  * وَجَدُوهُ قَرِيبًا مِنْ سَبْعَةٍ. (Ils le trouvèrent proche de sept — adjectif.)
+- Sens : proche, parent.
+- Liens lexicaux : قُرْبٌ، أَقَارِبُ، أَقْرَبُ ; antonyme spatial بَعِيدٌ.
+- Exemple : هَذَا قَرِيبِي. / الْبَيْتُ قَرِيبٌ.
 
-### **3\. نَصَرَ (racine: ن-ص-ر)**
+### 3. نَصَرَ – يَنْصُرُ
 
-* **Sens dans le contexte** : Allah donne la victoire aux musulmans dans la bataille  
-* **Traduction simple** : secourir, donner la victoire  
-* **Famille morphologique** : نَصْر (la victoire/le secours — mot-pivot central de la Sourate An-Nasr, Texte 10), نَاصِر (celui qui secourt), مَنْصُور (secouru, victorieux)  
-* **Exemple simple** : نَصَرَ اللهُ الْمُسْلِمِينَ. (Allah donna la victoire aux musulmans.)
+- Sens : secourir, donner la victoire.
+- Liens lexicaux : نَصْرٌ، نَاصِرٌ، مَنْصُورٌ.
+- Exemple : نَصَرَ اللَّهُ الْمُسْلِمِينَ.
 
-### **4\. نَفْس (racine: ن-ف-س)**
+### 4. نَفْسٌ
 
-* **Sens dans le contexte** : l'âme intérieure de Julaybîb, bonne malgré les apparences  
-* **Traduction simple** : âme, soi-même  
-* **Pluriel** : أَنْفُس / نُفُوس  
-* **Exemple simple** : كَانَتْ نَفْسُهُ طَيِّبَةً. (Son âme était bonne.)
-
----
+- Sens : personne, âme, soi.
+- Liens lexicaux : أَنْفُسٌ، نُفُوسٌ.
+- Exemple : لِكُلِّ نَفْسٍ كَرَامَتُهَا.
 
 ## **C. « Ce mot ouvre ces portes »**
 
-**نَصَرَ** → نَصْر (la victoire — tu retrouveras ce mot au cœur du Texte 10 \!) → نَاصِر (celui qui secourt) → مَنْصُور (secouru, victorieux)
-
-**مِسْكِين** → مَسَاكِين (pluriel) → إِطْعَامُ الْمِسْكِينِ (expression-clé, thème de la Sourate Al-Mâ'ûn) → lien étymologique avec سَكَنَ (habiter, être immobile)
-
-> Le mot نَصَرَ que tu apprends ici à propos d'une bataille est la porte d'entrée vers نَصْر, le mot-titre d'une sourate entière que tu étudieras bientôt.
-
----
+نَصَرَ → نَصْرٌ (Texte 10). مِسْكِينٌ → مَسَاكِينُ. قَرِيبٌ : proximité ou parenté selon le contexte.
 
 ## **D. Réapparitions**
 
-* **Mots déjà étudiés qui réapparaissent** : خَيْر (Texte 3), أَعْطَى (Texte 3, deux fois ici), رِحْلَة (Texte 1), جَاءَ implicite, قَالَ, أَحَد (« هل تفقدون أحدا »)  
-* **Nouveaux mots-pivots** : مِسْكِين، قَرِيب، نَصَرَ، نَفْس  
-* **Mots particulièrement importants à revoir plus tard** :  
-  * نَصَرَ → apparaîtra de façon centrale au Texte 10 (Sourate An-Nasr)  
-  * مِسْكِين → thème social essentiel du Juz 'Amma (Sourate Al-Mâ'ûn), à retrouver éventuellement dans un module annexe sur la générosité
-
----
+Réemploi de قَالَ، سَأَلَ، جَاءَ (أَتَى : synonyme contextuel)، وَالِدَيْنِ (T5). Préparer نَصَرَ / نَصْرٌ pour T9–10.
 
 ## **E. Compréhension (بِالْعَرَبِيَّةِ)**
 
-١. مَنْ جُلَيْبِيبٌ؟ ٢. كَيْفَ كَانَ النَّاسُ يَنْظُرُونَ إِلَيْهِ؟ ٣. مَاذَا طَلَبَ النَّبِيُّ ﷺ مِنَ الرَّجُلِ الْأَنْصَارِيِّ؟ ٤. مَاذَا قَالَتْ أُمُّ الْبِنْتِ أَوَّلًا؟ ٥. مَاذَا قَالَتِ الْبِنْتُ؟ ٦. مَاذَا حَدَثَ لِجُلَيْبِيبٍ فِي الْمَعْرَكَةِ؟ ٧. مَاذَا قَالَ النَّبِيُّ ﷺ عِنْدَ جَسَدِهِ؟
+1. مَنْ جُلَيْبِيبٌ؟
+2. مَاذَا أَرَادَ النَّبِيُّ ﷺ؟
+3. هَلْ رَضِيَتِ الْأُمُّ فِي الْبِدَايَةِ؟
+4. هَلْ قَبِلَتِ الْبِنْتُ؟
+5. عَمَّنْ سَأَلَ النَّبِيُّ ﷺ؟
+6. مَاذَا قَالَ النَّبِيُّ ﷺ عَنْهُ؟
+7. مَاذَا تُعَلِّمُنَا الْقِصَّةُ؟
 
----
+**Corrigé indicatif (enseignant, à masquer avant la réponse)**
 
-## **F. Mini-dialogue (avec expression d'opinion simple)**
+1. رَجُلٌ مِنَ الْأَنْصَارِ.
+2. أَنْ يُزَوِّجَهُ امْرَأَةً.
+3. لَا.
+4. نَعَمْ.
+5. عَنْ جُلَيْبِيبٍ.
+6. هَذَا مِنِّي وَأَنَا مِنْهُ.
+7. أَلَّا نَحْتَقِرَ أَحَدًا.
 
-**أ**: مَنْ جُلَيْبِيبٌ فِي رَأْيِكَ؟
+## **F. Mini-dialogue**
 
-**ب**: أَظُنُّ أَنَّهُ رَجُلٌ عَظِيمٌ، مَعَ أَنَّ النَّاسَ لَمْ يُقَدِّرُوهُ.
+**أ**: مَنْ جُلَيْبِيبٌ؟
 
-**أ**: هَلْ تُوَافِقُ عَلَى قَرَارِ الْبِنْتِ؟
+**ب**: رَجُلٌ مِنَ الْأَنْصَارِ.
 
-**ب**: نَعَمْ، أُوَافِقُ، لِأَنَّهَا أَطَاعَتِ النَّبِيَّ ﷺ.
+**أ**: هَلْ قَبِلَتِ الْبِنْتُ الزَّوَاجَ؟
 
-**أ**: مَا رَأْيُكَ فِي قَوْلِ النَّبِيِّ ﷺ «هَذَا مِنِّي وَأَنَا مِنْهُ»؟
+**ب**: نَعَمْ.
 
-**ب**: أَرَى أَنَّهُ أَعْلَى تَكْرِيمٍ لِإِنْسَانٍ.
+**أ**: مَاذَا قَالَ النَّبِيُّ ﷺ عَنْهُ؟
 
----
+**ب**: هَذَا مِنِّي وَأَنَا مِنْهُ.
+
+**أ**: مَا رَأْيُكَ فِي الْقِصَّةِ؟
+
+**ب**: أَرَى أَنَّهَا تُعَلِّمُنَا احْتِرَامَ النَّاسِ.
 
 ## **G. Production orale**
 
-Essaie de dire toi-même, à voix haute :
-
-1. Décris Julaybîb physiquement en une phrase.  
-2. Donne ton avis sur la réponse de la jeune fille. (اِسْتَعْمِلْ: أَظُنُّ / أَرَى)  
-3. Dis en arabe ce qu'a dit le Prophète ﷺ en trouvant le corps de Julaybîb.  
-4. Explique en une phrase pourquoi cette histoire parle de dignité.  
-5. Pose une question à ton professeur sur le sens de « هَذَا مِنِّي وَأَنَا مِنْهُ ».
-
----
+1. Présente Julaybîb en une phrase (sans description physique non vérifiée).
+2. Dis ce que la jeune femme a choisi.
+3. Dis la parole attestée du Prophète ﷺ à son sujet.
+4. Donne ton avis sur la dignité avec أَرَى.
+5. Crée une phrase avec مِسْكِينٌ sans dévaloriser une personne pauvre.
 
 ## **H. Pont avec le Coran**
-
-**Sourate 110 — النصر (An-Nasr), verset 1**
 
 > إِذَا جَاءَ نَصْرُ اللَّهِ وَالْفَتْحُ
 
 *« Quand vient le secours d'Allah, ainsi que la victoire... »*
 
-Le mot **نَصْر** que tu retrouveras au Texte 10 est directement issu du verbe نَصَرَ que tu viens d'apprendre ici : Allah « a fait نَصَرَ » les musulmans dans la bataille de Julaybîb, et Il « donne le نَصْر » dans cette sourate.
-
-**Écho thématique — Sourate 107 (Al-Mâ'ûn), versets 2-3**
-
-> فَذَٰلِكَ الَّذِي يَدُعُّ الْيَتِيمَ \* وَلَا يَحُضُّ عَلَىٰ طَعَامِ الْمِسْكِينِ
+> فَذَٰلِكَ الَّذِي يَدُعُّ الْيَتِيمَ ۝ وَلَا يَحُضُّ عَلَىٰ طَعَامِ الْمِسْكِينِ
 
 *« Celui-là repousse l'orphelin, et n'incite pas à nourrir le nécessiteux. »*
 
-Cette sourate ne parle pas directement de Julaybîb, mais elle résonne fortement avec son histoire : le regard dédaigneux que les gens portaient sur lui est exactement l'attitude que cette sourate condamne — et c'est cette même personne, méprisée par certains, que le Prophète ﷺ a choisi d'honorer entre tous.
+Sourate 110:1 : نَصْرٌ. Sourate 107:2–3 : مِسْكِينٍ est le nécessiteux et non une personne sans dignité. Sourate 91:7 : وَنَفْسٍ. Ces liens sont lexicaux ou thématiques, les sourates ne racontent pas Julaybîb.
 
-**Sensation recherchée** : *« مِسْكِين, ce n'est plus un mot abstrait dans une sourate. C'est le regard que les gens portaient sur Julaybîb — et que le Prophète ﷺ a refusé de porter. »*
-
+> Note : les extraits coraniques sont conservés d’après le document source, en graphie pédagogique ; vérifier sur un muṣḥaf de référence avant publication. Les traductions sont des explications du sens.
