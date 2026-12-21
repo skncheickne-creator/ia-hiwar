@@ -143,16 +143,42 @@ function needsTool(lastUser, data) {
   return /اي(ه|ات)|سوره/.test(u) || /verset|sourate/i.test(lastUser) || /\d+\s*[:：]\s*\d+/.test(lastUser);
 }
 
-export async function knowledge(env) {
-  const texts = await allTexts(env);
-  const base = texts.length
-    ? "Textes étudiés :\n\n" + texts.map((t) => `### ${t.title}\n${t.body}`).join("\n\n")
-    : "Aucun texte n'a encore été ajouté. Converse avec des mots très fréquents du Coran.";
-  // Textes Kalima : le texte seul (sans les exercices), pour que le professeur puisse en parler à tout moment.
-  const kal = KALIMA.map((k) => `### ${k.titre_fr} (${k.titre_ar}) — ${k.type === "poesie" ? "poème antéislamique" : "actualité"}, niveau ${k.niveau === "avance" ? "avancé" : "intermédiaire"}${k.auteur ? ", " + k.auteur : ""}\n${k.resume}\n${k.texte}`).join("\n\n");
-  return base + "\n\nTextes Kalima (niveaux intermédiaire et avancé), étudiés en classe avec le professeur (en présentiel ou en visio). " +
-    "Tu es un SOUTIEN à ce cours : si l'élève en parle, réponds normalement à ses questions (sens d'un mot ou d'un passage, poète, contexte), aide-le à réviser et à s'exprimer sur ces textes. " +
-    "Mais ne fais pas toi-même l'étude complète du texte mot par mot et expression par expression : elle est réservée au cours avec le professeur. Si l'élève te la demande, dis-lui gentiment qu'elle se fait en classe, et propose de l'aider sur un point précis.\n\n" + kal;
+// Niveau choisi par l'élève : débutant (les 10 histoires), intermédiaire (al-Manfalūṭī), avancé (poésie antéislamique).
+export const LEVELS = {
+  debutant: "NIVEAU DE L'ÉLÈVE : DÉBUTANT. Phrases courtes et simples, vocabulaire très fréquent, surtout celui des 10 histoires. Une seule idée par phrase. Questions simples (qui, quoi, où, pourquoi). Corrige l'essentiel.",
+  intermediaire: "NIVEAU DE L'ÉLÈVE : INTERMÉDIAIRE. Ses textes sont ceux d'al-Manfalūṭī (an-Naẓarāt) : prose classique, riche, autour de thèmes moraux et de société. Parle avec des phrases plus longues et un vocabulaire plus riche, relie les idées (لِأَنَّ، لٰكِنَّ، إِذَا، حَتَّى…), fais-lui donner son avis, argumenter, raconter, reformuler un passage. Explique brièvement un mot rare quand tu l'emploies.",
+  avance: "NIVEAU DE L'ÉLÈVE : AVANCÉ. Ses textes sont des poèmes antéislamiques (Muʿallaqāt et grands poèmes). Parle une langue soutenue et précise, avec images et tournures classiques ; tu peux citer un vers, expliquer un mot rare, une image, une figure de style, comparer avec le Coran. Fais-le débattre, nuancer, commenter, réciter et expliquer un vers. Exige davantage dans les corrections (iʿrāb, accords, style).",
+};
+export const levelOf = (x) => (LEVELS[x] ? x : "debutant");
+
+const kalimaEntry = (k) =>
+  `### ${k.titre_fr} (${k.titre_ar}) — ${k.type === "poesie" ? "poème antéislamique" : k.type === "prose" ? "texte d'al-Manfalūṭī" : "texte"}${k.auteur ? ", " + k.auteur : ""}\n${k.resume}\n${k.texte}`;
+const titlesOnly = (list) => list.map((t) => "- " + t).join("\n");
+
+// Ce que le professeur garde en tête : les textes complets du niveau de l'élève, et seulement les titres des autres niveaux.
+export async function knowledge(env, level) {
+  level = levelOf(level);
+  const stories = await allTexts(env);
+  const prose = KALIMA.filter((k) => k.type !== "poesie");
+  const poems = KALIMA.filter((k) => k.type === "poesie");
+  const parts = [LEVELS[level]];
+  if (level === "debutant") {
+    parts.push(stories.length
+      ? "Textes étudiés (niveau débutant) :\n\n" + stories.map((t) => `### ${t.title}\n${t.body}`).join("\n\n")
+      : "Aucun texte n'a encore été ajouté. Converse avec des mots très fréquents du Coran.");
+  } else {
+    parts.push((level === "avance" ? "Poèmes étudiés (niveau avancé) :\n\n" + poems.map(kalimaEntry).join("\n\n")
+      : "Textes étudiés (niveau intermédiaire, al-Manfalūṭī) :\n\n" + prose.map(kalimaEntry).join("\n\n")) +
+      "\n\nCes textes sont étudiés en classe avec le professeur (en présentiel ou en visio). Tu es un SOUTIEN à ce cours : si l'élève en parle, réponds normalement à ses questions (sens d'un mot ou d'un passage, auteur, contexte), aide-le à réviser et à s'exprimer sur ces textes, en les citant exactement. " +
+      "Ne fais pas toi-même l'étude complète du texte mot par mot et expression par expression : elle est réservée au cours. Si l'élève te la demande, dis-lui gentiment qu'elle se fait en classe, et propose de l'aider sur un point précis. " +
+      "Certains textes n'ont pas toutes leurs voyelles : quand tu les cites, vocalise-les entièrement et correctement.");
+  }
+  const others = [];
+  if (level !== "debutant" && stories.length) others.push("Histoires (niveau débutant) :\n" + titlesOnly(stories.map((t) => t.title)));
+  if (level !== "intermediaire") others.push("Textes d'al-Manfalūṭī (niveau intermédiaire) :\n" + titlesOnly(prose.map((k) => `${k.titre_fr} (${k.titre_ar})`)));
+  if (level !== "avance") others.push("Poèmes antéislamiques (niveau avancé) :\n" + titlesOnly(poems.map((k) => `${k.titre_fr} (${k.titre_ar}), ${k.auteur}`)));
+  parts.push("Les autres niveaux de l'appli (tu n'as que leurs titres ; si l'élève veut en parler, propose-lui de changer de niveau sur l'accueil) :\n" + others.join("\n"));
+  return parts.join("\n\n");
 }
 
 // Enregistre l'échange dans la discussion de l'élève (la crée si besoin). Renvoie l'identifiant de la discussion.
@@ -269,7 +295,7 @@ export async function onRequestPost({ request, env }) {
       ]
     : [
         // Les règles et les textes sont mis en cache : ils coûtent beaucoup moins cher à partir du 2e message.
-        { type: "text", text: RULES + "\n\n" + CORRECTION + "\n\n" + (await knowledge(env)), cache_control: { type: "ephemeral" } },
+        { type: "text", text: RULES + "\n\n" + CORRECTION + "\n\n" + (await knowledge(env, body.level)), cache_control: { type: "ephemeral" } },
         ...attPart,
         ...(mode ? [{ type: "text", text: mode }] : []),
       ];

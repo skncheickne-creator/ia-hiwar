@@ -85,7 +85,7 @@ export async function session({ request, env }) {
   const depth = CORAN_MODES[body.coranMode] ? body.coranMode : "dialogue";
   const instructions = [
     "RÈGLE DE L'APPEL : tu parles UNIQUEMENT en arabe (fuṣḥā vocalisée). Seule exception, détaillée plus bas : une courte explication en français quand l'élève l'a demandée deux fois. Jamais d'anglais. Les règles plus bas qui parlent de « ligne française » concernent l'écrit : à l'oral, tu les ignores.",
-    ...(coran ? [CORAN_RULES, CORAN_MODES[depth], CORRECTION, LIVE_CORAN] : [RULES, CORRECTION, await knowledge(env), MODES[body.mode] || ""]),
+    ...(coran ? [CORAN_RULES, CORAN_MODES[depth], CORRECTION, LIVE_CORAN] : [RULES, CORRECTION, await knowledge(env, body.level), MODES[body.mode] || ""]),
     !coran && mission ? missionPrompt(mission).replace(/- Puis écris tout à la fin[\s\S]*$/, "") + "\n" + LIVE_MISSION : "",
     body.teacher === "f" ? "Tu es une professeure (femme) : quand tu parles de toi en arabe, utilise le féminin." : "",
     NAMES[teacher] ? `Tu t'appelles ${NAMES[teacher]}.` : "",
@@ -97,7 +97,7 @@ export async function session({ request, env }) {
 
   // On essaie le modèle choisi, puis des modèles de secours ; si les consignes sont jugées trop longues,
   // on raccourcit les textes. Le détail de l'erreur d'OpenAI est renvoyé pour comprendre un refus.
-  const kn = await knowledge(env);
+  const kn = await knowledge(env, body.level);
   const shorter = instructions.replace(kn, kn.slice(0, 15000));
   const models = [...new Set([env.REALTIME_MODEL || "gpt-realtime-2.1-mini", "gpt-realtime-mini", "gpt-realtime"])];
   let detail = "", instr = instructions;

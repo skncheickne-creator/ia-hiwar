@@ -22,7 +22,7 @@ const texts = files.map((p) => {
   const sec = body.match(/^##\s*(Texte|Vers)\s*\n([\s\S]*?)(?=^##\s|$(?![\s\S]))/m);
   return {
     id: meta.id || p.replace(/\W+/g, "-"),
-    type: /poesie/.test(meta.type || "") ? "poesie" : "actualite",
+    type: /poesie/.test(meta.type || "") ? "poesie" : /manfaluti|prose/.test(meta.type || "") ? "prose" : "actualite",
     niveau: meta.niveau === "avance" ? "avance" : "intermediaire",
     titre_ar: meta.titre_ar || "",
     titre_fr: meta.titre_fr || (body.match(/^#\s+(.+)$/m) || [])[1] || "",

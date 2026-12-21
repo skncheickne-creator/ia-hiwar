@@ -114,11 +114,12 @@ Depuis décembre 2026, la voix utilise le modèle temps réel d'OpenAI (`VOICE_M
 - Le son est rendu en WAV 16 kHz. Omar (onyx) prend la voix « echo ».
 - En secours, l'ancienne voix (gpt-4o-mini-tts) est utilisée jusqu'au 6 janvier 2027. `VOICE_ENGINE=speech` force l'ancienne voix.
 
-## Textes Kalima (intermédiaire et avancé)
+## Niveaux et textes
 
-Dossier `kalima/` (`actualite/`, `poemes/`), un fichier Markdown par texte avec un en-tête (`id`, `type`, `niveau`, `titre_ar`, `titre_fr`, `poete` ou `rubrique`), une section `## Texte` ou `## Vers`, et les exercices d'iʿrāb corrigés.
-Rassemblés à chaque mise en ligne par `scripts/build-kalima.mjs` dans `lib/kalima.js`.
-Le professeur connaît le texte seul (sans les exercices) et répond aux questions de l'élève, en soutien du cours. L'étude complète mot par mot est réservée au cours avec le professeur (présentiel ou visio) : l'appli ne la fait pas.
-Pour ajouter un texte : déposer un fichier du même modèle dans `kalima/actualite/` ou `kalima/poemes/`.
-- Appel en direct aussi dans « Comprendre le Coran » : le professeur a les outils trouver_verset et lire_tafsir pendant l'appel (le téléphone les fait exécuter par `POST /api/realtime/tool` puis lui rend la réponse). Il lit les versets depuis l'outil, jamais de mémoire, et suit le mode choisi (express, dialogue, approfondi).
-- Limite d'appel : `CALL_MINUTES` minutes par jour pour les élèves. Le professeur n'est jamais limité. Dans l'espace professeur, le bouton « Appel illimité » retire la limite pour un élève (colonne `call_unlimited`), « Limiter l'appel » la remet.
+L'élève choisit son niveau dans « Parler arabe » (sur l'accueil, et avec la puce « Niveau » dans la discussion) :
+- **Débutant** : les 10 histoires (`textes/`) ;
+- **Intermédiaire** : 12 textes d'al-Manfalūṭī, an-Naẓarāt (`kalima/manfaluti/`) ;
+- **Avancé** : 10 poèmes antéislamiques (`kalima/poemes/`).
+
+Le professeur reçoit les textes complets du niveau choisi et seulement les titres des autres niveaux (`knowledge(env, level)` dans `functions/api/chat.js`), avec une consigne de difficulté adaptée. Le niveau est aussi transmis à l'appel en direct.
+Fichiers Kalima : un Markdown par texte, avec un en-tête (`id`, `type`, `niveau`, `titre_ar`, `titre_fr`, `poete` ou `rubrique`), une section `## Texte` ou `## Vers`, rassemblés par `scripts/build-kalima.mjs` dans `lib/kalima.js`. Le professeur est un soutien au cours : l'étude mot par mot reste réservée à la classe.

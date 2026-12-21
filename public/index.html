@@ -290,6 +290,7 @@ h2{font-weight:600}
 .step3{margin:14px 0 0}
 .step3{margin-bottom:8px}
 #intro.await{display:none}
+.level-wrap{margin:4px 0 12px}
 #intro.reveal > .step, #intro.reveal > .pick, #intro.reveal > .cmode-wrap{animation:stepin .45s ease-out both}
 #intro.reveal > .step3{animation-delay:.35s}
 @keyframes stepin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -645,6 +646,15 @@ body.incall{overflow:hidden}
     </div>
     <div id="intro">
       <div class="step"><span class="step-n">2</span><div class="step-t"><b lang="ar" dir="rtl">اَلْخُطْوَةُ ٢ : اِخْتَرْ مَا تُرِيدُ</b><small>Étape 2 : choisis ce que tu souhaites</small></div><svg class="doodle" viewBox="0 0 84 64" aria-hidden="true"><path d="M30 4c12 3 21 11 21 23c0 9-4 17-11 25"/><path d="M48.6 46.8L40 52.2L39.8 42"/></svg></div>
+      <div class="cmode-wrap level-wrap" data-universe="arabe">
+        <span class="cmode-lbl">Ton niveau · <span lang="ar">مُسْتَوَاكَ</span></span>
+        <div class="cmode" role="group" aria-label="Ton niveau">
+          <button type="button" data-lv="debutant" aria-pressed="true">Débutant</button>
+          <button type="button" data-lv="intermediaire" aria-pressed="false">Intermédiaire</button>
+          <button type="button" data-lv="avance" aria-pressed="false">Avancé</button>
+        </div>
+        <p class="cmode-hint" id="levelHint"></p>
+      </div>
       <details class="pick" id="pick">
         <summary><span class="pick-t"><b lang="ar" dir="rtl">اِضْغَطْ هُنَا لِتَخْتَارَ جُمْلَةً</b><small>Touche ici pour choisir une phrase</small></span><span class="chev" aria-hidden="true"></span></summary>
       <div class="starters" id="startArabe">
@@ -652,7 +662,7 @@ body.incall{overflow:hidden}
         <button type="button" class="starter" data-mode="libre" data-say="أُرِيدُ أَنْ أَتَكَلَّمَ مَعَكَ بِٱلْعَرَبِيَّةِ."><span class="ar" lang="ar">أُرِيدُ أَنْ أَتَكَلَّمَ مَعَكَ بِٱلْعَرَبِيَّةِ</span><span class="fr">Je veux discuter en arabe avec toi</span></button>
         <button type="button" class="starter" data-say="اِسْأَلْنِي أَسْئِلَةً عَنْ نَصٍّ."><span class="ar" lang="ar">اِسْأَلْنِي أَسْئِلَةً عَنْ نَصٍّ</span><span class="fr">Pose-moi des questions sur un texte</span></button>
         <button type="button" class="starter" data-say="أُرِيدُ أَنْ أُرَاجِعَ كَلِمَاتِ ٱلنُّصُوصِ."><span class="ar" lang="ar">أُرِيدُ أَنْ أُرَاجِعَ كَلِمَاتِ ٱلنُّصُوصِ</span><span class="fr">Je veux réviser les mots des textes</span></button>
-        <button type="button" class="starter" data-say="اُحْكِ لِي قِصَّةَ صَحَابِيٍّ."><span class="ar" lang="ar">اُحْكِ لِي قِصَّةَ صَحَابِيٍّ</span><span class="fr">Raconte-moi une histoire de compagnon</span></button>
+        <button type="button" class="starter" id="startStory" data-say="اُحْكِ لِي قِصَّةَ صَحَابِيٍّ."><span class="ar" lang="ar">اُحْكِ لِي قِصَّةَ صَحَابِيٍّ</span><span class="fr">Raconte-moi une histoire de compagnon</span></button>
         <button type="button" class="starter mission" id="startMission"><span class="ar" lang="ar">أُنْجِزُ مُهِمَّةً مِنْ مُهِمَّاتِ ٱلْمُتَكَلِّمِ</span><span class="fr">Réaliser 1 mission Mutakallim parmi les 30 missions</span><span class="mcount" id="missionCount">0 / 30</span></button>
       </div>
       <div id="startCoran" hidden>
@@ -680,6 +690,7 @@ body.incall{overflow:hidden}
     <div class="dock">
       <div class="quick" id="quick" hidden>
         <button type="button" class="chip modechip" id="modeChip" data-universe="coran" hidden>Mode : Dialogue</button>
+        <button type="button" class="chip modechip" id="levelChip" data-universe="arabe">Niveau : Débutant</button>
         <button type="button" class="chip" data-say="لَمْ أَفْهَمْ، أَعِدْ بِبُطْءٍ مِنْ فَضْلِكَ.">Je n'ai pas compris</button>
         <button type="button" class="chip" data-say="سَاعِدْنِي مِنْ فَضْلِكَ، لَمْ أَعْرِفْ كَيْفَ أُجِيبُ.">Aide-moi</button>
         <button type="button" class="chip" data-say="أَعْطِنِي سُؤَالًا جَدِيدًا.">Nouvelle question</button>
@@ -749,6 +760,11 @@ body.incall{overflow:hidden}
       <button class="opt" type="button" data-cm="express"><b>Express</b><span>Réponse rapide : le sens du verset, sa cause de révélation et les sources.</span></button>
       <button class="opt" type="button" data-cm="dialogue"><b>Dialogue</b><span>Questions-réponses autour du verset, pour apprendre activement.</span></button>
       <button class="opt" type="button" data-cm="approfondi"><b>Approfondi</b><span>Vraie séance d'étude : contexte, tafsirs comparés, mots, enseignements. Plus long.</span></button>
+    </div>
+    <div class="opts" id="levelMenu" hidden>
+      <button class="opt" type="button" data-lv="debutant"><b>Débutant · مُبْتَدِئٌ</b><span>Les 10 histoires des compagnons. Phrases courtes et simples.</span></button>
+      <button class="opt" type="button" data-lv="intermediaire"><b>Intermédiaire · مُتَوَسِّطٌ</b><span>Les textes d'al-Manfalūṭī. Phrases plus riches, on donne son avis.</span></button>
+      <button class="opt" type="button" data-lv="avance"><b>Avancé · مُتَقَدِّمٌ</b><span>La poésie antéislamique. Langue soutenue, images, figures de style.</span></button>
     </div>
     <div class="opts" id="errorsMenu" hidden>
       <p class="notice" id="errIntro"></p>
@@ -852,6 +868,13 @@ const CMODES = {
   dialogue: "Questions-réponses autour du verset, pour apprendre activement.",
   approfondi: "Vraie séance d'étude : contexte, tafsirs comparés, mots, enseignements. Réponse plus longue.",
 };
+// Niveau de l'élève (univers « Parler arabe ») : il choisit les textes que le professeur a en tête et la difficulté.
+const NIVEAUX = {
+  debutant:{n:"Débutant", hint:"Les 10 histoires des compagnons", ar:"اُحْكِ لِي قِصَّةَ صَحَابِيٍّ", fr:"Raconte-moi une histoire de compagnon"},
+  intermediaire:{n:"Intermédiaire", hint:"Les textes d'al-Manfalūṭī", ar:"لِنَتَحَدَّثْ عَنْ نَصٍّ مِنْ نُصُوصِ ٱلْمَنْفَلُوطِيِّ", fr:"Parlons d'un texte d'al-Manfalūṭī"},
+  avance:{n:"Avancé", hint:"La poésie antéislamique", ar:"لِنَتَحَدَّثْ عَنْ قَصِيدَةٍ جَاهِلِيَّةٍ", fr:"Parlons d'un poème antéislamique"},
+};
+let level = NIVEAUX[store.get("hiwar-level")] ? store.get("hiwar-level") : "debutant";
 let coranMode = CMODES[store.get("hiwar-cmode")] ? store.get("hiwar-cmode") : "dialogue";
 let pending = null; // audio en attente de vérification : { blob, url }
 let recorder = null, chunks = [], recTimer = null, vadTimer = null, sendAfter = true, actx = null;
@@ -1139,7 +1162,7 @@ async function send(text, extra={}){
   lock(true); setStatus("Le professeur réfléchit…");
   let listenNext=false;
   try{
-    const d = await apiJson("/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:turns.slice(-30),spoken:!!extra.recording,mode,teacher:teacherGender(),voice,conversationId,attached,universe,coranMode,media:pendingMedia?{kind:pendingMedia.kind,title:pendingMedia.title,name:pendingMedia.name,thumb:pendingMedia.thumb}:null})});
+    const d = await apiJson("/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:turns.slice(-30),spoken:!!extra.recording,level,mode,teacher:teacherGender(),voice,conversationId,attached,universe,coranMode,media:pendingMedia?{kind:pendingMedia.kind,title:pendingMedia.title,name:pendingMedia.name,thumb:pendingMedia.thumb}:null})});
     if(d.conversationId) conversationId=d.conversationId;
     pendingMedia=null; pendingNode=null; // envoyé : gardé avec la discussion
     if(extra.recording){ const local = URL.createObjectURL(extra.recording); audioButton(userNode, "Ma voix", async()=>local); uploadAudio(d.userMessageId, extra.recording); }
@@ -1379,6 +1402,15 @@ setUniverse(universe, true); awaitChoice();
 function setReview(on){ reviewOn=on; store.set("hiwar-review", on?"1":"0"); $("revOn").setAttribute("aria-pressed",String(on)); $("revOff").setAttribute("aria-pressed",String(!on)); }
 const CM_NAMES={express:"Express",dialogue:"Dialogue",approfondi:"Approfondi"};
 function setCoranMode(m){ coranMode=m; store.set("hiwar-cmode",m); document.querySelectorAll("[data-cm]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.cm===m))); $("cmodeHint").textContent=CMODES[m]; $("modeChip").textContent="Mode : "+CM_NAMES[m]+" ▾"; }
+function setLevel(l){
+  level=l; store.set("hiwar-level",l); const L=NIVEAUX[l];
+  document.querySelectorAll("[data-lv]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lv===l)));
+  $("levelHint").textContent=L.hint; $("levelChip").textContent="Niveau : "+L.n+" ▾";
+  const st=$("startStory"); st.dataset.say=L.ar+"."; st.querySelector(".ar").textContent=L.ar; st.querySelector(".fr").textContent=L.fr;
+}
+document.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{ setLevel(b.dataset.lv); if(b.closest("#levelMenu")){ closeSheet(); setStatus("Niveau "+NIVEAUX[b.dataset.lv].n+" : le professeur s'adapte dès ton prochain message."); } });
+$("levelChip").onclick=()=>openSheet("levelMenu");
+setLevel(level);
 document.querySelectorAll("[data-cm]").forEach(b=>b.onclick=()=>{ setCoranMode(b.dataset.cm); if(b.closest("#modeMenu")) closeSheet(); }); setCoranMode(coranMode);
 $("revOn").onclick=()=>setReview(true); $("revOff").onclick=()=>setReview(false); setReview(reviewOn);
 function showReview(text, blob){
@@ -1404,7 +1436,7 @@ $("attRemove").onclick=()=>{ dropPending(); setAttached(null); };
 let lastPick = "photo";
 $("attRedo").onclick=()=>{ const input=$(lastPick==="photo"?"pickPhoto":"pickFile"); pickTarget="student"; input.value=""; input.click(); };
 // Feuilles du bas : pièce jointe, mode de réponse, professeur.
-const SHEETS={attachMenu:"Ajouter un texte",modeMenu:"Mode de réponse",teacherMenu:"Ton professeur",mediaMenu:"Photos et fichiers envoyés",errorsMenu:"Carnet d'erreurs · دَفْتَرُ ٱلْأَخْطَاءِ"};
+const SHEETS={attachMenu:"Ajouter un texte",modeMenu:"Mode de réponse",levelMenu:"Ton niveau · مُسْتَوَاكَ",teacherMenu:"Ton professeur",mediaMenu:"Photos et fichiers envoyés",errorsMenu:"Carnet d'erreurs · دَفْتَرُ ٱلْأَخْطَاءِ"};
 function openSheet(id){ for(const k of Object.keys(SHEETS)) $(k).hidden = k!==id; $("sheetTitle").textContent=SHEETS[id]; $("sheetBg").hidden=false; }
 function closeSheet(){ $("sheetBg").hidden=true; }
 $("sheetClose").onclick=closeSheet;
@@ -1722,7 +1754,7 @@ async function watchNet(){
 // Ouvre (ou rouvre) la ligne avec OpenAI. Le compteur et la discussion continuent.
 async function connectCall(){
   const s=await apiJson("/api/realtime/session",{method:"POST",headers:{"content-type":"application/json"},
-    body:JSON.stringify({voice, teacher:teacherGender(), mode, universe, coranMode, recent:turns.slice(-8)})});
+    body:JSON.stringify({voice, teacher:teacherGender(), mode, level, universe, coranMode, recent:turns.slice(-8)})});
   CALL.remaining = s.remaining==null ? Infinity : s.remaining + (CALL.t0 ? CALL.reported : 0); // null = illimité ; le serveur a déjà compté ce qui a été déclaré
   const mic=await getMic(); clearTimeout(micIdle);
   for(const t of mic.getAudioTracks()) t.enabled=!CALL.muted;
