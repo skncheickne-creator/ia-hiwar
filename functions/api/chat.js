@@ -150,6 +150,12 @@ export const LEVELS = {
   avance: "NIVEAU DE L'ÉLÈVE : AVANCÉ. Ses textes sont des poèmes antéislamiques (Muʿallaqāt et grands poèmes). Parle une langue soutenue et précise, avec images et tournures classiques ; tu peux citer un vers, expliquer un mot rare, une image, une figure de style, comparer avec le Coran. Fais-le débattre, nuancer, commenter, réciter et expliquer un vers. Exige davantage dans les corrections (iʿrāb, accords, style).",
 };
 export const levelOf = (x) => (LEVELS[x] ? x : "debutant");
+// « Comprendre le Coran » s'adapte aussi au niveau choisi.
+export const CORAN_LEVELS = {
+  debutant: "NIVEAU DE L'ÉLÈVE : DÉBUTANT. Arabe très simple, phrases courtes, mots fréquents. Un seul point d'explication à la fois, en citant un tafsir. La traduction française complète est essentielle. Explique un mot difficile du verset quand il le faut.",
+  intermediaire: "NIVEAU DE L'ÉLÈVE : INTERMÉDIAIRE. Arabe clair et plus riche. Tu peux rapprocher deux tafsirs, expliquer quelques mots clés du verset avec leur racine, et faire reformuler le sens par l'élève.",
+  avance: "NIVEAU DE L'ÉLÈVE : AVANCÉ. Arabe soutenu. Compare les tafsirs, explique la langue du verset (racines, iʿrāb utile, figures de style, choix des mots), les liens entre les versets, et attends de l'élève des réponses développées.",
+};
 
 const kalimaEntry = (k) =>
   `### ${k.titre_fr} (${k.titre_ar}) — ${k.type === "poesie" ? "poème antéislamique" : k.type === "prose" ? "texte d'al-Manfalūṭī" : "texte"}${k.auteur ? ", " + k.auteur : ""}\n${k.resume}\n${k.texte}`;
@@ -289,7 +295,7 @@ export async function onRequestPost({ request, env }) {
   const system = coran
     ? [
         { type: "text", text: CORAN_RULES + "\n\n" + CORRECTION, cache_control: { type: "ephemeral" } },
-        { type: "text", text: CORAN_MODES[depth] },
+        { type: "text", text: CORAN_MODES[depth] + "\n\n" + CORAN_LEVELS[levelOf(body.level)] },
         ...attPart,
         ...(mode ? [{ type: "text", text: mode }] : []),
       ]

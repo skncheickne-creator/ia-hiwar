@@ -290,7 +290,14 @@ h2{font-weight:600}
 .step3{margin:14px 0 0}
 .step3{margin-bottom:8px}
 #intro.await{display:none}
-.level-wrap{margin:4px 0 12px}
+.level-top{display:flex;flex-direction:column;gap:6px;margin:4px 0 14px}
+.lvload{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#1F365C;color:#fff;text-align:center;padding:24px;animation:fadein .25s ease-out}
+.lvload[hidden]{display:none}
+.lvorb{width:84px;height:84px;border-radius:50%;border:3px solid rgba(201,168,106,.25);border-top-color:#C9A86A;animation:lvspin .9s linear infinite;margin-bottom:10px}
+@keyframes lvspin{to{transform:rotate(360deg)}}
+.lvar{margin:0;font-family:var(--ar);font-size:30px;color:#C9A86A}
+.lvfr{margin:0;font-size:18px;font-weight:600;font-family:var(--title,inherit)}
+.lvsub{margin:0;font-size:14px;color:#F2E8D8;max-width:320px}
 #intro.reveal > .step, #intro.reveal > .pick, #intro.reveal > .cmode-wrap{animation:stepin .45s ease-out both}
 #intro.reveal > .step3{animation-delay:.35s}
 @keyframes stepin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -627,6 +634,15 @@ body.incall{overflow:hidden}
       <a class="primary" href="https://wa.me/221785936647?text=Salam%20wa%20aleykoum%20wa%20rahmatullah%2C%20je%20voudrais%20mon%20espace%20sur%20l%27appli%20%E1%B8%A4iw%C4%81r.%20Mon%20pr%C3%A9nom%20%3A%20" target="_blank" rel="noopener">Écrire sur WhatsApp</a>
     </div>
     <button class="primary" type="button" id="resume" hidden>Reprendre ma discussion en cours</button>
+    <div class="level-top">
+      <span class="cmode-lbl">Ton niveau · <span lang="ar">مُسْتَوَاكَ</span></span>
+      <div class="cmode" role="group" aria-label="Ton niveau">
+        <button type="button" data-lv="debutant" aria-pressed="true">Débutant</button>
+        <button type="button" data-lv="intermediaire" aria-pressed="false">Intermédiaire</button>
+        <button type="button" data-lv="avance" aria-pressed="false">Avancé</button>
+      </div>
+      <p class="cmode-hint" id="levelHint"></p>
+    </div>
     <div class="step step1"><span class="step-n">1</span><div class="step-t"><b lang="ar" dir="rtl">اَلْخُطْوَةُ ١ : اِخْتَرِ ٱلْقِسْمَ</b><small>Étape 1 : choisis le mode</small></div><svg class="doodle" viewBox="0 0 84 64" aria-hidden="true"><path d="M70 5c6 14 3 27-8 36c-8 7-19 11-31 13"/><path d="M33 46.5c-2.6 2.6-4.6 5-6 7.6c3.4.6 7.4 1.4 11.6 2.8"/></svg></div>
     <div class="universe" role="tablist" aria-label="Univers">
       <button type="button" role="tab" id="uArabe" aria-selected="true">Parler arabe</button>
@@ -646,15 +662,6 @@ body.incall{overflow:hidden}
     </div>
     <div id="intro">
       <div class="step"><span class="step-n">2</span><div class="step-t"><b lang="ar" dir="rtl">اَلْخُطْوَةُ ٢ : اِخْتَرْ مَا تُرِيدُ</b><small>Étape 2 : choisis ce que tu souhaites</small></div><svg class="doodle" viewBox="0 0 84 64" aria-hidden="true"><path d="M30 4c12 3 21 11 21 23c0 9-4 17-11 25"/><path d="M48.6 46.8L40 52.2L39.8 42"/></svg></div>
-      <div class="cmode-wrap level-wrap" data-universe="arabe">
-        <span class="cmode-lbl">Ton niveau · <span lang="ar">مُسْتَوَاكَ</span></span>
-        <div class="cmode" role="group" aria-label="Ton niveau">
-          <button type="button" data-lv="debutant" aria-pressed="true">Débutant</button>
-          <button type="button" data-lv="intermediaire" aria-pressed="false">Intermédiaire</button>
-          <button type="button" data-lv="avance" aria-pressed="false">Avancé</button>
-        </div>
-        <p class="cmode-hint" id="levelHint"></p>
-      </div>
       <details class="pick" id="pick">
         <summary><span class="pick-t"><b lang="ar" dir="rtl">اِضْغَطْ هُنَا لِتَخْتَارَ جُمْلَةً</b><small>Touche ici pour choisir une phrase</small></span><span class="chev" aria-hidden="true"></span></summary>
       <div class="starters" id="startArabe">
@@ -690,7 +697,6 @@ body.incall{overflow:hidden}
     <div class="dock">
       <div class="quick" id="quick" hidden>
         <button type="button" class="chip modechip" id="modeChip" data-universe="coran" hidden>Mode : Dialogue</button>
-        <button type="button" class="chip modechip" id="levelChip" data-universe="arabe">Niveau : Débutant</button>
         <button type="button" class="chip" data-say="لَمْ أَفْهَمْ، أَعِدْ بِبُطْءٍ مِنْ فَضْلِكَ.">Je n'ai pas compris</button>
         <button type="button" class="chip" data-say="سَاعِدْنِي مِنْ فَضْلِكَ، لَمْ أَعْرِفْ كَيْفَ أُجِيبُ.">Aide-moi</button>
         <button type="button" class="chip" data-say="أَعْطِنِي سُؤَالًا جَدِيدًا.">Nouvelle question</button>
@@ -730,6 +736,12 @@ body.incall{overflow:hidden}
     </div>
   </main>
 </div>
+<div class="lvload" id="lvLoad" hidden role="status" aria-live="polite">
+  <div class="lvorb"></div>
+  <p class="lvar" id="lvAr" lang="ar" dir="rtl"></p>
+  <p class="lvfr" id="lvFr"></p>
+  <p class="lvsub" id="lvSub"></p>
+</div>
 <div class="call" id="call" hidden role="dialog" aria-modal="true" aria-label="Appel en direct">
   <div class="call-top"><span>Appel en direct</span><span><b id="callTimer">00:00</b> <span id="callLeft"></span></span></div>
   <div class="orbwrap"><canvas id="orb" width="640" height="640" aria-hidden="true"></canvas></div>
@@ -760,11 +772,6 @@ body.incall{overflow:hidden}
       <button class="opt" type="button" data-cm="express"><b>Express</b><span>Réponse rapide : le sens du verset, sa cause de révélation et les sources.</span></button>
       <button class="opt" type="button" data-cm="dialogue"><b>Dialogue</b><span>Questions-réponses autour du verset, pour apprendre activement.</span></button>
       <button class="opt" type="button" data-cm="approfondi"><b>Approfondi</b><span>Vraie séance d'étude : contexte, tafsirs comparés, mots, enseignements. Plus long.</span></button>
-    </div>
-    <div class="opts" id="levelMenu" hidden>
-      <button class="opt" type="button" data-lv="debutant"><b>Débutant · مُبْتَدِئٌ</b><span>Les 10 histoires des compagnons. Phrases courtes et simples.</span></button>
-      <button class="opt" type="button" data-lv="intermediaire"><b>Intermédiaire · مُتَوَسِّطٌ</b><span>Les textes d'al-Manfalūṭī. Phrases plus riches, on donne son avis.</span></button>
-      <button class="opt" type="button" data-lv="avance"><b>Avancé · مُتَقَدِّمٌ</b><span>La poésie antéislamique. Langue soutenue, images, figures de style.</span></button>
     </div>
     <div class="opts" id="errorsMenu" hidden>
       <p class="notice" id="errIntro"></p>
@@ -837,7 +844,7 @@ const teacherOf = ()=> VOICES.find(x=>x.id===voice)||VOICES[0];
 // En-tête de la page de discussion : le prénom du professeur, puis l'univers.
 function chatHead(){ $("chatTitle").textContent = teacherOf().n;
   const mn = typeof missionN==="function" ? missionN() : 0, mx = mn && (missionsCache||[]).find(y=>y.n===mn);
-  $("chatSub").textContent = mn ? "Mission "+mn+(mx?" · "+mx.f:"") : universe==="coran" ? "Comprendre le Coran" : "Parler arabe"; }
+  $("chatSub").textContent = (mn ? "Mission "+mn+(mx?" · "+mx.f:"") : universe==="coran" ? "Comprendre le Coran" : "Parler arabe") + (NIVEAUX[level] ? " · "+NIVEAUX[level].n : ""); }
 const SPEEDS=[{v:0.9,l:"Lente"},{v:1,l:"Normale"},{v:1.15,l:"Rapide"},{v:1.3,l:"Très rapide"}];
 let voice = VOICES.some(x=>x.id===store.get("hiwar-voice")) ? store.get("hiwar-voice") : "cedar";
 let speed = SPEEDS.some(x=>String(x.v)===store.get("hiwar-speed")) ? Number(store.get("hiwar-speed")) : 1.15;
@@ -870,9 +877,9 @@ const CMODES = {
 };
 // Niveau de l'élève (univers « Parler arabe ») : il choisit les textes que le professeur a en tête et la difficulté.
 const NIVEAUX = {
-  debutant:{n:"Débutant", hint:"Les 10 histoires des compagnons", ar:"اُحْكِ لِي قِصَّةَ صَحَابِيٍّ", fr:"Raconte-moi une histoire de compagnon"},
-  intermediaire:{n:"Intermédiaire", hint:"Les textes d'al-Manfalūṭī", ar:"لِنَتَحَدَّثْ عَنْ نَصٍّ مِنْ نُصُوصِ ٱلْمَنْفَلُوطِيِّ", fr:"Parlons d'un texte d'al-Manfalūṭī"},
-  avance:{n:"Avancé", hint:"La poésie antéislamique", ar:"لِنَتَحَدَّثْ عَنْ قَصِيدَةٍ جَاهِلِيَّةٍ", fr:"Parlons d'un poème antéislamique"},
+  debutant:{n:"Débutant", lv:"ٱلْمُسْتَوَى ٱلْمُبْتَدِئُ", hint:"Les 10 histoires des compagnons, un Coran expliqué simplement", ar:"اُحْكِ لِي قِصَّةَ صَحَابِيٍّ", fr:"Raconte-moi une histoire de compagnon"},
+  intermediaire:{n:"Intermédiaire", lv:"ٱلْمُسْتَوَى ٱلْمُتَوَسِّطُ", hint:"Les textes d'al-Manfalūṭī, un Coran expliqué avec ses mots clés", ar:"لِنَتَحَدَّثْ عَنْ نَصٍّ مِنْ نُصُوصِ ٱلْمَنْفَلُوطِيِّ", fr:"Parlons d'un texte d'al-Manfalūṭī"},
+  avance:{n:"Avancé", lv:"ٱلْمُسْتَوَى ٱلْمُتَقَدِّمُ", hint:"La poésie antéislamique, un Coran étudié en profondeur", ar:"لِنَتَحَدَّثْ عَنْ قَصِيدَةٍ جَاهِلِيَّةٍ", fr:"Parlons d'un poème antéislamique"},
 };
 let level = NIVEAUX[store.get("hiwar-level")] ? store.get("hiwar-level") : "debutant";
 let coranMode = CMODES[store.get("hiwar-cmode")] ? store.get("hiwar-cmode") : "dialogue";
@@ -1404,12 +1411,20 @@ const CM_NAMES={express:"Express",dialogue:"Dialogue",approfondi:"Approfondi"};
 function setCoranMode(m){ coranMode=m; store.set("hiwar-cmode",m); document.querySelectorAll("[data-cm]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.cm===m))); $("cmodeHint").textContent=CMODES[m]; $("modeChip").textContent="Mode : "+CM_NAMES[m]+" ▾"; }
 function setLevel(l){
   level=l; store.set("hiwar-level",l); const L=NIVEAUX[l];
+  document.body.dataset.level=l;
   document.querySelectorAll("[data-lv]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lv===l)));
-  $("levelHint").textContent=L.hint; $("levelChip").textContent="Niveau : "+L.n+" ▾";
+  $("levelHint").textContent=L.hint;
   const st=$("startStory"); st.dataset.say=L.ar+"."; st.querySelector(".ar").textContent=L.ar; st.querySelector(".fr").textContent=L.fr;
 }
-document.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{ setLevel(b.dataset.lv); if(b.closest("#levelMenu")){ closeSheet(); setStatus("Niveau "+NIVEAUX[b.dataset.lv].n+" : le professeur s'adapte dès ton prochain message."); } });
-$("levelChip").onclick=()=>openSheet("levelMenu");
+// Changer de niveau, c'est changer d'univers : page de chargement, puis l'accueil du nouveau niveau (nouvelle discussion).
+function switchLevel(l){
+  if(l===level) return;
+  const L=NIVEAUX[l];
+  $("lvAr").textContent=L.lv; $("lvFr").textContent="Univers "+L.n; $("lvSub").textContent=L.hint+" · le professeur s'adapte à ton niveau.";
+  $("lvLoad").hidden=false;
+  setTimeout(()=>{ resetChat(); setLevel(l); goHome(); setTimeout(()=>{ $("lvLoad").hidden=true; },250); }, 1200);
+}
+document.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>switchLevel(b.dataset.lv));
 setLevel(level);
 document.querySelectorAll("[data-cm]").forEach(b=>b.onclick=()=>{ setCoranMode(b.dataset.cm); if(b.closest("#modeMenu")) closeSheet(); }); setCoranMode(coranMode);
 $("revOn").onclick=()=>setReview(true); $("revOff").onclick=()=>setReview(false); setReview(reviewOn);
@@ -1436,7 +1451,7 @@ $("attRemove").onclick=()=>{ dropPending(); setAttached(null); };
 let lastPick = "photo";
 $("attRedo").onclick=()=>{ const input=$(lastPick==="photo"?"pickPhoto":"pickFile"); pickTarget="student"; input.value=""; input.click(); };
 // Feuilles du bas : pièce jointe, mode de réponse, professeur.
-const SHEETS={attachMenu:"Ajouter un texte",modeMenu:"Mode de réponse",levelMenu:"Ton niveau · مُسْتَوَاكَ",teacherMenu:"Ton professeur",mediaMenu:"Photos et fichiers envoyés",errorsMenu:"Carnet d'erreurs · دَفْتَرُ ٱلْأَخْطَاءِ"};
+const SHEETS={attachMenu:"Ajouter un texte",modeMenu:"Mode de réponse",teacherMenu:"Ton professeur",mediaMenu:"Photos et fichiers envoyés",errorsMenu:"Carnet d'erreurs · دَفْتَرُ ٱلْأَخْطَاءِ"};
 function openSheet(id){ for(const k of Object.keys(SHEETS)) $(k).hidden = k!==id; $("sheetTitle").textContent=SHEETS[id]; $("sheetBg").hidden=false; }
 function closeSheet(){ $("sheetBg").hidden=true; }
 $("sheetClose").onclick=closeSheet;

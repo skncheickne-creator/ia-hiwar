@@ -116,10 +116,10 @@ Depuis décembre 2026, la voix utilise le modèle temps réel d'OpenAI (`VOICE_M
 
 ## Niveaux et textes
 
-L'élève choisit son niveau dans « Parler arabe » (sur l'accueil, et avec la puce « Niveau » dans la discussion) :
+L'élève choisit son niveau en haut de l'accueil, avant le mode ; le niveau vaut pour toute l'appli (« Parler arabe » et « Comprendre le Coran », discussion et appel). Changer de niveau affiche une page de chargement et repart d'une nouvelle discussion. Niveau par défaut : débutant.
 - **Débutant** : les 10 histoires (`textes/`) ;
 - **Intermédiaire** : 12 textes d'al-Manfalūṭī, an-Naẓarāt (`kalima/manfaluti/`) ;
 - **Avancé** : 10 poèmes antéislamiques (`kalima/poemes/`).
 
-Le professeur reçoit les textes complets du niveau choisi et seulement les titres des autres niveaux (`knowledge(env, level)` dans `functions/api/chat.js`), avec une consigne de difficulté adaptée. Le niveau est aussi transmis à l'appel en direct.
+Le professeur reçoit les textes complets du niveau choisi et seulement les titres des autres niveaux (`knowledge(env, level)` dans `functions/api/chat.js`), avec une consigne de difficulté adaptée. Pour le Coran, `CORAN_LEVELS` adapte la profondeur des explications. Le niveau est aussi transmis à l'appel en direct.
 Fichiers Kalima : un Markdown par texte, avec un en-tête (`id`, `type`, `niveau`, `titre_ar`, `titre_fr`, `poete` ou `rubrique`), une section `## Texte` ou `## Vers`, rassemblés par `scripts/build-kalima.mjs` dans `lib/kalima.js`. Le professeur est un soutien au cours : l'étude mot par mot reste réservée à la classe.
