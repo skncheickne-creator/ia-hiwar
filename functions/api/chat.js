@@ -316,7 +316,10 @@ export async function onRequestPost({ request, env }) {
 
   const coran = body.universe === "coran";
   const depth = CORAN_MODES[body.coranMode] ? body.coranMode : "dialogue";
-  const maxTokens = !coran ? 2000 : depth === "express" ? 1000 : depth === "approfondi" ? 3500 : 1800;
+  // Avec Sonnet, la réflexion entre deux lectures d'outils compte dans max_tokens : on laisse de la marge
+  // (seuls les mots réellement écrits sont payés). La longueur des réponses reste fixée par le mode.
+  const roomy = !/haiku/.test(model);
+  const maxTokens = !coran ? 2000 : depth === "express" ? (roomy ? 3000 : 1000) : depth === "approfondi" ? (roomy ? 6000 : 3500) : (roomy ? 4000 : 1800);
   const system = coran
     ? [
         { type: "text", text: CORAN_RULES + "\n\n" + CORRECTION + "\n\n" + (await levelVocabulary(env, body.level)), cache_control: { type: "ephemeral" } },
@@ -374,6 +377,24 @@ export async function onRequestPost({ request, env }) {
   }
 
   let text = (data.content || []).filter((b) => b.type === "text").map((b) => b.text).join("").trim();
+  // Réponse vide (réflexion trop longue, ou plus de tours d'outils) : on redemande une fois, sans réflexion ni outil,
+  // avec ce que le professeur a déjà lu dans les tafsirs.
+  if (!text) {
+    console.log("Réponse vide de Claude, nouvel essai", data.stop_reason, JSON.stringify(data.usage));
+    const retry = await callClaude(env, {
+      model,
+      max_tokens: Math.max(maxTokens, 3000),
+      output_config: { effort: "low" },
+      thinking: { type: "disabled" },
+      system,
+      ...(coran ? { tools: CORAN_TOOLS, tool_choice: { type: "none" } } : {}),
+      messages: convo,
+    }).catch(() => null);
+    if (retry && retry.ok) {
+      data = await retry.json();
+      text = (data.content || []).filter((b) => b.type === "text").map((b) => b.text).join("").trim();
+    }
+  }
   const taken = takeErrors(text);
   text = taken.text;
   // Fin de mission : la ligne de note cachée est retirée, et la note est comptée (barème sur 20).
