@@ -291,6 +291,22 @@ h2{font-weight:600}
 .step3{margin-bottom:8px}
 #intro.await{display:none}
 .level-top{display:flex;flex-direction:column;gap:6px;margin:4px 0 14px}
+body.chatting .level-top{display:none}
+.thinkc{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(15,23,42,.45);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);pointer-events:none;animation:fadein .25s ease-out}
+.thinkc[hidden]{display:none}
+.thinkbox{display:flex;flex-direction:column;align-items:center;gap:8px;background:rgba(31,54,92,.92);color:#fff;border:1px solid rgba(201,168,106,.5);border-radius:20px;padding:22px 26px;max-width:300px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.thinkbook{width:64px;height:48px}
+.thinkbook .pg{transform-origin:32px 24px;animation:pageflip 1.6s ease-in-out infinite}
+@keyframes pageflip{0%,100%{transform:scaleX(1)}50%{transform:scaleX(-1)}}
+.thinkar{margin:0;font-family:var(--ar);font-size:24px;color:#C9A86A;line-height:1.6}
+.thinkfr{margin:0;font-size:14px;color:#F2E8D8}
+.thinkdots{display:inline-flex;gap:5px}
+.thinkdots i{width:7px;height:7px;border-radius:50%;background:#C9A86A;opacity:.3;animation:tdot 1.2s infinite}
+.thinkdots i:nth-child(2){animation-delay:.2s}.thinkdots i:nth-child(3){animation-delay:.4s}
+@keyframes tdot{0%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
+.msg.ai.thinking{display:flex;align-items:center;gap:10px;padding:10px 14px}
+.msg.ai.thinking .thinkdots i{background:var(--gold)}
+.msg.ai.thinking small{font-size:13px;color:var(--muted)}
 .lvload{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#1F365C;color:#fff;text-align:center;padding:24px;animation:fadein .25s ease-out}
 .lvload[hidden]{display:none}
 .lvorb{width:84px;height:84px;border-radius:50%;border:3px solid rgba(201,168,106,.25);border-top-color:#C9A86A;animation:lvspin .9s linear infinite;margin-bottom:10px}
@@ -736,6 +752,14 @@ body.incall{overflow:hidden}
     </div>
   </main>
 </div>
+<div class="thinkc" id="thinkCoran" hidden role="status" aria-live="polite">
+  <div class="thinkbox">
+    <svg class="thinkbook" viewBox="0 0 64 48" aria-hidden="true"><path d="M32 10C25 5 14 4 5 6v34c9-2 20-1 27 4 7-5 18-6 27-4V6C50 4 39 5 32 10z" fill="none" stroke="#C9A86A" stroke-width="2.5" stroke-linejoin="round"/><path d="M32 10v34" stroke="#C9A86A" stroke-width="2.5"/><path class="pg" d="M32 10c6-4 15-5 24-3v32c-9-2-18-1-24 3z" fill="rgba(201,168,106,.25)"/></svg>
+    <p class="thinkar" id="thinkAr" lang="ar" dir="rtl">أَبْحَثُ فِي ٱلتَّفَاسِيرِ…</p>
+    <p class="thinkfr" id="thinkFr">Je cherche dans les tafsirs…</p>
+    <span class="thinkdots"><i></i><i></i><i></i></span>
+  </div>
+</div>
 <div class="lvload" id="lvLoad" hidden role="status" aria-live="polite">
   <div class="lvorb"></div>
   <p class="lvar" id="lvAr" lang="ar" dir="rtl"></p>
@@ -1162,14 +1186,38 @@ function audioButton(node, label, getUrl){
   tools.append(b); return b;
 }
 
+// Le professeur réfléchit : une bulle animée dans « Parler arabe », une page transparente dans « Comprendre le Coran ».
+const THINK_CORAN = [
+  ["أَبْحَثُ فِي ٱلتَّفَاسِيرِ…", "Je cherche dans les tafsirs…"],
+  ["أَقْرَأُ أَقْوَالَ ٱلْمُفَسِّرِينَ…", "Je lis les explications des savants…"],
+  ["أُحَضِّرُ لَكَ ٱلْجَوَابَ…", "Je prépare ta réponse…"],
+];
+let thinkTimer=null, thinkNode=null;
+function thinkStart(){
+  thinkStop();
+  if(universe==="coran"){
+    let i=0; const show=()=>{ $("thinkAr").textContent=THINK_CORAN[i][0]; $("thinkFr").textContent=THINK_CORAN[i][1]; };
+    show(); $("thinkCoran").hidden=false;
+    thinkTimer=setInterval(()=>{ if(i<THINK_CORAN.length-1){ i++; show(); } }, 4000);
+    setStatus("Je cherche dans les tafsirs…");
+  } else {
+    const row=el("div","row ai"); const av=el("span","av"); av.innerHTML=faceSvg(teacherOf()); row.append(av);
+    const m=el("div","msg ai thinking"); const dots=el("span","thinkdots"); dots.append(el("i"),el("i"),el("i"));
+    const lb=el("small",""); lb.innerHTML='<span lang="ar">يُفَكِّرُ</span> · réfléchit'; m.append(dots,lb); row.append(m);
+    $("msgs").append(row); thinkNode=row; row.scrollIntoView({block:"end",behavior:"smooth"});
+    setStatus("Le professeur réfléchit…");
+  }
+}
+function thinkStop(){ clearInterval(thinkTimer); thinkTimer=null; $("thinkCoran").hidden=true; thinkNode?.remove(); thinkNode=null; }
 async function send(text, extra={}){
   text=(text||"").trim(); if(!text || busy) return;
   if(!document.body.classList.contains("chatting") && turns.length){ turns=[]; conversationId=null; $("msgs").replaceChildren(); }
   turns.push({role:"user",content:text}); started(true); const userNode = addMsg("user",text);
-  lock(true); setStatus("Le professeur réfléchit…");
+  lock(true); thinkStart();
   let listenNext=false;
   try{
     const d = await apiJson("/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:turns.slice(-30),spoken:!!extra.recording,level,mode,teacher:teacherGender(),voice,conversationId,attached,universe,coranMode,media:pendingMedia?{kind:pendingMedia.kind,title:pendingMedia.title,name:pendingMedia.name,thumb:pendingMedia.thumb}:null})});
+    thinkStop();
     if(d.conversationId) conversationId=d.conversationId;
     pendingMedia=null; pendingNode=null; // envoyé : gardé avec la discussion
     if(extra.recording){ const local = URL.createObjectURL(extra.recording); audioButton(userNode, "Ma voix", async()=>local); uploadAudio(d.userMessageId, extra.recording); }
@@ -1182,9 +1230,9 @@ async function send(text, extra={}){
     listenNext = await speakReply(m, d.text, d.assistantMessageId);
     // Voix finie, arrêtée ou impossible : le texte s'affiche (sauf pendant une pause, il attend la fin).
     if(!voicePaused) reveal();
-  }catch(err){ if(err.message!=="401"){ turns.pop(); showError(err.message); } }
+  }catch(err){ thinkStop(); if(err.message!=="401"){ turns.pop(); showError(err.message); } }
   finally{
-    lock(false);
+    thinkStop(); lock(false);
     if(handsFree && listenNext && !$("app").hidden) startRec(true); else idleStatus();
   }
 }
