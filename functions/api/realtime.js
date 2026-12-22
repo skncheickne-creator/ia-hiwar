@@ -6,7 +6,7 @@ import { identify, json } from "../../lib/auth.js";
 import { safeDb, now, sha256 } from "../../lib/db.js";
 import { RULES, MODES, CORRECTION, CORAN_RULES, CORAN_MODES, CORAN_TOOLS } from "../../lib/rules.js";
 import { missionPrompt, MISSIONS } from "../../lib/missions.js";
-import { NAMES, callClaude, knowledge, save, runTool, CORAN_LEVELS, levelOf } from "./chat.js";
+import { NAMES, callClaude, knowledge, save, runTool, CORAN_LEVELS, levelOf, levelVocabulary } from "./chat.js";
 
 const VOICES = ["cedar", "marin", "ash", "onyx", "verse", "coral", "sage", "shimmer"];
 
@@ -85,7 +85,7 @@ export async function session({ request, env }) {
   const depth = CORAN_MODES[body.coranMode] ? body.coranMode : "dialogue";
   const instructions = [
     "RÈGLE DE L'APPEL : tu parles UNIQUEMENT en arabe (fuṣḥā vocalisée). Seule exception, détaillée plus bas : une courte explication en français quand l'élève l'a demandée deux fois. Jamais d'anglais. Les règles plus bas qui parlent de « ligne française » concernent l'écrit : à l'oral, tu les ignores.",
-    ...(coran ? [CORAN_RULES, CORAN_MODES[depth], CORAN_LEVELS[levelOf(body.level)], CORRECTION, LIVE_CORAN] : [RULES, CORRECTION, await knowledge(env, body.level), MODES[body.mode] || ""]),
+    ...(coran ? [CORAN_RULES, CORAN_MODES[depth], CORAN_LEVELS[levelOf(body.level)], await levelVocabulary(env, body.level), CORRECTION, LIVE_CORAN] : [RULES, CORRECTION, await knowledge(env, body.level), MODES[body.mode] || ""]),
     !coran && mission ? missionPrompt(mission).replace(/- Puis écris tout à la fin[\s\S]*$/, "") + "\n" + LIVE_MISSION : "",
     body.teacher === "f" ? "Tu es une professeure (femme) : quand tu parles de toi en arabe, utilise le féminin." : "",
     NAMES[teacher] ? `Tu t'appelles ${NAMES[teacher]}.` : "",

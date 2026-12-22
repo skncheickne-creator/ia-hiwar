@@ -157,6 +157,31 @@ export const CORAN_LEVELS = {
   avance: "NIVEAU DE L'ÉLÈVE : AVANCÉ. Arabe soutenu. Compare les tafsirs, explique la langue du verset (racines, iʿrāb utile, figures de style, choix des mots), les liens entre les versets, et attends de l'élève des réponses développées.",
 };
 
+// « Comprendre le Coran » : l'arabe des textes du niveau de l'élève, pour expliquer avec SES mots.
+const arabicLines = (t) => String(t || "").split("\n").filter((l) => {
+  const a = (l.match(/[\u0600-\u06FF]/g) || []).length, f = (l.match(/[A-Za-zÀ-ÿ]/g) || []).length;
+  return a > 15 && a > f * 3;
+}).join("\n");
+export async function levelVocabulary(env, level) {
+  level = levelOf(level);
+  let name, body;
+  if (level === "debutant") {
+    name = "les 10 histoires des compagnons (niveau débutant)";
+    body = (await allTexts(env)).map((t) => `### ${t.title}\n${arabicLines(t.body)}`).join("\n\n");
+  } else {
+    const list = KALIMA.filter((k) => (level === "avance" ? k.type === "poesie" : k.type !== "poesie"));
+    name = level === "avance" ? "les poèmes antéislamiques (niveau avancé)" : "les textes d'al-Manfalūṭī (niveau intermédiaire)";
+    body = list.map((k) => `### ${k.titre_ar}\n${k.texte}`).join("\n\n");
+  }
+  return `VOCABULAIRE DE L'ÉLÈVE — RÈGLE : explique le Coran avec les mots de SON niveau. Voici l'arabe de ce qu'il étudie : ${name}.
+- Dans tes explications en arabe (sens du verset, tafsir, questions), emploie EN PRIORITÉ les mots, les verbes et les tournures de ces textes : ce sont les mots qu'il connaît.
+- Le texte du verset, lui, ne change jamais : tu le cites exactement. Ce sont tes explications qui s'adaptent.
+- Quand un mot du verset ou du tafsir n'est pas dans ces textes et dépasse son niveau, explique-le avec des mots de ces textes (synonyme, courte paraphrase), et signale-le comme mot nouveau (كَلِمَةٌ جَدِيدَةٌ).
+- Si un mot du verset apparaît aussi dans ses textes, fais-lui remarquer le lien (« tu connais ce mot : il est dans l'histoire de… »).
+
+${body}`;
+}
+
 const kalimaEntry = (k) =>
   `### ${k.titre_fr} (${k.titre_ar}) — ${k.type === "poesie" ? "poème antéislamique" : k.type === "prose" ? "texte d'al-Manfalūṭī" : "texte"}${k.auteur ? ", " + k.auteur : ""}\n${k.resume}\n${k.texte}`;
 const titlesOnly = (list) => list.map((t) => "- " + t).join("\n");
@@ -294,7 +319,7 @@ export async function onRequestPost({ request, env }) {
   const maxTokens = !coran ? 2000 : depth === "express" ? 1000 : depth === "approfondi" ? 3500 : 1800;
   const system = coran
     ? [
-        { type: "text", text: CORAN_RULES + "\n\n" + CORRECTION, cache_control: { type: "ephemeral" } },
+        { type: "text", text: CORAN_RULES + "\n\n" + CORRECTION + "\n\n" + (await levelVocabulary(env, body.level)), cache_control: { type: "ephemeral" } },
         { type: "text", text: CORAN_MODES[depth] + "\n\n" + CORAN_LEVELS[levelOf(body.level)] },
         ...attPart,
         ...(mode ? [{ type: "text", text: mode }] : []),
