@@ -1,6 +1,6 @@
 // La bouche : lit la réponse du professeur à voix haute (OpenAI).
 import { identify, json } from "../../lib/auth.js";
-import { speakRealtime, toWav, likeness, letterCount, LIVE_VOICE, MAKHARIJ } from "../../lib/voice.js";
+import { speakRealtime, toWav, likeness, letterCount, foreign, stutter, LIVE_VOICE, MAKHARIJ } from "../../lib/voice.js";
 
 // Voix proposées dans l'app (le reste est refusé).
 const VOICES = ["cedar", "marin", "ash", "onyx", "verse", "coral", "sage", "shimmer"];
@@ -161,9 +161,10 @@ export async function onRequestPost({ request, env }) {
     const m = clean.match(/^[\s\S]{20,200}?[.!?؟。\n]+(?=\s|$)/);
     const first = (m ? m[0] : chunks(clean, 200)[0] || "").trim();
     const rest = clean.slice(clean.indexOf(first) + first.length).trim();
-    pieces = body.part === "first" ? [first].filter(Boolean) : chunks(rest).slice(0, 6);
+    // Morceaux courts pour la voix temps réel : elle dérape moins (répétitions, ajouts) sur une ou deux phrases.
+    pieces = body.part === "first" ? [first].filter(Boolean) : chunks(rest, env.VOICE_ENGINE === "speech" ? 450 : 240).slice(0, 10);
     if (!pieces.length || !/[\u0600-\u06FF]/.test(pieces.join(""))) return new Response(null, { status: 204 });
-  } else pieces = chunks(clean).slice(0, 6);
+  } else pieces = chunks(clean, env.VOICE_ENGINE === "speech" ? 450 : 240).slice(0, 10);
 
   // Voix principale : le modèle temps réel (gpt-realtime-2.1-mini). Si elle n'a pas lu le texte tel quel
   // (elle a répondu au lieu de lire), on recommence une fois. VOICE_ENGINE=speech garde l'ancienne voix.
@@ -171,17 +172,25 @@ export async function onRequestPost({ request, env }) {
     try {
       const rt = LIVE_VOICE[voice] || voice;
       // Une lecture est bonne si elle ressemble au texte ET n'est pas beaucoup plus longue (sinon la voix a répété ou ajouté).
+      // Une lecture est bonne si elle ressemble au texte, n'est pas plus longue (pas de phrase ajoutée),
+      // ne contient aucun mot d'une autre langue et ne répète pas des mots (« bégaiement »). Sinon : jusqu'à 3 essais.
+      const NOTE = [
+        "",
+        " ATTENTION : la fois précédente, ta lecture n'était pas fidèle (mot répété, phrase ajoutée ou mot dans une autre langue). Lis le texte UNE SEULE FOIS, mot pour mot, uniquement en arabe, puis arrête-toi.",
+        " DERNIER ESSAI : lis lentement et posément, mot après mot, sans jamais répéter un mot, sans rien ajouter, sans aucun mot de français ni d'une autre langue.",
+      ];
       const one = async (input) => {
         const n = letterCount(input);
         let best = null;
-        for (let i = 0; i < 2; i++) {
-          const r = await speakRealtime(env, input, rt, STYLE + (i ? " ATTENTION : la fois précédente, tu n'as pas lu le texte tel quel (tu as répété ou ajouté des phrases). Lis le texte UNE SEULE FOIS, mot pour mot, puis arrête-toi." : ""));
+        for (let i = 0; i < 3; i++) {
+          const r = await speakRealtime(env, input, rt, STYLE + NOTE[i]);
           const said = letterCount(r.said);
           const tooLong = r.looped || (said > 0 && n > 0 && said > n * 1.35);
-          const score = likeness(input, r.said) - (tooLong ? 0.5 : 0);
+          const bad = foreign(r.said) || stutter(input, r.said);
+          const score = likeness(input, r.said) - (tooLong ? 0.5 : 0) - (bad ? 0.4 : 0);
           if (!best || score > best.score) best = { ...r, score, said, tooLong };
           if ((!r.said && !r.looped) || score >= 0.6) break;
-          console.log("Voix : lecture infidèle ou répétée, on recommence", score.toFixed(2), r.said.slice(0, 80));
+          console.log("Voix : lecture à refaire", { essai: i + 1, score: score.toFixed(2), autreLangue: foreign(r.said), begaie: stutter(input, r.said) }, r.said.slice(0, 80));
         }
         // Toujours trop long : on garde le début, qui correspond au texte, et on coupe les répétitions.
         if (best.tooLong && n > 0) {
