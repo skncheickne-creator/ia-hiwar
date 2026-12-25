@@ -129,15 +129,27 @@ body.viewing #tConvMsgs{padding-bottom:calc(24px + env(safe-area-inset-bottom,0p
 .dock .quick::-webkit-scrollbar{display:none}
 .dock .quick .chip{flex:none;white-space:nowrap}
 .chip.modechip{border-color:var(--accent);color:var(--accent);font-weight:500}
-/* Barre d'envoi façon messagerie : [+] [champ · langue] [micro ou envoyer] */
-.bar{display:flex;align-items:flex-end;gap:8px}
-.round{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);display:grid;place-items:center;padding:0}
-.round svg{width:22px;height:22px}
-.field-wrap{flex:1;min-width:0;display:flex;align-items:flex-end;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:3px 5px 3px 14px;min-height:44px}
-.field-wrap textarea{flex:1;min-width:0;border:0;background:none;color:var(--ink);font-family:var(--ar);font-size:18px;line-height:1.6;padding:6px 0;resize:none;max-height:130px;outline:none}
+/* Barre d'envoi façon Claude : une seule capsule [+] [champ · langue] [micro] [appel ou envoyer].
+   Pendant l'enregistrement : [✕] [barres qui suivent la voix] [temps] [✓]. */
+.bar{display:flex;align-items:flex-end;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:26px;padding:5px 6px 5px 4px;min-height:54px;box-shadow:0 1px 6px rgba(0,0,0,.06)}
+.bar.recording{border-color:var(--accent)}
+.ghost{width:42px;height:42px;flex:none;border:0;border-radius:50%;background:none;color:var(--muted);display:grid;place-items:center;padding:0}
+.ghost svg{width:22px;height:22px}
+.ghost:active{background:var(--accent-soft)}
+.fill{width:42px;height:42px;flex:none;border:0;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;padding:0}
+.fill svg{width:21px;height:21px}
+.fill:disabled,.ghost:disabled{opacity:.45}
+.field-wrap{flex:1;min-width:0;display:flex;align-items:flex-end;gap:4px;padding:0 2px 0 4px;min-height:42px}
+.field-wrap textarea{flex:1;min-width:0;border:0;background:none;color:var(--ink);font-family:var(--ar);font-size:18px;line-height:1.6;padding:7px 0 5px;resize:none;max-height:130px;outline:none}
 .langbtn{flex:none;align-self:center;background:var(--bg);border:1px solid var(--line);border-radius:999px;font-size:12px;font-weight:600;padding:4px 9px;color:var(--muted)}
-.bar .mic{width:52px;height:52px;box-shadow:none}
-.bar .mic svg{width:24px;height:24px}
+.micbtn .i-ok{display:none}
+.micbtn.rec{background:var(--accent);color:var(--accent-ink)}
+.micbtn.rec .i-mic{display:none}.micbtn.rec .i-ok{display:block}
+.recwave{flex:1;min-width:0;display:flex;align-items:center;gap:6px;height:42px}
+.recwave[hidden]{display:none}
+.recwave canvas{flex:1;min-width:0;height:34px}
+.rectime{flex:none;font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted);min-width:34px;text-align:right}
+.bar.recording .field-wrap,.bar.recording #attach,.bar.recording #callBtn,.bar.recording #sendBtn{display:none}
 /* Feuille qui monte du bas : pièce jointe, mode, professeur. */
 .sheet-bg{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:var(--bg);width:100%;max-width:640px;border-radius:18px 18px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px;max-height:85vh;overflow:auto}
@@ -490,7 +502,7 @@ body.voice-paused .orb i{animation-play-state:paused}
 .cbtn{border-radius:999px;padding:14px 22px;font-size:15px;font-weight:600;border:1px solid rgba(242,232,216,.35);background:rgba(242,232,216,.08);color:#F2E8D8}
 .cbtn[aria-pressed="true"]{background:#F2E8D8;color:#0A1426}
 .cbtn.end{background:#C0453A;border-color:#C0453A;color:#fff;min-width:160px}
-.callbtn{color:var(--gold);border-color:var(--gold)}
+.callbtn:not(.fill){color:var(--gold);border-color:var(--gold)}
 .starter.callstart{border:1.5px solid var(--gold)}
 .starter.callstart .ar svg{width:18px;height:18px;vertical-align:-3px;margin-left:6px}
 body.incall{overflow:hidden}
@@ -734,19 +746,25 @@ body.incall{overflow:hidden}
       </div>
       <div class="status" id="status">Touche le micro, parle, puis touche-le encore pour envoyer.</div>
       <form class="bar" id="typer">
-        <button class="round" id="attach" type="button" aria-label="Ajouter un texte (photo ou fichier)" aria-haspopup="dialog">
+        <button class="ghost" id="attach" type="button" aria-label="Ajouter un texte (photo ou fichier)" aria-haspopup="dialog">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
         </button>
         <div class="field-wrap">
           <textarea id="box" rows="1" dir="auto" lang="ar" placeholder="اُكْتُبْ أَوْ تَكَلَّمْ…" aria-label="Écrire un message"></textarea>
           <button type="button" class="langbtn" id="langBtn" aria-label="Langue dans laquelle tu parles : arabe">AR</button>
         </div>
-        <button class="round callbtn" id="callBtn" type="button" aria-label="Appel en direct avec le professeur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></button>
-        <button class="mic" id="mic" type="button" aria-label="Parler">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        <div class="recwave" id="recWave" hidden>
+          <button type="button" class="ghost" id="recCancel" aria-label="Annuler l'enregistrement"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+          <canvas id="waveCv" aria-hidden="true"></canvas>
+          <span class="rectime" id="recTime">0:00</span>
+        </div>
+        <button class="ghost micbtn" id="mic" type="button" aria-label="Parler">
+          <svg class="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+          <svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
         </button>
-        <button class="mic" id="sendBtn" type="submit" aria-label="Envoyer" hidden>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+        <button class="fill callbtn" id="callBtn" type="button" aria-label="Appel en direct avec le professeur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></button>
+        <button class="fill" id="sendBtn" type="submit" aria-label="Envoyer" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
         </button>
       </form>
     </div>
@@ -1362,6 +1380,47 @@ function releaseMic(){ clearTimeout(micIdle); if(micStream){ micStream.getTracks
 function idleMic(){ clearTimeout(micIdle); micIdle=setTimeout(()=>{ if(!recorder) releaseMic(); }, 5*60*1000); }
 document.addEventListener("visibilitychange",()=>{ if(document.hidden && !recorder) releaseMic(); });
 
+// Barres qui suivent la voix pendant l'enregistrement (contexte audio à part, fermé à la fin).
+const WAVE={ctx:null, an:null, raf:0, levels:[], t0:0, last:0};
+function waveStart(stream){
+  waveStop();
+  $("typer").classList.add("recording"); $("recWave").hidden=false; $("recTime").textContent="0:00";
+  WAVE.levels=[]; WAVE.t0=performance.now(); WAVE.last=0;
+  try{
+    WAVE.ctx=new (window.AudioContext||window.webkitAudioContext)();
+    WAVE.ctx.resume?.().catch(()=>{});
+    const src=WAVE.ctx.createMediaStreamSource(stream); WAVE.an=WAVE.ctx.createAnalyser(); WAVE.an.fftSize=1024; src.connect(WAVE.an);
+  }catch{ WAVE.an=null; }
+  const cv=$("waveCv"), buf=new Float32Array(1024);
+  const draw=(t)=>{
+    const dpr=window.devicePixelRatio||1, w=cv.clientWidth, h=cv.clientHeight;
+    if(cv.width!==Math.round(w*dpr)){ cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); }
+    // une nouvelle barre toutes les 70 ms, avec le volume de la voix à cet instant
+    if(t-WAVE.last>70){
+      WAVE.last=t; let v=0;
+      if(WAVE.an){ WAVE.an.getFloatTimeDomainData(buf); let sum=0; for(let i=0;i<buf.length;i++) sum+=buf[i]*buf[i]; v=Math.min(1, Math.sqrt(sum/buf.length)*6); }
+      WAVE.levels.push(v);
+    }
+    const g=cv.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,w,h);
+    const step=5, bw=3, n=Math.floor(w/step), lv=WAVE.levels.slice(-n);
+    g.fillStyle=getComputedStyle(document.body).getPropertyValue("--accent").trim()||"#C9A86A";
+    for(let i=0;i<n;i++){
+      const val=lv[i - (n-lv.length)]; const bh = val===undefined ? 2 : Math.max(2, val*h);
+      const x=w-(n-i)*step, y=(h-bh)/2, r=bw/2;
+      g.globalAlpha = val===undefined ? .25 : 1;
+      g.beginPath(); g.roundRect ? g.roundRect(x,y,bw,bh,r) : g.rect(x,y,bw,bh); g.fill();
+    }
+    const sec=Math.floor((performance.now()-WAVE.t0)/1000); $("recTime").textContent=Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");
+    WAVE.raf=requestAnimationFrame(draw);
+  };
+  WAVE.raf=requestAnimationFrame(draw);
+}
+function waveStop(){
+  cancelAnimationFrame(WAVE.raf); WAVE.raf=0; WAVE.an=null;
+  try{ WAVE.ctx?.close(); }catch{} WAVE.ctx=null;
+  $("typer").classList.remove("recording"); $("recWave").hidden=true;
+}
+$("recCancel").onclick=()=>stopRec(false);
 async function startRec(auto){
   reveal(); if(playDone && voicePaused){ voicePaused=false; playDone(false); }
   if(recorder || busy) return;
@@ -1376,13 +1435,13 @@ async function startRec(auto){
   recorder.ondataavailable = (e)=>{ if(e.data.size) chunks.push(e.data); };
   recorder.onstop = async ()=>{
     if(unwatch) unwatch();
-    idleMic(); clearTimeout(recTimer);
+    idleMic(); clearTimeout(recTimer); waveStop();
     $("mic").classList.remove("rec"); $("mic").setAttribute("aria-label","Parler");
     const blob=new Blob(chunks,{type:recorder.mimeType||type||"audio/webm"}); recorder=null;
     if(!sendAfter){ setStatus(handsFree ? "Je ne t'entends pas. Touche le micro quand tu veux répondre." : "Touche le micro pour parler."); return; }
     await transcribe(blob);
   };
-  recorder.start(); $("mic").classList.add("rec"); $("mic").setAttribute("aria-label","Arrêter et envoyer");
+  recorder.start(); $("mic").classList.add("rec"); $("mic").setAttribute("aria-label","Arrêter et envoyer"); waveStart(stream);
   const l = lang==="ar" ? "en arabe" : "en français";
   setStatus(unwatch ? `Je t'écoute… parle ${l}. J'envoie dès que tu te tais.` : `Je t'écoute… parle ${l}, puis touche le micro.`);
   recTimer = setTimeout(()=>stopRec(true), 60000);
@@ -1423,7 +1482,7 @@ function newChat(){
 }
 $("chatNew").onclick=newChat;
 $("resume").onclick=()=>{ started(true); scrollToEnd(); };
-function syncBar(){ const has=$("box").value.trim().length>0; $("sendBtn").hidden=!has; $("mic").hidden=has; const b=$("box"); b.style.height="auto"; b.style.height=Math.min(b.scrollHeight,130)+"px"; }
+function syncBar(){ const has=$("box").value.trim().length>0; $("sendBtn").hidden=!has; $("callBtn").hidden=has; const b=$("box"); b.style.height="auto"; b.style.height=Math.min(b.scrollHeight,130)+"px"; }
 $("box").addEventListener("input", syncBar);
 $("typer").addEventListener("submit",(e)=>{ e.preventDefault(); unlockAudio(); ensureCtx(); stopRec(false); const v=$("box").value; $("box").value=""; syncBar(); send(v); });
 $("box").addEventListener("keydown",(e)=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); $("typer").requestSubmit(); } });
