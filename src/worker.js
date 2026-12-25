@@ -30,6 +30,7 @@ const ROUTES = [
   ["POST", "/api/conj", conj.table],
   ["GET", "/api/missions", missions.list],
   ["POST", "/api/realtime/session", realtime.session],
+  ["POST", "/api/realtime/listen", realtime.listen],
   ["POST", "/api/realtime/usage", realtime.usage],
   ["POST", "/api/realtime/turn", realtime.turn],
   ["POST", "/api/realtime/tool", realtime.tool],

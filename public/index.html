@@ -145,9 +145,13 @@ body.viewing #tConvMsgs{padding-bottom:calc(24px + env(safe-area-inset-bottom,0p
 .micbtn .i-ok{display:none}
 .micbtn.rec{background:var(--accent);color:var(--accent-ink)}
 .micbtn.rec .i-mic{display:none}.micbtn.rec .i-ok{display:block}
-.recwave{flex:1;min-width:0;display:flex;align-items:center;gap:6px;height:42px}
+.recwave{flex:1;min-width:0;display:flex;align-items:center;gap:6px;min-height:42px}
 .recwave[hidden]{display:none}
-.recwave canvas{flex:1;min-width:0;height:34px}
+.reccenter{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.reclive{margin:0;font-family:var(--ar);font-size:17px;line-height:1.5;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:rtl;text-align:right}
+.reclive:empty{display:none}
+.reccenter canvas{width:100%;height:34px}
+.reclive:not(:empty) + canvas{height:20px}
 .rectime{flex:none;font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted);min-width:34px;text-align:right}
 .bar.recording .field-wrap,.bar.recording #attach,.bar.recording #callBtn,.bar.recording #sendBtn{display:none}
 /* Feuille qui monte du bas : pièce jointe, mode, professeur. */
@@ -755,7 +759,10 @@ body.incall{overflow:hidden}
         </div>
         <div class="recwave" id="recWave" hidden>
           <button type="button" class="ghost" id="recCancel" aria-label="Annuler l'enregistrement"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-          <canvas id="waveCv" aria-hidden="true"></canvas>
+          <div class="reccenter">
+            <p class="reclive" id="recLive" dir="auto" lang="ar" aria-live="polite"></p>
+            <canvas id="waveCv" aria-hidden="true"></canvas>
+          </div>
           <span class="rectime" id="recTime">0:00</span>
         </div>
         <button class="ghost micbtn" id="mic" type="button" aria-label="Parler">
@@ -1415,10 +1422,41 @@ function waveStart(stream){
   };
   WAVE.raf=requestAnimationFrame(draw);
 }
+// Ce que l'élève dit s'écrit pendant qu'il parle (transcription en direct d'OpenAI, par WebRTC).
+const LIVE={pc:null, items:[], text:{}, on:false};
+async function liveStart(stream){
+  liveStop(); LIVE.on=true; LIVE.items=[]; LIVE.text={}; $("recLive").textContent="";
+  try{
+    const s=await apiJson("/api/realtime/listen",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({lang})});
+    if(!LIVE.on) return;
+    const pc=new RTCPeerConnection(); LIVE.pc=pc;
+    for(const t of stream.getAudioTracks()) pc.addTrack(t, stream);
+    const dc=pc.createDataChannel("oai-events");
+    const show=()=>{ let t=LIVE.items.map(id=>LIVE.text[id]||"").join(" ").replace(/\s+/g," ").trim();
+      // on montre les derniers mots dits (la fin de la phrase), comme une ligne de sous-titres
+      const max=Math.max(20, Math.floor($("recLive").clientWidth/8)); if(t.length>max){ t=t.slice(-max); t="… "+t.slice(t.indexOf(" ")+1); }
+      $("recLive").textContent=t; };
+    dc.onmessage=(e)=>{ let m; try{ m=JSON.parse(e.data); }catch{ return; }
+      const id=m.item_id; if(!id) return;
+      if(!LIVE.items.includes(id)) LIVE.items.push(id);
+      if(m.type==="conversation.item.input_audio_transcription.delta"){ LIVE.text[id]=(LIVE.text[id]||"")+(m.delta||""); show(); }
+      if(m.type==="conversation.item.input_audio_transcription.completed"){ LIVE.text[id]=m.transcript||LIVE.text[id]||""; show(); }
+    };
+    const offer=await pc.createOffer(); await pc.setLocalDescription(offer);
+    const r=await fetch("https://api.openai.com/v1/realtime/calls",{method:"POST",body:offer.sdp,headers:{Authorization:"Bearer "+s.key,"Content-Type":"application/sdp"}});
+    if(!r.ok || !LIVE.on){ liveStop(); return; }
+    await pc.setRemoteDescription({type:"answer", sdp:await r.text()});
+  }catch{ liveStop(); } // sans sous-titres, l'enregistrement continue normalement
+}
+function liveStop(){
+  LIVE.on=false;
+  const pc=LIVE.pc; LIVE.pc=null;
+  if(pc){ try{ pc.getSenders().forEach(snd=>{ try{ pc.removeTrack(snd); }catch{} }); pc.close(); }catch{} }
+}
 function waveStop(){
   cancelAnimationFrame(WAVE.raf); WAVE.raf=0; WAVE.an=null;
   try{ WAVE.ctx?.close(); }catch{} WAVE.ctx=null;
-  $("typer").classList.remove("recording"); $("recWave").hidden=true;
+  $("typer").classList.remove("recording"); $("recWave").hidden=true; liveStop();
 }
 $("recCancel").onclick=()=>stopRec(false);
 async function startRec(auto){
@@ -1441,7 +1479,7 @@ async function startRec(auto){
     if(!sendAfter){ setStatus(handsFree ? "Je ne t'entends pas. Touche le micro quand tu veux répondre." : "Touche le micro pour parler."); return; }
     await transcribe(blob);
   };
-  recorder.start(); $("mic").classList.add("rec"); $("mic").setAttribute("aria-label","Arrêter et envoyer"); waveStart(stream);
+  recorder.start(); $("mic").classList.add("rec"); $("mic").setAttribute("aria-label","Arrêter et envoyer"); waveStart(stream); if(!CALL.on) liveStart(stream);
   const l = lang==="ar" ? "en arabe" : "en français";
   setStatus(unwatch ? `Je t'écoute… parle ${l}. J'envoie dès que tu te tais.` : `Je t'écoute… parle ${l}, puis touche le micro.`);
   recTimer = setTimeout(()=>stopRec(true), 60000);
@@ -1960,7 +1998,8 @@ function endCall(msg){
   // Remise à zéro du son après l'appel : le micro de l'appel est rendu (les écouteurs Bluetooth repassent en qualité musique,
   // et le prochain message vocal repart avec un micro neuf), et la voix du professeur repart sur un contexte audio neuf.
   releaseMic();
-  if(useWebAudio && actx){ const old=actx; actx=null; try{ old.close(); }catch{} }
+  // Nouveau contexte créé tout de suite (pendant le geste « raccrocher ») : sur iPhone, il démarre alors sans être bloqué.
+  if(useWebAudio && actx){ const old=actx; actx=null; try{ old.close(); }catch{} ensureCtx(); }
   if(msg) showError(msg); else idleStatus();
 }
 $("callEnd").onclick=()=>endCall();

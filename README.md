@@ -123,3 +123,7 @@ L'élève choisit son niveau en haut de l'accueil, avant le mode ; le niveau vau
 
 Le professeur reçoit les textes complets du niveau choisi et seulement les titres des autres niveaux (`knowledge(env, level)` dans `functions/api/chat.js`), avec une consigne de difficulté adaptée. Pour le Coran, `CORAN_LEVELS` adapte la profondeur des explications. Le niveau est aussi transmis à l'appel en direct.
 Fichiers Kalima : un Markdown par texte, avec un en-tête (`id`, `type`, `niveau`, `titre_ar`, `titre_fr`, `poete` ou `rubrique`), une section `## Texte` ou `## Vers`, rassemblés par `scripts/build-kalima.mjs` dans `lib/kalima.js`. Le professeur est un soutien au cours : l'étude mot par mot reste réservée à la classe.
+
+### Sous-titres pendant l'enregistrement
+
+Pendant qu'un élève enregistre un message vocal, ce qu'il dit s'écrit en direct dans la barre (session de transcription OpenAI en WebRTC, `POST /api/realtime/listen`, modèle `LIVE_TRANSCRIBE_MODEL`, par défaut gpt-live-transcribe, puis gpt-4o-transcribe en secours). Le texte envoyé au professeur reste celui de `/api/transcribe`. `LIVE_CAPTIONS=off` désactive les sous-titres.

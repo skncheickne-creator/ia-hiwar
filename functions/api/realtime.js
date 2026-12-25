@@ -245,3 +245,38 @@ export async function tool({ request, env }) {
   const out = String(await runTool(env, body.name, input || {}, depth === "approfondi" ? "dialogue" : depth));
   return json({ output: out.slice(0, depth === "express" ? 6000 : 12000) });
 }
+
+// Sous-titres pendant que l'élève enregistre un message vocal : une session de transcription en direct
+// (le téléphone envoie sa voix, OpenAI renvoie le texte au fur et à mesure). Le texte définitif reste celui de /api/transcribe.
+export async function listen({ request, env }) {
+  const who = await identify(request, env);
+  if (who instanceof Response) return who;
+  if (env.LIVE_CAPTIONS === "off") return json({ error: "Sous-titres désactivés." }, 403);
+  const body = await request.json().catch(() => ({}));
+  const language = body.lang === "fr" ? "fr" : "ar";
+  const prompt = language === "ar" ? "Un élève qui apprend l'arabe parle. Transcris exactement ce qu'il dit, en arabe, avec ses fautes." : "";
+  const tries = [
+    { model: env.LIVE_TRANSCRIBE_MODEL || "gpt-live-transcribe", language },
+    { model: "gpt-4o-transcribe", language, ...(prompt ? { prompt } : {}) },
+    { model: "gpt-4o-mini-transcribe", language },
+  ];
+  let detail = "";
+  for (const transcription of tries) {
+    const r = await fetch((env.OPENAI_BASE || "https://api.openai.com") + "/v1/realtime/client_secrets", {
+      method: "POST",
+      headers: { authorization: `Bearer ${env.OPENAI_API_KEY}`, "content-type": "application/json" },
+      body: JSON.stringify({
+        expires_after: { anchor: "created_at", seconds: 120 },
+        session: {
+          type: "transcription",
+          audio: { input: { noise_reduction: { type: "near_field" }, transcription, turn_detection: { type: "server_vad", silence_duration_ms: 450 } } },
+        },
+      }),
+    });
+    if (r.ok) { const s = await r.json(); return json({ key: s.value, model: transcription.model }); }
+    detail = r.status + " " + (await r.text()).slice(0, 200);
+    console.log("Sous-titres en direct refusés", transcription.model, detail);
+    if (r.status === 401 || r.status === 429) break;
+  }
+  return json({ error: "Sous-titres indisponibles.", detail }, 502);
+}
