@@ -152,6 +152,11 @@ body.viewing #tConvMsgs{padding-bottom:calc(24px + env(safe-area-inset-bottom,0p
 .reclive:empty{display:none}
 .reccenter canvas{width:100%;height:34px}
 .reclive:not(:empty) + canvas{height:20px}
+#recPause .i-play{display:none}
+.bar.paused #recPause .i-pause{display:none}.bar.paused #recPause .i-play{display:block}
+.bar.paused #recPause{color:var(--accent)}
+.bar.paused .rectime{color:var(--accent);animation:blink 1.2s step-end infinite}
+@keyframes blink{50%{opacity:.35}}
 .rectime{flex:none;font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted);min-width:34px;text-align:right}
 .bar.recording .field-wrap,.bar.recording #attach,.bar.recording #callBtn,.bar.recording #sendBtn{display:none}
 /* Feuille qui monte du bas : pièce jointe, mode, professeur. */
@@ -764,6 +769,10 @@ body.incall{overflow:hidden}
             <canvas id="waveCv" aria-hidden="true"></canvas>
           </div>
           <span class="rectime" id="recTime">0:00</span>
+          <button type="button" class="ghost" id="recPause" aria-label="Mettre en pause">
+            <svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.3"/><rect x="13.5" y="5" width="4" height="14" rx="1.3"/></svg>
+            <svg class="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+          </button>
         </div>
         <button class="ghost micbtn" id="mic" type="button" aria-label="Parler">
           <svg class="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
@@ -1342,7 +1351,7 @@ async function speakReply(m, text, messageId){
 
 /* --- micro --- */
 function pickType(){ for(const t of ["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg"]) if(window.MediaRecorder && MediaRecorder.isTypeSupported(t)) return t; return ""; }
-function stopRec(send){ if(recorder && recorder.state==="recording"){ sendAfter=send; recorder.stop(); } }
+function stopRec(send){ if(recorder && (recorder.state==="recording" || recorder.state==="paused")){ sendAfter=send; if(recPaused){ for(const t of (micStream?.getAudioTracks()||[])) t.enabled=true; } recorder.stop(); } }
 
 // Écoute la voix : dès que l'élève a parlé puis se tait 1,3 s, on envoie (mode mains libres).
 function watchSilence(stream){
@@ -1361,6 +1370,7 @@ function watchSilence(stream){
     if(now-t0<300){ noise+=rms; n++; return; }
     const floor=Math.min(noise/(n||1),0.02), thr=Math.max(0.008,floor*2.5);
     if(rms>thr){ loud+=50; last=now; if(!heard && loud>=150){ heard=true; setStatus("Je t'écoute… j'envoie quand tu te tais."); } }
+    if(recPaused){ last=now; return; } // en pause : on n'envoie pas sur un silence
     if(heard && now-last>1300) stopRec(true);
     // Rien de net en 10 s : on envoie quand même si quelque chose a été dit, sinon on s'arrête.
     else if(!heard && now-t0>10000) stopRec(peak>0.02);
@@ -1392,7 +1402,7 @@ const WAVE={ctx:null, an:null, raf:0, levels:[], t0:0, last:0};
 function waveStart(stream){
   waveStop();
   $("typer").classList.add("recording"); $("recWave").hidden=false; $("recTime").textContent="0:00";
-  WAVE.levels=[]; WAVE.t0=performance.now(); WAVE.last=0;
+  WAVE.levels=[]; WAVE.t0=performance.now(); WAVE.last=0; WAVE.pausedFor=0; WAVE.pausedAt=0;
   try{
     WAVE.ctx=new (window.AudioContext||window.webkitAudioContext)();
     WAVE.ctx.resume?.().catch(()=>{});
@@ -1403,7 +1413,7 @@ function waveStart(stream){
     const dpr=window.devicePixelRatio||1, w=cv.clientWidth, h=cv.clientHeight;
     if(cv.width!==Math.round(w*dpr)){ cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); }
     // une nouvelle barre toutes les 70 ms, avec le volume de la voix à cet instant
-    if(t-WAVE.last>70){
+    if(t-WAVE.last>70 && !recPaused){
       WAVE.last=t; let v=0;
       if(WAVE.an){ WAVE.an.getFloatTimeDomainData(buf); let sum=0; for(let i=0;i<buf.length;i++) sum+=buf[i]*buf[i]; v=Math.min(1, Math.sqrt(sum/buf.length)*6); }
       WAVE.levels.push(v);
@@ -1417,7 +1427,7 @@ function waveStart(stream){
       g.globalAlpha = val===undefined ? .25 : 1;
       g.beginPath(); g.roundRect ? g.roundRect(x,y,bw,bh,r) : g.rect(x,y,bw,bh); g.fill();
     }
-    const sec=Math.floor((performance.now()-WAVE.t0)/1000); $("recTime").textContent=Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");
+    const sec=Math.floor(((recPaused ? WAVE.pausedAt : performance.now())-WAVE.t0-WAVE.pausedFor)/1000); $("recTime").textContent=Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");
     WAVE.raf=requestAnimationFrame(draw);
   };
   WAVE.raf=requestAnimationFrame(draw);
@@ -1456,9 +1466,27 @@ function liveStop(){
 function waveStop(){
   cancelAnimationFrame(WAVE.raf); WAVE.raf=0; WAVE.an=null;
   try{ WAVE.ctx?.close(); }catch{} WAVE.ctx=null;
-  $("typer").classList.remove("recording"); $("recWave").hidden=true; liveStop();
+  $("typer").classList.remove("recording","paused"); $("recWave").hidden=true; liveStop(); recPaused=false;
 }
 $("recCancel").onclick=()=>stopRec(false);
+// Pause pendant l'enregistrement : l'élève s'arrête pour réfléchir, puis reprend la même phrase.
+let recPaused=false;
+function pauseRec(){
+  if(!recorder || recorder.state!=="recording" || !recorder.pause) return;
+  recorder.pause(); recPaused=true; WAVE.pausedAt=performance.now(); clearTimeout(recTimer);
+  LIVE.pc?.getSenders().forEach(snd=>snd.track && (snd.track.enabled=false));
+  $("typer").classList.add("paused"); $("recPause").setAttribute("aria-label","Reprendre");
+  setStatus("En pause. Touche le micro pour reprendre, ✓ pour envoyer.");
+}
+function resumeRec(){
+  if(!recorder || recorder.state!=="paused") return;
+  recorder.resume(); recPaused=false; WAVE.pausedFor+=performance.now()-WAVE.pausedAt;
+  for(const t of (micStream?.getAudioTracks()||[])) t.enabled=true;
+  $("typer").classList.remove("paused"); $("recPause").setAttribute("aria-label","Mettre en pause");
+  recTimer=setTimeout(()=>stopRec(true), 60000);
+  setStatus("Je t'écoute… touche ✓ quand tu as fini.");
+}
+$("recPause").onclick=()=>recPaused ? resumeRec() : pauseRec();
 async function startRec(auto){
   reveal(); if(playDone && voicePaused){ voicePaused=false; playDone(false); }
   if(recorder || busy) return;
