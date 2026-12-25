@@ -73,10 +73,6 @@ button:disabled{opacity:.5;cursor:default}
 .universe button{background:none;border:0;border-radius:999px;padding:8px 10px;font-size:14px;font-weight:500;color:var(--muted)}
 .universe button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
 @media (max-width:380px){.universe button{font-size:13px;padding:8px 6px;white-space:nowrap}}
-.review{width:100%;background:var(--surface);border:1px solid var(--accent);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
-.review .lbl{font-size:13px;color:var(--muted)}
-.review textarea.field{font-family:var(--ar);font-size:18px;line-height:1.7;min-height:0;height:auto;resize:vertical}
-.review .inline{justify-content:flex-end}
 .credits{font-size:11.5px;color:var(--muted);margin:6px 0 0}
 /* Page de discussion : l'accueil disparaît, une barre « ← Retour » reste en haut. */
 body.chatting header,body.chatting .universe,body.chatting #greet,body.chatting #notice,body.chatting #profLink,body.chatting #promo,body.chatting #resume,
@@ -605,11 +601,6 @@ body.incall{overflow:hidden}
     <div class="switchrow"><span>Écouter d'abord : le texte s'affiche quand le professeur a fini de parler</span><button class="side" type="button" data-listen aria-pressed="true">Oui</button></div>
     <div><h2>Vitesse de parole</h2></div>
     <div class="speeds" id="speeds"></div>
-    <div><h2>Avant d'envoyer ma voix</h2></div>
-    <div class="speeds" role="group" aria-label="Vérifier avant d'envoyer">
-      <button type="button" id="revOn" aria-pressed="true">Je vérifie ma phrase</button>
-      <button type="button" id="revOff" aria-pressed="false">Envoi direct</button>
-    </div>
     <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
       <button class="primary" type="button" id="sample">Écouter un exemple</button>
       <button class="side" type="button" id="closeSettings">Fermer</button>
@@ -738,16 +729,6 @@ body.incall{overflow:hidden}
         <button type="button" class="chip" data-say="سَاعِدْنِي مِنْ فَضْلِكَ، لَمْ أَعْرِفْ كَيْفَ أُجِيبُ.">Aide-moi</button>
         <button type="button" class="chip" data-say="أَعْطِنِي سُؤَالًا جَدِيدًا.">Nouvelle question</button>
         <button type="button" class="chip" data-universe="coran" data-say="اِشْرَحْ لِي ٱلْآيَةَ ٱلتَّالِيَةَ مِنْ فَضْلِكَ." hidden>Verset suivant</button>
-      </div>
-      <div class="review" id="review" hidden>
-        <span class="lbl">Ta phrase — corrige-la si besoin, puis envoie</span>
-        <textarea class="field" id="reviewText" dir="auto" lang="ar" rows="2" aria-label="Ta phrase avant envoi"></textarea>
-        <div class="inline">
-          <button class="side" type="button" id="reviewListen">Réécouter</button>
-          <button class="side" type="button" id="reviewRedo">Recommencer</button>
-          <button class="side danger" type="button" id="reviewCancel">Annuler</button>
-          <button class="primary" type="button" id="reviewSend">Envoyer</button>
-        </div>
       </div>
       <div class="playctl" id="playctl" hidden>
         <button type="button" id="voicePause"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><span>Pause</span></button>
@@ -926,7 +907,6 @@ function toggleSettings(open){ openPanel(open?"settings":null); }
 let turns = [], mode = null, busy = false, lang = "ar";
 let role = "", saving = false, conversationId = null, attached = null;
 let universe = store.get("hiwar-universe")==="coran" ? "coran" : "arabe";
-let reviewOn = store.get("hiwar-review") !== "0";
 // Mode de réponse de l'univers Coran : express, dialogue ou approfondi.
 const CMODES = {
   express: "Réponse rapide : le sens du verset, sa cause de révélation et les sources.",
@@ -941,7 +921,6 @@ const NIVEAUX = {
 };
 let level = NIVEAUX[store.get("hiwar-level")] ? store.get("hiwar-level") : "debutant";
 let coranMode = CMODES[store.get("hiwar-cmode")] ? store.get("hiwar-cmode") : "dialogue";
-let pending = null; // audio en attente de vérification : { blob, url }
 let recorder = null, chunks = [], recTimer = null, vadTimer = null, sendAfter = true, actx = null;
 let handsFree = store.get("hiwar-hf") !== "0";
 // Sur iPhone, la voix du professeur passe par Web Audio au lieu d'un lecteur <audio> :
@@ -1182,7 +1161,7 @@ function started(on){
 }
 // Retour à l'accueil sans perdre la discussion : on peut la reprendre.
 function goHome(){
-  stopRec(false); player.pause(); if(!$("review").hidden) closeReview();
+  stopRec(false); player.pause();
   document.body.classList.remove("chatting");
   $("intro").hidden=false; $("quick").hidden=true; awaitChoice();
   $("resume").hidden = !turns.length; $("pick").open=false;
@@ -1490,7 +1469,6 @@ $("recPause").onclick=()=>recPaused ? resumeRec() : pauseRec();
 async function startRec(auto){
   reveal(); if(playDone && voicePaused){ voicePaused=false; playDone(false); }
   if(recorder || busy) return;
-  if(!$("review").hidden) closeReview();
   if(!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder){ if(!auto) showError("Ton navigateur ne permet pas d'enregistrer. Écris ton message ou utilise un autre navigateur (Chrome, Safari)."); else idleStatus(); return; }
   let stream;
   try{ stream = await getMic(); }
@@ -1523,7 +1501,7 @@ async function transcribe(blob){
     const d = await apiJson("/api/transcribe",{method:"POST",body:fd});
     lock(false);
     if(!d.text){ setStatus("Je n'ai pas compris. Réessaie en parlant plus près du téléphone."); return; }
-    if(reviewOn) showReview(d.text, blob); else await send(d.text, {recording: blob});
+    await send(d.text, {recording: blob}); // le texte s'est déjà écrit en direct pendant que l'élève parlait
   }catch(err){ lock(false); if(err.message!=="401"){ showError(err.message); setStatus("Touche le micro pour réessayer."); } }
 }
 $("mic").addEventListener("click", ()=>{ unlockAudio(); ensureCtx(); player.pause(); if(recorder) stopRec(true); else if(!busy) startRec(false); });
@@ -1534,7 +1512,7 @@ setHF(handsFree);
 
 /* --- autres commandes --- */
 document.querySelectorAll("[data-say]").forEach(b=>b.addEventListener("click",()=>{ unlockAudio(); ensureCtx(); stopRec(false); if(b.classList.contains("starter")) mode=b.dataset.mode||null; send(b.dataset.say); }));
-function resetChat(){ stopRec(false); player.pause(); if(!$("review").hidden) closeReview(); turns=[]; mode=null; conversationId=null; setAttached(null); convErrors=0; errBadge(); mediaList=[]; pendingMedia=null; pendingNode=null; $("msgs").replaceChildren(); started(false); $("resume").hidden=true; idleStatus(); }
+function resetChat(){ stopRec(false); player.pause(); turns=[]; mode=null; conversationId=null; setAttached(null); convErrors=0; errBadge(); mediaList=[]; pendingMedia=null; pendingNode=null; $("msgs").replaceChildren(); started(false); $("resume").hidden=true; idleStatus(); }
 $("reset").onclick=resetChat;
 $("chatBack").onclick=backHome;
 // « Nouvelle » : une page de discussion vide, avec les amorces, sans repasser par l'accueil.
@@ -1579,7 +1557,6 @@ $("uArabe").onclick=()=>chooseUniverse("arabe"); $("uCoran").onclick=()=>chooseU
 setUniverse(universe, true); awaitChoice();
 
 /* --- vérifier avant d'envoyer --- */
-function setReview(on){ reviewOn=on; store.set("hiwar-review", on?"1":"0"); $("revOn").setAttribute("aria-pressed",String(on)); $("revOff").setAttribute("aria-pressed",String(!on)); }
 const CM_NAMES={express:"Express",dialogue:"Dialogue",approfondi:"Approfondi"};
 function setCoranMode(m){ coranMode=m; store.set("hiwar-cmode",m); document.querySelectorAll("[data-cm]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.cm===m))); $("cmodeHint").textContent=CMODES[m]; $("modeChip").textContent="Mode : "+CM_NAMES[m]+" ▾"; }
 function setLevel(l){
@@ -1600,17 +1577,6 @@ function switchLevel(l){
 document.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>switchLevel(b.dataset.lv));
 setLevel(level);
 document.querySelectorAll("[data-cm]").forEach(b=>b.onclick=()=>{ setCoranMode(b.dataset.cm); if(b.closest("#modeMenu")) closeSheet(); }); setCoranMode(coranMode);
-$("revOn").onclick=()=>setReview(true); $("revOff").onclick=()=>setReview(false); setReview(reviewOn);
-function showReview(text, blob){
-  pending = { blob, url: URL.createObjectURL(blob) };
-  $("reviewText").value = text; $("review").hidden = false;
-  setStatus("Vérifie ta phrase : envoie-la, corrige-la ou recommence.");
-}
-function closeReview(){ $("review").hidden = true; pending = null; }
-$("reviewListen").onclick=()=>{ if(pending){ unlockAudio(); play(pending.url,false); } };
-$("reviewRedo").onclick=()=>{ closeReview(); unlockAudio(); ensureCtx(); player.pause(); startRec(false); };
-$("reviewCancel").onclick=()=>{ closeReview(); idleStatus(); };
-$("reviewSend").onclick=()=>{ const t=$("reviewText").value.trim(); if(!t) return; const p=pending; closeReview(); unlockAudio(); send(t, p?{recording:p.blob}:{}); };
 
 /* --- texte apporté par l'élève (photo ou fichier) --- */
 function setAttached(a){
