@@ -254,8 +254,9 @@ export async function listen({ request, env }) {
   if (env.LIVE_CAPTIONS === "off") return json({ error: "Sous-titres désactivés." }, 403);
   const body = await request.json().catch(() => ({}));
   const language = body.lang === "fr" ? "fr" : "ar";
-  const prompt = language === "ar" ? "Un élève qui apprend l'arabe parle. Transcris exactement ce qu'il dit, en arabe, avec ses fautes." : "";
+  const prompt = language === "ar" ? "Un élève qui apprend l'arabe parle en arabe classique (fuṣḥā), parfois avec des fautes et des hésitations. Transcris exactement ce qu'il dit, mot pour mot, en arabe, sans corriger et sans traduire." : "";
   const tries = [
+    ...(prompt ? [{ model: env.LIVE_TRANSCRIBE_MODEL || "gpt-live-transcribe", language, prompt }] : []),
     { model: env.LIVE_TRANSCRIBE_MODEL || "gpt-live-transcribe", language },
     { model: "gpt-4o-transcribe", language, ...(prompt ? { prompt } : {}) },
     { model: "gpt-4o-mini-transcribe", language },
@@ -269,7 +270,7 @@ export async function listen({ request, env }) {
         expires_after: { anchor: "created_at", seconds: 120 },
         session: {
           type: "transcription",
-          audio: { input: { noise_reduction: { type: "near_field" }, transcription, turn_detection: { type: "server_vad", silence_duration_ms: 450 } } },
+          audio: { input: { noise_reduction: { type: "near_field" }, transcription, turn_detection: { type: "server_vad", silence_duration_ms: 350 } } },
         },
       }),
     });

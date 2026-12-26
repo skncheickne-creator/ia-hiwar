@@ -334,7 +334,7 @@ export async function onRequestPost({ request, env }) {
         ...(mode ? [{ type: "text", text: mode }] : []),
       ];
   // Rappel placé en dernier : c'est ce que le modèle lit juste avant d'écrire.
-  system.push({ type: "text", text: "LANGUE : tu écris uniquement en arabe et en français. Jamais un seul mot d'anglais, même pour traduire, même si les sources ou l'élève en utilisent. La dernière ligne est la traduction EN FRANÇAIS de tout ce que tu as dit en arabe." });
+  system.push({ type: "text", text: "NATUREL : réponds comme un humain dans une vraie discussion, directement, sans jamais annoncer que tu vas lire, écouter, chercher ou analyser quoi que ce soit, et sans parler de racines ou de grammaire si l'élève ne l'a pas demandé (sauf pour corriger une faute). LANGUE : tu écris uniquement en arabe et en français. Jamais un seul mot d'anglais, même pour traduire, même si les sources ou l'élève en utilisent. La dernière ligne est la traduction EN FRANÇAIS de tout ce que tu as dit en arabe." });
   const convo = [...messages];
   const lastUser = String(question || "");
   let res, data, toolsUsed = false, forced = false, forceNow = false;

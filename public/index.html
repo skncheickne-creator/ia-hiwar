@@ -1350,7 +1350,7 @@ function watchSilence(stream){
     const floor=Math.min(noise/(n||1),0.02), thr=Math.max(0.008,floor*2.5);
     if(rms>thr){ loud+=50; last=now; if(!heard && loud>=150){ heard=true; setStatus("Je t'écoute… j'envoie quand tu te tais."); } }
     if(recPaused){ last=now; return; } // en pause : on n'envoie pas sur un silence
-    if(heard && now-last>1300) stopRec(true);
+    if(heard && now-last>2600) stopRec(true); // on laisse le temps de réfléchir entre deux phrases
     // Rien de net en 10 s : on envoie quand même si quelque chose a été dit, sinon on s'arrête.
     else if(!heard && now-t0>10000) stopRec(peak>0.02);
   },50);
@@ -1462,7 +1462,7 @@ function resumeRec(){
   recorder.resume(); recPaused=false; WAVE.pausedFor+=performance.now()-WAVE.pausedAt;
   for(const t of (micStream?.getAudioTracks()||[])) t.enabled=true;
   $("typer").classList.remove("paused"); $("recPause").setAttribute("aria-label","Mettre en pause");
-  recTimer=setTimeout(()=>stopRec(true), 60000);
+  recTimer=setTimeout(()=>stopRec(true), 300000);
   setStatus("Je t'écoute… touche ✓ quand tu as fini.");
 }
 $("recPause").onclick=()=>recPaused ? resumeRec() : pauseRec();
@@ -1488,7 +1488,7 @@ async function startRec(auto){
   recorder.start(); $("mic").classList.add("rec"); $("mic").setAttribute("aria-label","Arrêter et envoyer"); waveStart(stream); if(!CALL.on) liveStart(stream);
   const l = lang==="ar" ? "en arabe" : "en français";
   setStatus(unwatch ? `Je t'écoute… parle ${l}. J'envoie dès que tu te tais.` : `Je t'écoute… parle ${l}, puis touche le micro.`);
-  recTimer = setTimeout(()=>stopRec(true), 60000);
+  recTimer = setTimeout(()=>stopRec(true), 300000); // 5 minutes maximum
 }
 async function transcribe(blob){
   if(blob.size < 1500){ setStatus("Je n'ai rien entendu. Touche le micro et parle un peu plus longtemps."); return; }

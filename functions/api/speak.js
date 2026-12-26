@@ -186,7 +186,9 @@ export async function onRequestPost({ request, env }) {
           const r = await speakRealtime(env, input, rt, STYLE + NOTE[i]);
           const said = letterCount(r.said);
           const tooLong = r.looped || (said > 0 && n > 0 && said > n * 1.35);
-          const bad = foreign(r.said) || stutter(input, r.said);
+          // Son bien plus long que ce qui a été dit : la voix a hésité ou répété des syllabes.
+          const slow = said > 0 && r.pcm.length / 24000 > said / 7 + 2.5;
+          const bad = foreign(r.said) || stutter(input, r.said) || slow;
           const score = likeness(input, r.said) - (tooLong ? 0.5 : 0) - (bad ? 0.4 : 0);
           if (!best || score > best.score) best = { ...r, score, said, tooLong };
           if ((!r.said && !r.looped) || score >= 0.6) break;
